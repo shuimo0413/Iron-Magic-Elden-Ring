@@ -31,7 +31,7 @@ import java.util.Optional;
  * 雷亚卢卡利亚学院：把已切好的格子模板按固定偏移铺进世界。
  * <p>
  * 体量约 212×180×231，超过 jigsaw {@code max_distance_from_center} 上限，故不用 jigsaw。
- * 群系偏好：沼泽 / 红树林一律通过；平原（含向日葵平原）仅约 20% 通过，避免平原刷脸。
+ * 群系偏好：普通沼泽一律通过；平原（含向日葵平原）仅约 20% 通过，避免平原刷脸。
  * 间距由数据包 {@code structure_set} 控制（极稀有）。
  * <p>
  * <b>必须把学院中心对准结构起点区块</b>：原版 {@code ChunkGenerator#createReferences}
@@ -296,13 +296,13 @@ public class AcademyStructure extends Structure {
     }
 
     /**
-     * 沼泽 / 红树林沼泽必过；平原系按 {@link #PLAINS_ACCEPT_CHANCE} 抽签。
+     * 普通沼泽必过；平原 / 向日葵平原按 {@link #PLAINS_ACCEPT_CHANCE} 抽签。
      * <p>
      * 1.21.1 原版没有 {@code BiomeTags.IS_SWAMP} / {@code #minecraft:is_swamp}，
      * 所以这里直接比对 biome 键。
      */
     private static boolean passesBiomePreference(Holder<Biome> biome, WorldgenRandom random) {
-        if (biome.is(Biomes.SWAMP) || biome.is(Biomes.MANGROVE_SWAMP)) {
+        if (biome.is(Biomes.SWAMP)) {
             return true;
         }
         if (biome.is(Biomes.PLAINS) || biome.is(Biomes.SUNFLOWER_PLAINS)) {

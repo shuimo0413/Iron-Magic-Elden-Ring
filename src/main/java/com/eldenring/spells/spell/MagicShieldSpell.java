@@ -23,37 +23,19 @@ import java.util.List;
 /** 有限吸收护盾；重施刷新容量和时间，不叠加、不按法强无限成长。 */
 public final class MagicShieldSpell extends EldenRingAbstractSpell {
     public static final int[] DURATION_TICKS = {400, 500, 600, 700, 800};
-    public static final float[] CAPACITY = {4, 6, 8, 10, 12};
-    public static final int[] MANA_COST = {20, 25, 35, 45, 60};
-    private final DefaultConfig config = new DefaultConfig().setMinRarity(SpellRarity.COMMON)
+    public static final float[] CAPACITY = {5, 6, 7, 8, 9};
+    public static final int[] MANA_COST = {25, 28, 31, 34, 37};
+    public static final int MANA_COST_PER_LEVEL = 3;
+    private final DefaultConfig config = new DefaultConfig().setMinRarity(SpellRarity.RARE)
             .setSchoolResource(ModSchools.GLINTSTONE_RESOURCE).setMaxLevel(5).setCooldownSeconds(25).build();
 
     public static int tier(int level) { return Math.max(1, Math.min(5, level)); }
     public static float capacity(int level) { return CAPACITY[tier(level) - 1]; }
     public static int duration(int level) { return DURATION_TICKS[tier(level) - 1]; }
 
-    @Override public SpellRarity getRarity(int level) {
-        return switch (tier(level)) {
-            case 1 -> SpellRarity.COMMON;
-            case 2 -> SpellRarity.UNCOMMON;
-            case 3 -> SpellRarity.RARE;
-            case 4 -> SpellRarity.EPIC;
-            default -> SpellRarity.LEGENDARY;
-        };
-    }
-
-    @Override public int getMinLevelForRarity(SpellRarity rarity) {
-        if (rarity == SpellRarity.COMMON) return 1;
-        if (rarity == SpellRarity.UNCOMMON) return 2;
-        if (rarity == SpellRarity.RARE) return 3;
-        if (rarity == SpellRarity.EPIC) return 4;
-        if (rarity == SpellRarity.LEGENDARY) return 5;
-        return 0;
-    }
-
     public MagicShieldSpell() {
         baseManaCost = MANA_COST[0];
-        manaCostPerLevel = 0;
+        manaCostPerLevel = MANA_COST_PER_LEVEL;
         baseSpellPower = 0;
         spellPowerPerLevel = 0;
         castTime = 0;

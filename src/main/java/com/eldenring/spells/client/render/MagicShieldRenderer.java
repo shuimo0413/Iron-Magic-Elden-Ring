@@ -15,7 +15,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 
-/** 三块盾片沿身体旋转；容量控制亮度，受击短暂闪白；第一人称保留透明度避免遮挡。 */
+/** 三块青色盾片沿身体旋转；容量控制亮度，受击短暂闪白；第一人称保留透明度避免遮挡。 */
 public final class MagicShieldRenderer extends EntityRenderer<MagicShieldEntity> {
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
             EldenRingSpellsMod.MOD_ID, "textures/entity/magic_shield.png");
@@ -71,7 +71,7 @@ public final class MagicShieldRenderer extends EntityRenderer<MagicShieldEntity>
             pose.pushPose();
             pose.mulPose(Axis.YP.rotationDegrees(angle));
             pose.translate(0, 1.05 + Math.sin(age * 0.08 + i * 2) * 0.08, 1.12);
-            // Square padded texture preserves the original 250:200 winged shield proportions.
+            // 32×32 网格像素画 ×8 放大（见 工具链/gen_magic_shield_entity_textures.py）。
             float scale = 1.375f * (1 + hit * 0.07f);
             pose.scale(scale, scale, 1);
             Matrix4f matrix = pose.last().pose();

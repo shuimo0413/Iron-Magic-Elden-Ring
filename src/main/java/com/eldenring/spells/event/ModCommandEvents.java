@@ -2,7 +2,6 @@ package com.eldenring.spells.event;
 
 import com.eldenring.spells.EldenRingSpellsMod;
 import com.eldenring.spells.command.AcademyTerrainCheckCommand;
-import com.eldenring.spells.command.ExportAcademyGridCommand;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -17,7 +16,6 @@ public final class ModCommandEvents {
 
     @SubscribeEvent
     public static void registerCommands(RegisterCommandsEvent event) {
-        ExportAcademyGridCommand.register(event.getDispatcher());
         AcademyTerrainCheckCommand.register(event.getDispatcher());
     }
 }

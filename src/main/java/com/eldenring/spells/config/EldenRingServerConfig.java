@@ -116,14 +116,17 @@ public final class EldenRingServerConfig {
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         builder.push("magic_shield").push("tiers");
-        String[] shieldTiers = {"common", "uncommon", "rare", "epic", "legendary"};
-        int[] shieldMana = {20, 25, 35, 45, 60};
+        // 键按法术等级命名：初始稀有度已是稀有，等级不再一一对应普通～传说品质。
+        String[] shieldTiers = {"level1", "level2", "level3", "level4", "level5"};
+        int[] shieldMana = {25, 28, 31, 34, 37};
         for (int i = 0; i < shieldTiers.length; i++) {
             builder.push(shieldTiers[i]);
             MAGIC_SHIELD_DURATION[i] = builder.comment("Shield lifetime in ticks; recasting refreshes rather than stacks.")
                     .defineInRange("durationTicks", 400 + i * 100, 20, 72000);
-            MAGIC_SHIELD_CAPACITY[i] = builder.comment("Shared pool after armor/resistance, before absorption hearts.")
-                    .defineInRange("capacity", 4.0D + i * 2, 1.0D, 1000.0D);
+            MAGIC_SHIELD_CAPACITY[i] = builder.comment(
+                            "Shared absorb pool in damage points after armor/resistance, before absorption hearts. "
+                                    + "Breaks when that much damage has been received in total.")
+                    .defineInRange("capacity", 5.0D + i, 1.0D, 1000.0D);
             MAGIC_SHIELD_MANA[i] = builder.defineInRange("manaCost", shieldMana[i], 0, 10000);
             builder.pop();
         }

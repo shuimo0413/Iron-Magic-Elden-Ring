@@ -229,6 +229,6 @@
   "spell.iss_elden_ring.magic_shield": "Magic Shield",
   "effect.iss_elden_ring.magic_shield": "Magic Shield",
   "entity.iss_elden_ring.magic_shield": "Magic Shield",
-  "ui.iss_elden_ring.magic_shield_capacity": "Absorbs %s damage after mitigation",
+  "ui.iss_elden_ring.magic_shield_capacity": "Absorbs %s damage (after armor); breaks at that total",
   "ui.iss_elden_ring.magic_shield_duration": "Duration: %s seconds; same tier refreshes, higher replaces, lower cannot overwrite"
 }

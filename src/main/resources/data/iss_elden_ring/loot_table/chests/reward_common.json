@@ -2,75 +2,91 @@
   "type": "minecraft:chest",
   "pools": [
     {
-      "rolls": {
-        "type": "minecraft:uniform",
-        "min": 2.0,
-        "max": 5.0
-      },
+      "rolls": 1.0,
       "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
           "name": "iss_elden_ring:cyan_glintstone_shard",
-          "weight": 10,
+          "weight": 70,
           "functions": [
             {
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 2.0,
-                "max": 5.0
+                "min": 3.0,
+                "max": 6.0
               },
               "add": false
             }
           ]
         },
         {
-          "type": "minecraft:item",
-          "name": "iss_elden_ring:blue_glintstone_shard",
-          "weight": 10,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 2.0,
-                "max": 5.0
-              },
-              "add": false
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "iss_elden_ring:purple_glintstone_shard",
-          "weight": 10,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 2.0,
-                "max": 5.0
-              },
-              "add": false
-            }
-          ]
+          "type": "minecraft:empty",
+          "weight": 30
         }
       ]
     },
     {
-      "rolls": {
-        "type": "minecraft:uniform",
-        "min": 2.0,
-        "max": 3.0
-      },
+      "rolls": 1.0,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "iss_elden_ring:blue_glintstone_shard",
+          "weight": 70,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 3.0,
+                "max": 6.0
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 30
+        }
+      ]
+    },
+    {
+      "rolls": 1.0,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "iss_elden_ring:purple_glintstone_shard",
+          "weight": 70,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 3.0,
+                "max": 6.0
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 30
+        }
+      ]
+    },
+    {
+      "rolls": 1.0,
       "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
           "name": "iss_elden_ring:glintstone_rune",
-          "weight": 8,
+          "weight": 25,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -85,22 +101,18 @@
         },
         {
           "type": "minecraft:empty",
-          "weight": 14
+          "weight": 75
         }
       ]
     },
     {
-      "rolls": {
-        "type": "minecraft:uniform",
-        "min": 1.0,
-        "max": 3.0
-      },
+      "rolls": 1.0,
       "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
           "name": "minecraft:gold_nugget",
-          "weight": 10,
+          "weight": 20,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -116,7 +128,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:iron_ingot",
-          "weight": 9,
+          "weight": 18,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -132,7 +144,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:lapis_lazuli",
-          "weight": 7,
+          "weight": 14,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -148,7 +160,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:gold_ingot",
-          "weight": 6,
+          "weight": 12,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -164,7 +176,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:emerald",
-          "weight": 5,
+          "weight": 10,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -180,33 +192,29 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:diamond",
-          "weight": 3
+          "weight": 6
         },
         {
           "type": "minecraft:empty",
-          "weight": 10
+          "weight": 20
         }
       ]
     },
     {
-      "rolls": {
-        "type": "minecraft:uniform",
-        "min": 2.0,
-        "max": 4.0
-      },
+      "rolls": 1.0,
       "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
           "name": "irons_spellbooks:arcane_essence",
-          "weight": 14,
+          "weight": 25,
           "functions": [
             {
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 4.0,
-                "max": 8.0
+                "min": 5.0,
+                "max": 10.0
               },
               "add": false
             }
@@ -215,30 +223,14 @@
         {
           "type": "minecraft:item",
           "name": "irons_spellbooks:common_ink",
-          "weight": 10,
+          "weight": 30,
           "functions": [
             {
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 2.0,
-                "max": 4.0
-              },
-              "add": false
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "irons_spellbooks:blank_rune",
-          "weight": 10,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 2.0,
-                "max": 4.0
+                "min": 3.0,
+                "max": 5.0
               },
               "add": false
             }
@@ -247,13 +239,13 @@
         {
           "type": "minecraft:item",
           "name": "irons_spellbooks:uncommon_ink",
-          "weight": 6,
+          "weight": 15,
           "functions": [
             {
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 1.0,
+                "min": 2.0,
                 "max": 3.0
               },
               "add": false
@@ -262,8 +254,29 @@
         },
         {
           "type": "minecraft:item",
+          "name": "irons_spellbooks:legendary_ink",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "irons_spellbooks:blank_rune",
+          "weight": 12,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2.0,
+                "max": 4.0
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
           "name": "irons_spellbooks:magic_cloth",
-          "weight": 5,
+          "weight": 6,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -279,7 +292,7 @@
         {
           "type": "minecraft:item",
           "name": "irons_spellbooks:arcane_ingot",
-          "weight": 4,
+          "weight": 5,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -294,22 +307,113 @@
         },
         {
           "type": "minecraft:empty",
-          "weight": 4
+          "weight": 5
         }
       ]
     },
     {
-      "rolls": {
-        "type": "minecraft:uniform",
-        "min": 1.0,
-        "max": 2.0
-      },
+      "rolls": 1.0,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gold_nugget",
+          "weight": 20,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 3.0,
+                "max": 8.0
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:iron_ingot",
+          "weight": 18,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2.0,
+                "max": 4.0
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:lapis_lazuli",
+          "weight": 14,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 3.0,
+                "max": 8.0
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gold_ingot",
+          "weight": 12,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1.0,
+                "max": 3.0
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:emerald",
+          "weight": 10,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1.0,
+                "max": 2.0
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 20
+        }
+      ]
+    },
+    {
+      "rolls": 1.0,
       "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
           "name": "minecraft:potion",
-          "weight": 6,
+          "weight": 30,
           "functions": [
             {
               "function": "minecraft:set_potion",
@@ -320,7 +424,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:experience_bottle",
-          "weight": 6,
+          "weight": 30,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -336,11 +440,11 @@
         {
           "type": "minecraft:item",
           "name": "irons_spellbooks:oakskin_elixir",
-          "weight": 4
+          "weight": 20
         },
         {
           "type": "minecraft:empty",
-          "weight": 3
+          "weight": 20
         }
       ]
     },
@@ -351,116 +455,112 @@
         {
           "type": "minecraft:item",
           "name": "iss_elden_ring:glintstone_upgrade_orb",
-          "weight": 10
+          "weight": 15
         },
         {
           "type": "minecraft:item",
           "name": "irons_spellbooks:fire_upgrade_orb",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
-          "name": "irons_spellbooks:ice_upgrade_orb",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
-          "name": "irons_spellbooks:lightning_upgrade_orb",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
-          "name": "irons_spellbooks:holy_upgrade_orb",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
-          "name": "irons_spellbooks:blood_upgrade_orb",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
-          "name": "irons_spellbooks:evocation_upgrade_orb",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
-          "name": "irons_spellbooks:ender_upgrade_orb",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
-          "name": "irons_spellbooks:nature_upgrade_orb",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
-          "name": "irons_spellbooks:fire_rune",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
-          "name": "irons_spellbooks:ice_rune",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
-          "name": "irons_spellbooks:lightning_rune",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
-          "name": "irons_spellbooks:holy_rune",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
-          "name": "irons_spellbooks:blood_rune",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
-          "name": "irons_spellbooks:evocation_rune",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
-          "name": "irons_spellbooks:ender_rune",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
-          "name": "irons_spellbooks:nature_rune",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
-          "name": "iss_elden_ring:mage_sphere",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "name": "iss_elden_ring:frost_glintstone_essence",
+          "name": "irons_spellbooks:ice_upgrade_orb",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "irons_spellbooks:lightning_upgrade_orb",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "irons_spellbooks:holy_upgrade_orb",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "irons_spellbooks:blood_upgrade_orb",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "irons_spellbooks:evocation_upgrade_orb",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "irons_spellbooks:ender_upgrade_orb",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "irons_spellbooks:nature_upgrade_orb",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "irons_spellbooks:fire_rune",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "irons_spellbooks:ice_rune",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "irons_spellbooks:lightning_rune",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "irons_spellbooks:holy_rune",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "irons_spellbooks:blood_rune",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "irons_spellbooks:evocation_rune",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "irons_spellbooks:ender_rune",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "irons_spellbooks:nature_rune",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "iss_elden_ring:mage_sphere",
           "weight": 5
         },
         {
+          "type": "minecraft:item",
+          "name": "iss_elden_ring:frost_glintstone_essence",
+          "weight": 8
+        },
+        {
           "type": "minecraft:empty",
-          "weight": 16
+          "weight": 24
         }
       ]
     },
     {
-      "rolls": {
-        "type": "minecraft:uniform",
-        "min": 2.0,
-        "max": 4.0
-      },
+      "rolls": 1.0,
       "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
           "name": "minecraft:paper",
-          "weight": 12,
+          "weight": 14,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -476,7 +576,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:bread",
-          "weight": 10,
+          "weight": 12,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -492,7 +592,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:stick",
-          "weight": 8,
+          "weight": 10,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -508,7 +608,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:carrot",
-          "weight": 7,
+          "weight": 8,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -524,7 +624,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:potato",
-          "weight": 7,
+          "weight": 8,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -540,7 +640,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:apple",
-          "weight": 6,
+          "weight": 7,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -556,7 +656,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:glass_bottle",
-          "weight": 6,
+          "weight": 7,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -588,7 +688,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:book",
-          "weight": 4,
+          "weight": 5,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -604,7 +704,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:ink_sac",
-          "weight": 4,
+          "weight": 5,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -620,7 +720,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:feather",
-          "weight": 4,
+          "weight": 5,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -636,7 +736,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:candle",
-          "weight": 3,
+          "weight": 4,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -651,7 +751,7 @@
         },
         {
           "type": "minecraft:empty",
-          "weight": 6
+          "weight": 10
         }
       ]
     },
@@ -661,41 +761,199 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "irons_spellbooks:scroll",
-          "weight": 20,
+          "name": "minecraft:paper",
+          "weight": 14,
           "functions": [
             {
-              "function": "irons_spellbooks:randomize_spell",
-              "quality": 0.0,
-              "spell_filter": {
-                "force": true,
-                "spells": [
-                  "iss_elden_ring:magic_shield"
-                ]
-              }
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2.0,
+                "max": 6.0
+              },
+              "add": false
             }
           ]
         },
         {
           "type": "minecraft:item",
-          "name": "irons_spellbooks:scroll",
+          "name": "minecraft:bread",
+          "weight": 12,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2.0,
+                "max": 4.0
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:stick",
+          "weight": 10,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1.0,
+                "max": 4.0
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:carrot",
           "weight": 8,
           "functions": [
             {
-              "function": "irons_spellbooks:randomize_spell",
-              "quality": 0.25,
-              "spell_filter": {
-                "force": true,
-                "spells": [
-                  "iss_elden_ring:magic_shield"
-                ]
-              }
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1.0,
+                "max": 3.0
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:potato",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1.0,
+                "max": 3.0
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:apple",
+          "weight": 7,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1.0,
+                "max": 2.0
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:glass_bottle",
+          "weight": 7,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1.0,
+                "max": 2.0
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:cobweb",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1.0,
+                "max": 2.0
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:book",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1.0,
+                "max": 2.0
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:ink_sac",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1.0,
+                "max": 2.0
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:feather",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1.0,
+                "max": 2.0
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:candle",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1.0,
+                "max": 2.0
+              },
+              "add": false
             }
           ]
         },
         {
           "type": "minecraft:empty",
-          "weight": 72
+          "weight": 10
         }
       ]
     }

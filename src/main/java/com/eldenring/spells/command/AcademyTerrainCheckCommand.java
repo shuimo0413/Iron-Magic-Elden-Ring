@@ -531,9 +531,7 @@ public final class AcademyTerrainCheckCommand {
                 || state.is(Blocks.CAVE_VINES)
                 || state.is(Blocks.CAVE_VINES_PLANT)
                 || state.is(Blocks.SWEET_BERRY_BUSH)
-                || state.is(Blocks.BEE_NEST)
-                || state.is(Blocks.MANGROVE_ROOTS)
-                || state.is(Blocks.MANGROVE_PROPAGULE);
+                || state.is(Blocks.BEE_NEST);
     }
 
     private static BoundingBox copyOf(BoundingBox box) {

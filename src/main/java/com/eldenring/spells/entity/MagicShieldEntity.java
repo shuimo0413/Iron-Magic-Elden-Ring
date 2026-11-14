@@ -62,20 +62,28 @@ public final class MagicShieldEntity extends Projectile implements AntiMagicSusc
         entityData.set(HIT_TIME, -100L);
         entityData.set(HIT_ANGLE, -1000f);
     }
-    public float absorb(float damage, Vec3 sourcePosition) {
-        if (Float.isFinite(damage) && damage > 0) {
+    /**
+     * 记一次受击。容量按「护甲 / 抗性减伤后、金色吸收心之前」的伤害累计消耗
+     * （与标注的吸收点数一致：累计受到 5 点这类伤害即破盾）。
+     * 破盾前挡下等量伤害；溢出部分返回给后续吸收心 / 生命结算。
+     *
+     * @param receivedDamage 本会打到玩家身上的伤害（LivingDamageEvent.Pre 的 newDamage）
+     * @return 护盾挡不住、将继续结算的伤害
+     */
+    public float hit(float receivedDamage, Vec3 sourcePosition) {
+        float incoming = Float.isFinite(receivedDamage) && receivedDamage > 0 ? receivedDamage : 0;
+        float remainingCapacity = capacity();
+        float blocked = Math.min(incoming, remainingCapacity);
+        if (incoming > 0) {
             Vec3 origin = getOwner() == null ? position() : getOwner().position();
             Vec3 delta = sourcePosition == null ? Vec3.ZERO : sourcePosition.subtract(origin);
             entityData.set(HIT_ANGLE, delta.horizontalDistanceSqr() > 1.0e-6
                     ? (float) Math.toDegrees(Math.atan2(delta.x, delta.z)) : -1000f);
         }
-        return absorb(damage);
-    }
-    /** 参数已经过护甲/抗性；返回应继续扣除的伤害，不进行第二次 hurt 调用。 */
-    public float absorb(float damage) {
-        if (!Float.isFinite(damage) || damage <= 0) return damage;
-        float absorbed = Math.min(capacity(), damage);
-        entityData.set(CAPACITY, Math.max(0, capacity() - absorbed));
+        if (blocked <= 0) {
+            return incoming;
+        }
+        entityData.set(CAPACITY, Math.max(0, remainingCapacity - blocked));
         entityData.set(HIT_TIME, level().getGameTime());
         if (level() instanceof ServerLevel server) {
             server.sendParticles(ParticleTypes.GLOW, getX(), getY() + 1, getZ(), 8, 0.5, 0.5, 0.5, 0.02);
@@ -83,11 +91,22 @@ public final class MagicShieldEntity extends Projectile implements AntiMagicSusc
             if (capacity() <= 0) {
                 server.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 1, getZ(), 40, 0.8, 0.7, 0.8, 0.12);
                 server.playSound(null, blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 0.8f, 1.3f);
-                if (getOwner() instanceof LivingEntity owner) owner.removeEffect(ModEffects.MAGIC_SHIELD);
+                if (getOwner() instanceof LivingEntity owner) {
+                    owner.removeEffect(ModEffects.MAGIC_SHIELD);
+                }
                 discard();
             }
         }
-        return Math.max(0, damage - absorbed);
+        return incoming - blocked;
+    }
+
+    /** 测试入口：无来源方向的受击。 */
+    public float absorb(float damage, Vec3 sourcePosition) {
+        return hit(damage, sourcePosition);
+    }
+
+    public float absorb(float damage) {
+        return absorb(damage, null);
     }
     @Override public void tick() {
         super.tick();

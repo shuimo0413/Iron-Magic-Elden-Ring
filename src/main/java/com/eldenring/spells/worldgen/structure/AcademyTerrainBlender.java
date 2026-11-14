@@ -569,8 +569,6 @@ public final class AcademyTerrainBlender {
                 || state.is(Blocks.PUMPKIN)
                 || state.is(Blocks.MELON)
                 || state.is(Blocks.MOSS_CARPET)
-                || state.is(Blocks.MANGROVE_ROOTS)
-                || state.is(Blocks.MANGROVE_PROPAGULE)
                 || state.is(Blocks.KELP)
                 || state.is(Blocks.KELP_PLANT)
                 || state.is(Blocks.BEE_NEST);
@@ -595,8 +593,7 @@ public final class AcademyTerrainBlender {
                 || state.is(Blocks.SANDSTONE)
                 || state.is(Blocks.RED_SANDSTONE)
                 || state.is(Blocks.SNOW_BLOCK)
-                || state.is(Blocks.POWDER_SNOW)
-                || state.is(Blocks.MUDDY_MANGROVE_ROOTS);
+                || state.is(Blocks.POWDER_SNOW);
     }
 
     // ---------------------------------------------------------------- 材质

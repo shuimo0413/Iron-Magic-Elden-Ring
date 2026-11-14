@@ -56,6 +56,18 @@ public class AcademyScholarEntity extends AbstractSpellCastingMob implements Ene
     /** 近战攻击力占位：学者以施法为主，此值仅供原版属性需要。 */
     private static final double MELEE_ATTACK_DAMAGE = 3.0D;
 
+    /**
+     * 击杀时掉落所属教室辉石头罩的概率（0~1）。
+     * 调大 → 头罩更好刷；调小 → 更稀有。原版抢夺会略微抬高实际掉率。
+     */
+    private static final float CROWN_DROP_CHANCE = 0.05F;
+
+    /**
+     * 击杀时掉落学院长袍（雷亚卢卡利亚长袍）的概率（0~1）。
+     * 调大 → 长袍更好刷；调小 → 更稀有。原版抢夺会略微抬高实际掉率。
+     */
+    private static final float ROBE_DROP_CHANCE = 0.02F;
+
     private final AcademyClassroom classroom;
 
     public AcademyScholarEntity(EntityType<? extends AcademyScholarEntity> entityType, Level level, AcademyClassroom classroom) {
@@ -111,13 +123,16 @@ public class AcademyScholarEntity extends AbstractSpellCastingMob implements Ene
         return super.finalizeSpawn(level, difficulty, reason, spawnData);
     }
 
-    /** 出生装备：雷亚卢卡利亚长袍 + 所属教室辉石头冠；死亡不掉落。 */
+    /**
+     * 出生装备：雷亚卢卡利亚长袍 + 所属教室辉石头冠。
+     * 掉率走装备槽 {@link #setDropChance}：头罩 {@link #CROWN_DROP_CHANCE}、长袍 {@link #ROBE_DROP_CHANCE}。
+     */
     @Override
     protected void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty) {
         this.setItemSlot(EquipmentSlot.HEAD, new ItemStack(classroom.crownItem()));
         this.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.RAYA_LUCARIA_ROBE.get()));
-        this.setDropChance(EquipmentSlot.HEAD, 0.0F);
-        this.setDropChance(EquipmentSlot.CHEST, 0.0F);
+        this.setDropChance(EquipmentSlot.HEAD, CROWN_DROP_CHANCE);
+        this.setDropChance(EquipmentSlot.CHEST, ROBE_DROP_CHANCE);
     }
 
     /** 首次生成时把 toml 里的生命 / 移速 / 索敌范围写入属性基值，并回满血。 */
