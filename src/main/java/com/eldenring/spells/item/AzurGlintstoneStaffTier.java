@@ -1,20 +1,20 @@
 package com.eldenring.spells.item;
 
-import com.eldenring.spells.registry.ModAttributes;
+import io.redspace.ironsspellbooks.api.registry.AttributeRegistry;
 import io.redspace.ironsspellbooks.item.weapons.AttributeContainer;
 import io.redspace.ironsspellbooks.item.weapons.StaffTier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
 /**
- * 亚兹勒的辉石杖武器档位：近战贴近铁魔法普通法杖，额外给辉石法术强度。
+ * 亚兹勒的辉石杖武器档位：近战贴近铁魔法普通法杖，额外给全学派通用法术强度。
  * <p>
  * 1.20.1 里铁魔法 {@code StaffItem} 只接受 {@link StaffTier}，且
  * {@code ExtendedSwordItem.createAttributes(...)} 与 {@code Item.Properties.attributes(...)}
  * 都不存在；所以这里改为直接继承 {@link StaffTier}，把近战数值与附加属性交给父类构造器，
  * 由 {@code StaffItem(Properties, StaffTier)} 生成默认属性。
  * <p>
- * {@code glintstone_spell_power +10%}（{@link AttributeModifier.Operation#MULTIPLY_BASE}）
- * → 手持时辉石系伤害约提升 10%。攻击伤害 / 攻速与灰须杖、观星杖同档。
+ * 铁魔法 {@code spell_power +10%}（{@link AttributeModifier.Operation#MULTIPLY_BASE}）
+ * → 手持时所有学派法术强度约提升 10%。攻击伤害 / 攻速与灰须杖、观星杖同档。
  */
 public final class AzurGlintstoneStaffTier extends StaffTier {
 
@@ -29,9 +29,9 @@ public final class AzurGlintstoneStaffTier extends StaffTier {
     private static final float ATTACK_SPEED_MODIFIER = -3.0F;
 
     /**
-     * 辉石法术强度乘数加成。0.10 = +10%；调大 → 辉石咒伤害更高。
+     * 通用法术强度乘数加成。0.10 = +10%；调大 → 全学派法术伤害 / 效果更强。
      */
-    private static final double GLINTSTONE_SPELL_POWER_BONUS = 0.10D;
+    private static final double SPELL_POWER_BONUS = 0.10D;
 
     /**
      * 全局单例：档位不可变，注册物品时共享一份即可。
@@ -44,8 +44,8 @@ public final class AzurGlintstoneStaffTier extends StaffTier {
                 ATTACK_DAMAGE_BONUS,
                 ATTACK_SPEED_MODIFIER,
                 new AttributeContainer(
-                        ModAttributes.GLINTSTONE_SPELL_POWER,
-                        GLINTSTONE_SPELL_POWER_BONUS,
+                        AttributeRegistry.SPELL_POWER,
+                        SPELL_POWER_BONUS,
                         AttributeModifier.Operation.MULTIPLY_BASE
                 )
         );

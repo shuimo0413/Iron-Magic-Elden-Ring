@@ -18,7 +18,7 @@ import java.util.Locale;
  * （{@code ComponentRegistry.CASTING_IMPLEMENT} 那套数据组件标记在 1.20.1 不存在），
  * 右键施法与原版/铁魔法魔杖相同。
  * <p>
- * 属性由 {@link AzurGlintstoneStaffTier} 提供（辉石法术强度 +10%）；
+ * 属性由 {@link AzurGlintstoneStaffTier} 提供（通用法术强度 +10%）；
  * 额外的全学派吟唱加速由 {@link AzurStaffBalance} 的物品属性事件注入。
  */
 public class AzurGlintstoneStaffItem extends StaffItem {
@@ -26,7 +26,7 @@ public class AzurGlintstoneStaffItem extends StaffItem {
         super(
                 new Item.Properties()
                         .stacksTo(1)
-                        .rarity(Rarity.RARE),
+                        .rarity(Rarity.EPIC),
                 AzurGlintstoneStaffTier.INSTANCE
         );
     }

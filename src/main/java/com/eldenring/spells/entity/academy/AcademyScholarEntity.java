@@ -36,7 +36,8 @@ import javax.annotation.Nullable;
  * <p>
  * 教室（{@link AcademyClassroom}）在实体类型注册时绑定，决定出生头冠与施法表 JSON。
  * 外观复用铁魔法通用施法者骨骼，出生时穿雷亚卢卡利亚长袍并戴对应辉石头冠。
- * 行为按普通怪物处理：和平难度移除、远离玩家时可自然消失；四种学者互为盟友，魔砾不会互伤。
+ * 学院结构守卫：和平难度不移除、出生后持久化（刷怪笼 / 结构 / 刷怪蛋均适用）；
+ * 四种学者互为盟友，魔砾不会互伤。杂兵仍用原版怪，和平会消失。
  */
 public class AcademyScholarEntity extends AbstractSpellCastingMob implements Enemy {
 
@@ -54,6 +55,18 @@ public class AcademyScholarEntity extends AbstractSpellCastingMob implements Ene
 
     /** 近战攻击力占位：学者以施法为主，此值仅供原版属性需要。 */
     private static final double MELEE_ATTACK_DAMAGE = 3.0D;
+
+    /**
+     * 击杀时掉落所属教室辉石头罩的概率（0~1）。
+     * 调大 → 头罩更好刷；调小 → 更稀有。原版抢夺会略微抬高实际掉率。
+     */
+    private static final float CROWN_DROP_CHANCE = 0.05F;
+
+    /**
+     * 击杀时掉落学院长袍（雷亚卢卡利亚长袍）的概率（0~1）。
+     * 调大 → 长袍更好刷；调小 → 更稀有。原版抢夺会略微抬高实际掉率。
+     */
+    private static final float ROBE_DROP_CHANCE = 0.02F;
 
     private final AcademyClassroom classroom;
 
@@ -107,18 +120,23 @@ public class AcademyScholarEntity extends AbstractSpellCastingMob implements Ene
             @Nullable CompoundTag dataTag
     ) {
         applyConfiguredAttributes();
+        // 学者是学院结构里的不可再生守卫：笼刷、结构生成、刷怪蛋放置后都不要被距离清掉。
+        this.setPersistenceRequired();
         RandomSource random = Utils.random;
         this.populateDefaultEquipmentSlots(random, difficulty);
         return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
     }
 
-    /** 出生装备：雷亚卢卡利亚长袍 + 所属教室辉石头冠；死亡不掉落。 */
+    /**
+     * 出生装备：雷亚卢卡利亚长袍 + 所属教室辉石头冠。
+     * 掉率走装备槽 {@link #setDropChance}：头罩 {@link #CROWN_DROP_CHANCE}、长袍 {@link #ROBE_DROP_CHANCE}。
+     */
     @Override
     protected void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty) {
         this.setItemSlot(EquipmentSlot.HEAD, new ItemStack(classroom.crownItem()));
         this.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.RAYA_LUCARIA_ROBE.get()));
-        this.setDropChance(EquipmentSlot.HEAD, 0.0F);
-        this.setDropChance(EquipmentSlot.CHEST, 0.0F);
+        this.setDropChance(EquipmentSlot.HEAD, CROWN_DROP_CHANCE);
+        this.setDropChance(EquipmentSlot.CHEST, ROBE_DROP_CHANCE);
     }
 
     /** 首次生成时把 toml 里的生命 / 移速 / 索敌范围写入属性基值，并回满血。 */
@@ -142,10 +160,13 @@ public class AcademyScholarEntity extends AbstractSpellCastingMob implements Ene
         return super.isAlliedTo(otherEntity) || otherEntity instanceof AcademyScholarEntity;
     }
 
-    /** 与原版怪物一致：和平难度直接移除。 */
+    /**
+     * 和平难度保留。学者是学院结构内容，不是地表可再生野怪；
+     * 和平只清掉原版杂兵，不应把教室守卫一并删掉。
+     */
     @Override
     protected boolean shouldDespawnInPeaceful() {
-        return true;
+        return false;
     }
 
     /** 音效走「敌对生物」音量滑块。 */

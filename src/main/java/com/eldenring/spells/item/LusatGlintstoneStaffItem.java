@@ -16,7 +16,7 @@ import java.util.Locale;
 /**
  * 卢瑟特的辉石杖：铁魔法 {@link StaffItem} 扩展，主手右键施法与铁魔法魔杖相同。
  * <p>
- * 属性由 {@link LusatGlintstoneStaffTier} 提供（通用法术强度 +35%）；
+ * 属性由 {@link LusatGlintstoneStaffTier} 提供（通用法术强度 +30%）；
  * 主手持有时全学派蓝耗按 {@link LusatStaffBalance} 的倍率上调（默认 +50%）。
  */
 public class LusatGlintstoneStaffItem extends StaffItem {

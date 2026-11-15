@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:swamp",
+    "minecraft:plains",
+    "minecraft:sunflower_plains"
+  ]
+}

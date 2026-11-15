@@ -11,8 +11,8 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
  * 1.20.1 里铁魔法 {@code StaffItem} 只接受 {@link StaffTier}，附加属性交给父类构造器生成
  * （原因同 {@link AzurGlintstoneStaffTier}）。
  * <p>
- * 铁魔法 {@code spell_power +35%}（{@link AttributeModifier.Operation#MULTIPLY_BASE}）
- * → 手持时所有学派法术强度约提升 35%；代价是 {@link LusatStaffBalance} 的蓝耗倍率。
+ * 铁魔法 {@code spell_power +30%}（{@link AttributeModifier.Operation#MULTIPLY_BASE}）
+ * → 手持时所有学派法术强度约提升 30%；代价是 {@link LusatStaffBalance} 的蓝耗倍率。
  */
 public final class LusatGlintstoneStaffTier extends StaffTier {
 
@@ -27,9 +27,9 @@ public final class LusatGlintstoneStaffTier extends StaffTier {
     private static final float ATTACK_SPEED_MODIFIER = -3.0F;
 
     /**
-     * 通用法术强度乘数加成。0.35 = +35%；调大 → 全学派法术伤害 / 效果更强。
+     * 通用法术强度乘数加成。0.30 = +30%；调大 → 全学派法术伤害 / 效果更强。
      */
-    private static final double SPELL_POWER_BONUS = 0.35D;
+    private static final double SPELL_POWER_BONUS = 0.30D;
 
     /**
      * 全局单例：档位不可变，注册物品时共享一份即可。
