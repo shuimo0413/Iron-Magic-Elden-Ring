@@ -3,7 +3,7 @@ package com.eldenring.spells.spell.helper;
 import com.eldenring.spells.entity.MeteoriteProjectile;
 import com.eldenring.spells.entity.MeteoriteVoidEntity;
 import com.eldenring.spells.registry.ModSounds;
-import com.eldenring.spells.spell.AstelMeteoriteSpell;
+import com.eldenring.spells.spell.purpleGlintstone.AstelMeteoriteSpell;
 import com.eldenring.spells.spell.data.AstelMeteoriteCastData;
 import com.eldenring.spells.spell.data.AstelMeteoriteCastData.RiftSlot;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;

@@ -1,7 +1,7 @@
 package com.eldenring.spells.entity;
 
 import com.eldenring.spells.registry.ModEntities;
-import com.eldenring.spells.spell.GravityBallSpell;
+import com.eldenring.spells.spell.purpleGlintstone.GravityBallSpell;
 import com.eldenring.spells.spell.combat.GravityBallCombat;
 import com.eldenring.spells.spell.fx.GravityBallFx;
 import io.redspace.ironsspellbooks.entity.spells.AbstractMagicProjectile;

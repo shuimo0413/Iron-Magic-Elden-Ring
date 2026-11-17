@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Optional;
-import com.eldenring.spells.spell.TerraMagicaSpell;
+import com.eldenring.spells.spell.cyanGlintstone.TerraMagicaSpell;
 
 /**
  * 魔法之境地面法阵：静止圆形 AoE，周期性给阵内友方刷新唯一的 {@link ModEffects#TERRA_MAGICA}。

@@ -2,7 +2,7 @@ package com.eldenring.spells.spell.combat;
 
 import com.eldenring.spells.entity.CarianPiercerEntity;
 import com.eldenring.spells.registry.ModSpells;
-import com.eldenring.spells.spell.CarianPiercerSpell;
+import com.eldenring.spells.spell.blueGlintstone.CarianPiercerSpell;
 import io.redspace.ironsspellbooks.damage.DamageSources;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;

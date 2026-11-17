@@ -1,6 +1,6 @@
 package com.eldenring.spells.particle.foundingrain;
 
-import com.eldenring.spells.spell.FoundingRainOfStarsSpell;
+import com.eldenring.spells.spell.originGlintstone.FoundingRainOfStarsSpell;
 
 import com.eldenring.spells.client.render.AdditiveParticleRenderType;
 import net.minecraft.client.multiplayer.ClientLevel;

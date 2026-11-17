@@ -38,7 +38,7 @@
  *   <li>创星雨：时序实体抽光点升空，钉一朵头顶雨云再落雨针。</li>
  * </ul>
  *
- * 入门请先看 {@link com.eldenring.spells.spell.GlintstonePebbleSpell}（最简单的瞬时单发）
+ * 入门请先看 {@link com.eldenring.spells.spell.cyanGlintstone.GlintstonePebbleSpell}（最简单的瞬时单发）
  * 和 {@link com.eldenring.spells.spell.helper.GlintstoneCastHelper}（所有辉石弹怎么出生）。
  */
 package com.eldenring.spells.spell;

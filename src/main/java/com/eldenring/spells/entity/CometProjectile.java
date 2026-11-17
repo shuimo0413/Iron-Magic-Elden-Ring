@@ -6,7 +6,7 @@ import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import com.eldenring.spells.spell.CometSpell;
+import com.eldenring.spells.spell.cyanGlintstone.CometSpell;
 
 /**
  * 帚星弹道：更大的彗星头，命中爆炸。玩法数字读 {@link CometSpell}。

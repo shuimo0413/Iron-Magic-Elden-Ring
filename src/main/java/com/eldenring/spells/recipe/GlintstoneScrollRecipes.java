@@ -3,7 +3,7 @@ package com.eldenring.spells.recipe;
 import com.eldenring.spells.EldenRingSpellsMod;
 import com.eldenring.spells.registry.ModItems;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
-import com.eldenring.spells.spell.MagicShieldSpell;
+import com.eldenring.spells.spell.cyanGlintstone.MagicShieldSpell;
 import io.redspace.ironsspellbooks.item.InkItem;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;

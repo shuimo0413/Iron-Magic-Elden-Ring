@@ -6,7 +6,7 @@ import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import com.eldenring.spells.spell.StarShowerSpell;
+import com.eldenring.spells.spell.cyanGlintstone.StarShowerSpell;
 
 /**
  * 流星雨单发弹道：六连发中的一颗，数值见 {@link StarShowerSpell}。

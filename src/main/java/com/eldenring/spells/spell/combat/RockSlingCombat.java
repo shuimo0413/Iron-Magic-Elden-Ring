@@ -2,7 +2,7 @@ package com.eldenring.spells.spell.combat;
 
 import com.eldenring.spells.entity.RockSlingProjectile;
 import com.eldenring.spells.registry.ModSpells;
-import com.eldenring.spells.spell.RockSlingSpell;
+import com.eldenring.spells.spell.purpleGlintstone.RockSlingSpell;
 import io.redspace.ironsspellbooks.damage.DamageSources;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;

@@ -4,7 +4,7 @@ import com.eldenring.spells.entity.GlintstoneTrailStyle;
 import com.eldenring.spells.particle.foundingrain.OverheadNebulaAccentOptions.Accent;
 import com.eldenring.spells.particle.glintstone.GlintstoneFx;
 import com.eldenring.spells.registry.ModParticles;
-import com.eldenring.spells.spell.FoundingRainOfStarsSpell;
+import com.eldenring.spells.spell.originGlintstone.FoundingRainOfStarsSpell;
 import io.redspace.ironsspellbooks.capabilities.magic.MagicManager;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.util.Mth;

@@ -2,7 +2,7 @@ package com.eldenring.spells.entity;
 
 import com.eldenring.spells.registry.ModEntities;
 import com.eldenring.spells.registry.ModSpells;
-import com.eldenring.spells.spell.GlintstoneArcSpell;
+import com.eldenring.spells.spell.cyanGlintstone.GlintstoneArcSpell;
 import com.eldenring.spells.spell.combat.GlintstoneArcCombat;
 import com.eldenring.spells.spell.fx.GlintstoneArcFx;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;

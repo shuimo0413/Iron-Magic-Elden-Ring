@@ -3,7 +3,7 @@ package com.eldenring.spells.client.render.haima;
 import com.eldenring.spells.client.render.ShaderDepthProxy;
 import com.eldenring.spells.client.render.glintstone.GlintstoneTrailRenderer;
 import com.eldenring.spells.entity.CannonOfHaimaProjectile;
-import com.eldenring.spells.spell.CannonOfHaimaSpell;
+import com.eldenring.spells.spell.cyanGlintstone.CannonOfHaimaSpell;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;

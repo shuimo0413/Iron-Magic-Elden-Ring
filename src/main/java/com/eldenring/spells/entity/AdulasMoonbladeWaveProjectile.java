@@ -2,7 +2,7 @@ package com.eldenring.spells.entity;
 
 import com.eldenring.spells.registry.ModEntities;
 import com.eldenring.spells.registry.ModSpells;
-import com.eldenring.spells.spell.AdulasMoonbladeSpell;
+import com.eldenring.spells.spell.frostGlintstone.AdulasMoonbladeSpell;
 import com.eldenring.spells.spell.combat.AdulasMoonbladeCombat;
 import com.eldenring.spells.spell.combat.AdulasMoonbladeWaveCombat;
 import com.eldenring.spells.spell.fx.AdulasMoonbladeFx;

@@ -1,7 +1,7 @@
 package com.eldenring.spells.spell.helper;
 
 import com.eldenring.spells.entity.RockSlingProjectile;
-import com.eldenring.spells.spell.RockSlingSpell;
+import com.eldenring.spells.spell.purpleGlintstone.RockSlingSpell;
 import com.eldenring.spells.spell.data.RockSlingCastData;
 import com.eldenring.spells.tracking.TrackingTargetFilter;
 import io.redspace.ironsspellbooks.api.util.Utils;

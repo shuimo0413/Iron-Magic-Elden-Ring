@@ -1,7 +1,7 @@
 package com.eldenring.spells.spell.helper;
 
 import com.eldenring.spells.entity.CrystalBarrageShardProjectile;
-import com.eldenring.spells.spell.CrystalBarrageSpell;
+import com.eldenring.spells.spell.cyanGlintstone.CrystalBarrageSpell;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;

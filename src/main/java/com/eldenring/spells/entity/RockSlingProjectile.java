@@ -2,7 +2,7 @@ package com.eldenring.spells.entity;
 
 import com.eldenring.spells.EldenRingSpellsMod;
 import com.eldenring.spells.registry.ModEntities;
-import com.eldenring.spells.spell.RockSlingSpell;
+import com.eldenring.spells.spell.purpleGlintstone.RockSlingSpell;
 import com.eldenring.spells.spell.combat.RockSlingCombat;
 import com.eldenring.spells.spell.fx.RockSlingFx;
 import com.eldenring.spells.spell.helper.RockSlingCasting;

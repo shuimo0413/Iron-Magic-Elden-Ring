@@ -1,6 +1,6 @@
 package com.eldenring.spells.entity;
 
-import com.eldenring.spells.spell.CometAzurSpell;
+import com.eldenring.spells.spell.originGlintstone.CometAzurSpell;
 
 import com.eldenring.spells.registry.ModEntities;
 import com.eldenring.spells.registry.ModSpells;

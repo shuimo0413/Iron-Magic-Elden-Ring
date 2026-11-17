@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
-import com.eldenring.spells.spell.TerraMagicaSpell;
+import com.eldenring.spells.spell.cyanGlintstone.TerraMagicaSpell;
 
 /**
  * 魔法之境：水平贴地半透明徽记四边形。

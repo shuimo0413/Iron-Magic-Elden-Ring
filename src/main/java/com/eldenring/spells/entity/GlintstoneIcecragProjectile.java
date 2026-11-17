@@ -3,7 +3,7 @@ package com.eldenring.spells.entity;
 import com.eldenring.spells.particle.frost.FrostFx;
 import com.eldenring.spells.registry.ModEntities;
 import com.eldenring.spells.registry.ModSpells;
-import com.eldenring.spells.spell.GlintstoneIcecragSpell;
+import com.eldenring.spells.spell.cyanGlintstone.GlintstoneIcecragSpell;
 import com.eldenring.spells.spell.helper.FrostHelper;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import net.minecraft.world.entity.EntityType;

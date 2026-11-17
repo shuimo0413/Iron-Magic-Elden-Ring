@@ -1,6 +1,6 @@
 package com.eldenring.spells.particle.cometazur;
 
-import com.eldenring.spells.spell.CometAzurSpell;
+import com.eldenring.spells.spell.originGlintstone.CometAzurSpell;
 
 import com.eldenring.spells.client.render.AdditiveParticleRenderType;
 import com.eldenring.spells.registry.ModParticles;

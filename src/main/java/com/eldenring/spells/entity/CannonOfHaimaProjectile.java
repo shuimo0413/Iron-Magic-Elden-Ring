@@ -3,7 +3,7 @@ package com.eldenring.spells.entity;
 import com.eldenring.spells.particle.glintstone.GlintstoneFx;
 import com.eldenring.spells.registry.ModEntities;
 import com.eldenring.spells.registry.ModSpells;
-import com.eldenring.spells.spell.CannonOfHaimaSpell;
+import com.eldenring.spells.spell.cyanGlintstone.CannonOfHaimaSpell;
 import com.eldenring.spells.spell.combat.CannonOfHaimaCombat;
 import com.eldenring.spells.spell.fx.CannonOfHaimaFx;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;

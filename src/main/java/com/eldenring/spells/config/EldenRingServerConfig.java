@@ -5,39 +5,24 @@ import com.eldenring.spells.item.AzurStaffBalance;
 import com.eldenring.spells.item.LusatStaffBalance;
 import com.eldenring.spells.item.talisman.PrimalGlintstoneBladeEffect;
 import com.eldenring.spells.particle.cometazur.CometAzurFx;
-import com.eldenring.spells.spell.AdulasMoonbladeSpell;
-import com.eldenring.spells.spell.CannonOfHaimaSpell;
-import com.eldenring.spells.spell.CarianGreatswordSpell;
-import com.eldenring.spells.spell.CarianPiercerSpell;
-import com.eldenring.spells.spell.CarianPhalanxSpell;
-import com.eldenring.spells.spell.CarianSlicerSpell;
-import com.eldenring.spells.spell.CollapsingStarsSpell;
-import com.eldenring.spells.spell.CometAzurSpell;
-import com.eldenring.spells.spell.CometSpell;
-import com.eldenring.spells.spell.CrystalBarrageSpell;
-import com.eldenring.spells.spell.CrystalBurstSpell;
-import com.eldenring.spells.spell.FoundingRainOfStarsSpell;
-import com.eldenring.spells.spell.GavelOfHaimaSpell;
-import com.eldenring.spells.spell.GlintbladePhalanxSpell;
-import com.eldenring.spells.spell.GlintstoneArcSpell;
-import com.eldenring.spells.spell.GlintstoneCometSpell;
-import com.eldenring.spells.spell.GlintstonePebbleSpell;
-import com.eldenring.spells.spell.GlintstoneStarsSpell;
-import com.eldenring.spells.spell.GreatGlintstoneShardSpell;
-import com.eldenring.spells.spell.GlintstoneIcecragSpell;
-import com.eldenring.spells.spell.GravityBallSpell;
-import com.eldenring.spells.spell.LorettaGreatbowSpell;
-import com.eldenring.spells.spell.GreatbladePhalanxSpell;
-import com.eldenring.spells.spell.MagicGlintbladeSpell;
-import com.eldenring.spells.spell.MeteoriteSpell;
-import com.eldenring.spells.spell.AstelMeteoriteSpell;
-import com.eldenring.spells.spell.RockSlingSpell;
-import com.eldenring.spells.spell.SpiralShardSpell;
-import com.eldenring.spells.spell.StarShowerSpell;
-import com.eldenring.spells.spell.StarlightSpell;
-import com.eldenring.spells.spell.StarsOfRuinSpell;
-import com.eldenring.spells.spell.SwiftGlintstoneShardSpell;
-import com.eldenring.spells.spell.TerraMagicaSpell;
+import com.eldenring.spells.spell.cyanGlintstone.*;
+import com.eldenring.spells.spell.frostGlintstone.AdulasMoonbladeSpell;
+import com.eldenring.spells.spell.blueGlintstone.CarianGreatswordSpell;
+import com.eldenring.spells.spell.blueGlintstone.CarianPiercerSpell;
+import com.eldenring.spells.spell.blueGlintstone.CarianPhalanxSpell;
+import com.eldenring.spells.spell.blueGlintstone.CarianSlicerSpell;
+import com.eldenring.spells.spell.purpleGlintstone.CollapsingStarsSpell;
+import com.eldenring.spells.spell.originGlintstone.CometAzurSpell;
+import com.eldenring.spells.spell.originGlintstone.FoundingRainOfStarsSpell;
+import com.eldenring.spells.spell.blueGlintstone.GlintbladePhalanxSpell;
+import com.eldenring.spells.spell.purpleGlintstone.GravityBallSpell;
+import com.eldenring.spells.spell.blueGlintstone.LorettaGreatbowSpell;
+import com.eldenring.spells.spell.blueGlintstone.GreatbladePhalanxSpell;
+import com.eldenring.spells.spell.blueGlintstone.MagicGlintbladeSpell;
+import com.eldenring.spells.spell.purpleGlintstone.MeteoriteSpell;
+import com.eldenring.spells.spell.purpleGlintstone.AstelMeteoriteSpell;
+import com.eldenring.spells.spell.purpleGlintstone.RockSlingSpell;
+import com.eldenring.spells.spell.originGlintstone.StarsOfRuinSpell;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
@@ -443,9 +428,9 @@ public final class EldenRingServerConfig {
 
     private static void applySpellFields() {
         for (int i = 0; i < 5; i++) {
-            com.eldenring.spells.spell.MagicShieldSpell.DURATION_TICKS[i] = read(MAGIC_SHIELD_DURATION[i]);
-            com.eldenring.spells.spell.MagicShieldSpell.CAPACITY[i] = read(MAGIC_SHIELD_CAPACITY[i]).floatValue();
-            com.eldenring.spells.spell.MagicShieldSpell.MANA_COST[i] = read(MAGIC_SHIELD_MANA[i]);
+            MagicShieldSpell.DURATION_TICKS[i] = read(MAGIC_SHIELD_DURATION[i]);
+            MagicShieldSpell.CAPACITY[i] = read(MAGIC_SHIELD_CAPACITY[i]).floatValue();
+            MagicShieldSpell.MANA_COST[i] = read(MAGIC_SHIELD_MANA[i]);
         }
         applyHoming(GLINTSTONE_PEBBLE, (mana, manaPer, power, powerPer, castTime, speed, range, turn, damage, explosion, maxRange) -> {
             GlintstonePebbleSpell.SPELL_BASE_MANA_COST = mana;

@@ -4,7 +4,7 @@ import com.eldenring.spells.client.render.ProjectileOrientation;
 import com.eldenring.spells.client.render.ShaderDepthProxy;
 import com.eldenring.spells.client.render.glintstone.GlintstoneTrailRenderer;
 import com.eldenring.spells.entity.MagicGlintbladeEntity;
-import com.eldenring.spells.spell.MagicGlintbladeSpell;
+import com.eldenring.spells.spell.blueGlintstone.MagicGlintbladeSpell;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;

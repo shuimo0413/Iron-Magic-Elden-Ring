@@ -3,7 +3,7 @@ package com.eldenring.spells.entity;
 import com.eldenring.spells.registry.ModAttachments;
 import com.eldenring.spells.registry.ModEffects;
 import com.eldenring.spells.registry.ModEntities;
-import com.eldenring.spells.spell.MagicShieldSpell;
+import com.eldenring.spells.spell.cyanGlintstone.MagicShieldSpell;
 import io.redspace.ironsspellbooks.entity.mobs.AntiMagicSusceptible;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import net.minecraft.core.particles.ParticleTypes;

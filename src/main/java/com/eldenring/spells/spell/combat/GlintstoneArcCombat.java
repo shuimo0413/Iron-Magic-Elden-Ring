@@ -1,7 +1,7 @@
 package com.eldenring.spells.spell.combat;
 
 import com.eldenring.spells.entity.GlintstoneArcProjectile;
-import com.eldenring.spells.spell.GlintstoneArcSpell;
+import com.eldenring.spells.spell.cyanGlintstone.GlintstoneArcSpell;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;

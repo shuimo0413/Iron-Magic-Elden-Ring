@@ -2,7 +2,7 @@ package com.eldenring.spells.spell.combat;
 
 import com.eldenring.spells.entity.AdulasMoonbladeEntity;
 import com.eldenring.spells.registry.ModSpells;
-import com.eldenring.spells.spell.AdulasMoonbladeSpell;
+import com.eldenring.spells.spell.frostGlintstone.AdulasMoonbladeSpell;
 import com.eldenring.spells.spell.helper.FrostHelper;
 import io.redspace.ironsspellbooks.damage.DamageSources;
 import net.minecraft.util.Mth;

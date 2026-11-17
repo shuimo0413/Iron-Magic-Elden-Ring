@@ -2,7 +2,7 @@ package com.eldenring.spells.spell.fx;
 
 import com.eldenring.spells.particle.glintstone.GlintstoneFx;
 import com.eldenring.spells.registry.ModParticles;
-import com.eldenring.spells.spell.CannonOfHaimaSpell;
+import com.eldenring.spells.spell.cyanGlintstone.CannonOfHaimaSpell;
 import io.redspace.ironsspellbooks.api.util.CameraShakeData;
 import io.redspace.ironsspellbooks.api.util.CameraShakeManager;
 import io.redspace.ironsspellbooks.capabilities.magic.MagicManager;
