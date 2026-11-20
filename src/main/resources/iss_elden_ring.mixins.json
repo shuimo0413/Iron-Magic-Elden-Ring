@@ -8,7 +8,8 @@
     "ScrollForgeMenuMixin",
     "AzurMagicDataMixin",
     "AzurSpellManaMixin",
-    "AzurContinuousManaMixin"
+    "AzurContinuousManaMixin",
+    "TrialSpawnerSpawnRulesMixin"
   ],
   "client": [
     "ScrollModelMixin",
