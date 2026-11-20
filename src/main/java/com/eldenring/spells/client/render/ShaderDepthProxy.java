@@ -13,6 +13,7 @@ import org.joml.Matrix4f;
 
 import java.util.function.Function;
 
+// 它本质黑箱
 /**
  * 让自发光法术特效在延迟渲染光影下不被天空 / 半透明方块吃掉的通用工具。
  * <p>
