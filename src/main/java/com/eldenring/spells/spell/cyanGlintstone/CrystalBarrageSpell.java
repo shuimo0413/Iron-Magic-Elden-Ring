@@ -35,6 +35,9 @@ import java.util.Optional;
  * {@link CastType#CONTINUOUS}：按住施法键连续散射辉石碎片；松开立刻停刷（客户端发 CancelCast）。
  * 碎片抄迅魔砾彗星头 / 光轨，但不追踪，直线飞，射程短；撞敌或飞满射程会碎裂消失。
  * 地面与空中均可起手；施法期间可按潜行速度移动、跳跃和转向扫射。
+ * <p>
+ * 女仆 + 万法皆通会周期性盖掉 CastData；tick / onCast 里重绑 {@link CrystalBarrageCastData}，
+ * 否则只剩 overhead 姿势、不出碎片。
  */
 public class CrystalBarrageSpell extends EldenRingAbstractSpell {
 
@@ -229,6 +232,14 @@ public class CrystalBarrageSpell extends EldenRingAbstractSpell {
     }
 
     /**
+     * 持续咒不要收招动画，避免松手时清掉 overhead 姿势时闪一下。
+     */
+    @Override
+    public AnimationHolder getCastFinishAnimation() {
+        return AnimationHolder.none();
+    }
+
+    /**
      * 刚按下：刷头顶点缀。碎片从 {@link #onServerCastTick} 开始刷，这里不要 new 弹。
      */
     @Override
@@ -259,9 +270,11 @@ public class CrystalBarrageSpell extends EldenRingAbstractSpell {
         if (level.isClientSide || playerMagicData == null) {
             return;
         }
-        if (!(playerMagicData.getAdditionalCastData() instanceof CrystalBarrageCastData castData)) {
-            return;
-        }
+        int elapsedCastTicks = playerMagicData.getCastDuration() - playerMagicData.getCastDurationRemaining();
+        CrystalBarrageCastData castData = CrystalBarrageCasting.ensureCastData(
+                playerMagicData,
+                elapsedCastTicks
+        );
         if (!castData.tryConsumeSpawnInterval()) {
             return;
         }
@@ -274,8 +287,8 @@ public class CrystalBarrageSpell extends EldenRingAbstractSpell {
     }
 
     /**
-     * CONTINUOUS 约每 10 tick 进这里，铁魔法在 {@code super.onCast} 里扣蓝。
-     * 碎片已经由 {@link #onServerCastTick} 在刷，这里不要再 {@code addFreshEntity}。
+     * CONTINUOUS 约每 10 tick 进这里：玩家扣蓝；女仆则是万法皆通盖掉 CastData 之后。
+     * 这里只重绑 CastData，碎片仍由 {@link #onServerCastTick} 按间隔刷。
      */
     @Override
     public void onCast(
@@ -285,6 +298,10 @@ public class CrystalBarrageSpell extends EldenRingAbstractSpell {
             CastSource castSource,
             MagicData playerMagicData
     ) {
+        if (!level.isClientSide && playerMagicData != null) {
+            int elapsedCastTicks = playerMagicData.getCastDuration() - playerMagicData.getCastDurationRemaining();
+            CrystalBarrageCasting.ensureCastData(playerMagicData, elapsedCastTicks);
+        }
         super.onCast(level, spellLevel, castingEntity, castSource, playerMagicData);
     }
 
