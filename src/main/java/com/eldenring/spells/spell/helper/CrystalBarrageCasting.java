@@ -2,6 +2,8 @@ package com.eldenring.spells.spell.helper;
 
 import com.eldenring.spells.entity.CrystalBarrageShardProjectile;
 import com.eldenring.spells.spell.CrystalBarrageSpell;
+import com.eldenring.spells.spell.data.CrystalBarrageCastData;
+import io.redspace.ironsspellbooks.api.magic.MagicData;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -11,6 +13,9 @@ import net.minecraft.world.phys.Vec3;
  * 结晶连弹施法期辅助：在当前视线锥里散射刷碎片。
  * <p>
  * {@code CrystalBarrageSpell} 只保留铁魔法生命周期回调；清障 / 随机锥方向不进 Spell 本体。
+ * <p>
+ * 万法皆通女仆管线会周期性盖掉 {@code additionalCastData}；本类负责重建
+ * {@link CrystalBarrageCastData}，否则 {@code onServerCastTick} 会静默空转、女仆只摆姿势不出弹。
  */
 public final class CrystalBarrageCasting {
 
@@ -21,6 +26,26 @@ public final class CrystalBarrageCasting {
     private static final double SPAWN_LOOK_PLANE_JITTER_BLOCKS = 0.10;
 
     private CrystalBarrageCasting() {
+    }
+
+    /**
+     * 若 CastData 已被盖掉则重建。中途重建时跳过首发闪光，避免每 10 tick 闪一次。
+     *
+     * @param elapsedCastTicks 本段吟唱已过 tick；&gt;0 视为中途恢复
+     */
+    public static CrystalBarrageCastData ensureCastData(
+            MagicData playerMagicData,
+            int elapsedCastTicks
+    ) {
+        if (playerMagicData.getAdditionalCastData() instanceof CrystalBarrageCastData existingCastData) {
+            return existingCastData;
+        }
+        CrystalBarrageCastData castData = new CrystalBarrageCastData();
+        if (elapsedCastTicks > 0) {
+            castData.forceMarkFirstShardSpawned();
+        }
+        playerMagicData.setAdditionalCastData(castData);
+        return castData;
     }
 
     /**

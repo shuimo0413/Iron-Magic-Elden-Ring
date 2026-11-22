@@ -49,6 +49,15 @@ public final class CrystalBarrageCastData implements ICastData {
         return true;
     }
 
+    /**
+     * 强制记为「首发闪光已刷过」。
+     * <p>
+     * 万法皆通周期性覆盖 CastData 后重建本对象时，避免每 10 tick 再闪一次出手特效。
+     */
+    public void forceMarkFirstShardSpawned() {
+        this.firstShardSpawned = true;
+    }
+
     @Override
     public void reset() {
         this.ticksUntilNextShard = 0;

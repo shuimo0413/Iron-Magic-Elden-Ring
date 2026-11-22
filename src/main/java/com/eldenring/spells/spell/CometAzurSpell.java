@@ -8,8 +8,11 @@ import com.eldenring.spells.spell.data.CometAzurCastData;
 import com.eldenring.spells.spell.helper.CometAzurCasting;
 import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
+import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.CastType;
+import io.redspace.ironsspellbooks.api.spells.SpellAnimations;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
+import io.redspace.ironsspellbooks.api.util.AnimationHolder;
 import io.redspace.ironsspellbooks.damage.SpellDamageSource;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -32,6 +35,9 @@ import java.util.Optional;
  * 铁魔法本体的 CONTINUOUS 默认会一直喷到时间/蓝耗尽，所以本类额外监听松手。
  * 地面与空中均可起手；整段吟唱可按潜行速度移动、跳跃和转向。
  * 前 {@link #STARTUP_DURATION_TICKS} tick 蓄力，随后喷流实时跟随施法者位置与视线。
+ * <p>
+ * 女仆 + 万法皆通：对方会周期性把 CastData 盖成索敌数据；本咒在 tick / onCast 里重绑
+ * （对齐铁魔法 Fire Breath），否则喷流 2 tick 不 refresh 就会自毁。星之酒狐走 ASCM 无此问题。
  */
 public class CometAzurSpell extends EldenRingAbstractSpell {
 
@@ -128,6 +134,14 @@ public class CometAzurSpell extends EldenRingAbstractSpell {
         return Optional.empty();
     }
 
+    /**
+     * 显式接铁魔法持续喷发姿势（{@code continuous_thrust}），供 YSM / 女仆 {@code iss:*} 通道识别。
+     */
+    @Override
+    public AnimationHolder getCastStartAnimation() {
+        return SpellAnimations.ANIMATION_CONTINUOUS_CAST;
+    }
+
     @Override
     public void onServerPreCast(
             Level level,
@@ -158,13 +172,52 @@ public class CometAzurSpell extends EldenRingAbstractSpell {
         if (level.isClientSide || playerMagicData == null) {
             return;
         }
-        if (!(playerMagicData.getAdditionalCastData() instanceof CometAzurCastData castData)) {
-            return;
-        }
-
-        CometAzurCasting.updateCastState(entity, castData);
-
         int elapsedCastTicks = playerMagicData.getCastDuration() - playerMagicData.getCastDurationRemaining();
+        CometAzurCastData castData = CometAzurCasting.ensureCastData(
+                level,
+                entity,
+                playerMagicData,
+                elapsedCastTicks
+        );
+        maintainJetWhileCasting(level, spellLevel, entity, castData, elapsedCastTicks);
+    }
+
+    /**
+     * CONTINUOUS 约每 10 tick 进这里（玩家扣蓝；女仆则是万法皆通在盖掉 CastData 之后调用）。
+     * 必须像 Fire Breath 一样在 {@code onCast} 里重绑 / 保活喷流，否则盖掉后下一 tick 喷流会饿死。
+     */
+    @Override
+    public void onCast(
+            Level level,
+            int spellLevel,
+            LivingEntity entity,
+            CastSource castSource,
+            MagicData playerMagicData
+    ) {
+        if (!level.isClientSide && playerMagicData != null) {
+            int elapsedCastTicks = playerMagicData.getCastDuration() - playerMagicData.getCastDurationRemaining();
+            CometAzurCastData castData = CometAzurCasting.ensureCastData(
+                    level,
+                    entity,
+                    playerMagicData,
+                    elapsedCastTicks
+            );
+            maintainJetWhileCasting(level, spellLevel, entity, castData, elapsedCastTicks);
+        }
+        super.onCast(level, spellLevel, entity, castSource, playerMagicData);
+    }
+
+    /**
+     * 蓄力结束后保活喷流：更新瞄准、首帧冲击波、实体 refresh、周围粒子。
+     */
+    private void maintainJetWhileCasting(
+            Level level,
+            int spellLevel,
+            LivingEntity entity,
+            CometAzurCastData castData,
+            int elapsedCastTicks
+    ) {
+        CometAzurCasting.updateCastState(entity, castData);
         if (elapsedCastTicks < STARTUP_DURATION_TICKS) {
             return;
         }
@@ -192,6 +245,9 @@ public class CometAzurSpell extends EldenRingAbstractSpell {
     ) {
         if (playerMagicData.getAdditionalCastData() instanceof CometAzurCastData castData) {
             CometAzurCasting.discardJet(castData);
+        } else {
+            // CastData 已被盖掉时仍要按 owner 拆掉残留喷流。
+            CometAzurCasting.discardJet(CometAzurCasting.findOwnedJet(level, entity));
         }
         super.onServerCastComplete(level, spellLevel, entity, playerMagicData, cancelled);
     }

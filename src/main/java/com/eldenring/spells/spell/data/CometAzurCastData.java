@@ -85,6 +85,16 @@ public final class CometAzurCastData implements ICastData {
         return true;
     }
 
+    /**
+     * 强制记为「冲击波已刷过」。
+     * <p>
+     * 万法皆通会周期性把 {@code additionalCastData} 盖成 {@code TargetEntityCastData}，
+     * 本类重建后不能再放一次蓄力冲击波 / 射出音。
+     */
+    public void forceMarkChargeShockwaveSpawned() {
+        this.chargeShockwaveSpawned = true;
+    }
+
     @Override
     public void reset() {
         this.chargeShockwaveSpawned = false;
