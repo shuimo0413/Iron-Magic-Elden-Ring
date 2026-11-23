@@ -2,7 +2,7 @@ package com.eldenring.spells.entity;
 
 import com.eldenring.spells.registry.ModEntities;
 import com.eldenring.spells.registry.ModSpells;
-import com.eldenring.spells.spell.CrystalBarrageSpell;
+import com.eldenring.spells.spell.cyanGlintstone.CrystalBarrageSpell;
 import com.eldenring.spells.spell.fx.CrystalBarrageFx;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import net.minecraft.world.entity.EntityType;

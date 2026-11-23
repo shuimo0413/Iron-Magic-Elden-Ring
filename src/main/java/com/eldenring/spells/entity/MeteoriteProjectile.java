@@ -1,7 +1,7 @@
 package com.eldenring.spells.entity;
 
 import com.eldenring.spells.registry.ModEntities;
-import com.eldenring.spells.spell.MeteoriteSpell;
+import com.eldenring.spells.spell.purpleGlintstone.MeteoriteSpell;
 import com.eldenring.spells.spell.combat.MeteoriteCombat;
 import com.eldenring.spells.spell.fx.MeteoriteFx;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;

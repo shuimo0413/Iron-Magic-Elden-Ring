@@ -1,7 +1,7 @@
 package com.eldenring.spells.spell.helper;
 
 import com.eldenring.spells.entity.CrystalBarrageShardProjectile;
-import com.eldenring.spells.spell.CrystalBarrageSpell;
+import com.eldenring.spells.spell.cyanGlintstone.CrystalBarrageSpell;
 import com.eldenring.spells.spell.data.CrystalBarrageCastData;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import net.minecraft.util.RandomSource;

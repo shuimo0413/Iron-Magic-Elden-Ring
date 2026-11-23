@@ -2,7 +2,7 @@ package com.eldenring.spells.spell.helper;
 
 import com.eldenring.spells.entity.CometAzurJetEntity;
 import com.eldenring.spells.particle.cometazur.CometAzurFx;
-import com.eldenring.spells.spell.CometAzurSpell;
+import com.eldenring.spells.spell.originGlintstone.CometAzurSpell;
 import com.eldenring.spells.spell.data.CometAzurCastData;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import net.minecraft.world.entity.LivingEntity;

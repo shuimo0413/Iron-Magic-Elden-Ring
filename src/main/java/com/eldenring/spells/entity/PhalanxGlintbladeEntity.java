@@ -2,8 +2,8 @@ package com.eldenring.spells.entity;
 
 import com.eldenring.spells.registry.ModEntities;
 import com.eldenring.spells.registry.ModSpells;
-import com.eldenring.spells.spell.GlintbladePhalanxSpell;
-import com.eldenring.spells.spell.MagicGlintbladeSpell;
+import com.eldenring.spells.spell.blueGlintstone.GlintbladePhalanxSpell;
+import com.eldenring.spells.spell.blueGlintstone.MagicGlintbladeSpell;
 import com.eldenring.spells.spell.curve.GlintbladePhalanxCastCurve;
 import com.eldenring.spells.spell.fx.GlintbladePhalanxFx;
 import com.eldenring.spells.spell.helper.GlintbladePhalanxHelper;

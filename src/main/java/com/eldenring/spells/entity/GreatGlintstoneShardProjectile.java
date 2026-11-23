@@ -6,7 +6,7 @@ import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import com.eldenring.spells.spell.GreatGlintstoneShardSpell;
+import com.eldenring.spells.spell.cyanGlintstone.GreatGlintstoneShardSpell;
 
 /**
  * 辉石大魔砾弹道：命中爆炸的重型单发。玩法数字读 {@link GreatGlintstoneShardSpell}。

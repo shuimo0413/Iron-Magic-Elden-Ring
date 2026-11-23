@@ -4,7 +4,7 @@ import com.eldenring.spells.registry.ModEntities;
 import com.eldenring.spells.spell.curve.GavelOfHaimaCastCurve;
 import com.eldenring.spells.spell.combat.GavelOfHaimaCombat;
 import com.eldenring.spells.spell.fx.GavelOfHaimaFx;
-import com.eldenring.spells.spell.GavelOfHaimaSpell;
+import com.eldenring.spells.spell.cyanGlintstone.GavelOfHaimaSpell;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.util.Utils;
 import io.redspace.ironsspellbooks.entity.mobs.AntiMagicSusceptible;

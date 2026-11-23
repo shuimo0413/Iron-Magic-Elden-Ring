@@ -2,7 +2,7 @@ package com.eldenring.spells.spell.combat;
 
 import com.eldenring.spells.entity.CarianGreatswordEntity;
 import com.eldenring.spells.registry.ModSpells;
-import com.eldenring.spells.spell.CarianGreatswordSpell;
+import com.eldenring.spells.spell.blueGlintstone.CarianGreatswordSpell;
 import io.redspace.ironsspellbooks.damage.DamageSources;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;

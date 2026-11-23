@@ -3,7 +3,7 @@ package com.eldenring.spells.entity;
 import com.eldenring.spells.particle.carian.CarianFx;
 import com.eldenring.spells.registry.ModEntities;
 import com.eldenring.spells.registry.ModSpells;
-import com.eldenring.spells.spell.MagicGlintbladeSpell;
+import com.eldenring.spells.spell.blueGlintstone.MagicGlintbladeSpell;
 import com.eldenring.spells.spell.curve.MagicGlintbladeCastCurve;
 import com.eldenring.spells.spell.fx.MagicGlintbladeFx;
 import com.eldenring.spells.tracking.TrackingTargetFilter;

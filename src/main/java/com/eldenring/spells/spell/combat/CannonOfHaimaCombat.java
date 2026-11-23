@@ -2,7 +2,7 @@ package com.eldenring.spells.spell.combat;
 
 import com.eldenring.spells.entity.CannonOfHaimaProjectile;
 import com.eldenring.spells.registry.ModSpells;
-import com.eldenring.spells.spell.CannonOfHaimaSpell;
+import com.eldenring.spells.spell.cyanGlintstone.CannonOfHaimaSpell;
 import io.redspace.ironsspellbooks.damage.DamageSources;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;

@@ -6,7 +6,7 @@ import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import com.eldenring.spells.spell.GlintstoneCometSpell;
+import com.eldenring.spells.spell.cyanGlintstone.GlintstoneCometSpell;
 
 /**
  * 辉石彗星弹道：介于大魔砾与帚星之间。玩法数字读 {@link GlintstoneCometSpell}。

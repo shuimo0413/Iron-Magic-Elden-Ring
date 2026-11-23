@@ -3,7 +3,7 @@ package com.eldenring.spells.spell.helper;
 import com.eldenring.spells.entity.MeteoriteProjectile;
 import com.eldenring.spells.entity.MeteoriteVoidEntity;
 import com.eldenring.spells.registry.ModSounds;
-import com.eldenring.spells.spell.MeteoriteSpell;
+import com.eldenring.spells.spell.purpleGlintstone.MeteoriteSpell;
 import com.eldenring.spells.spell.data.MeteoriteCastData;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;

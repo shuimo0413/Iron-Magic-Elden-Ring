@@ -1,6 +1,6 @@
 package com.eldenring.spells.client.render;
 
-import com.eldenring.spells.spell.FoundingRainOfStarsSpell;
+import com.eldenring.spells.spell.originGlintstone.FoundingRainOfStarsSpell;
 
 import com.eldenring.spells.entity.FoundingRainOfStarsEntity;
 import com.mojang.blaze3d.vertex.PoseStack;

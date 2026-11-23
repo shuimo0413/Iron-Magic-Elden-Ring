@@ -1,6 +1,14 @@
 package com.eldenring.spells.spell;
 
 import com.eldenring.spells.registry.ModSpells;
+import com.eldenring.spells.spell.base.EldenRingAbstractSpell;
+import com.eldenring.spells.spell.blueGlintstone.*;
+import com.eldenring.spells.spell.cyanGlintstone.*;
+import com.eldenring.spells.spell.frostGlintstone.AdulasMoonbladeSpell;
+import com.eldenring.spells.spell.originGlintstone.CometAzurSpell;
+import com.eldenring.spells.spell.originGlintstone.FoundingRainOfStarsSpell;
+import com.eldenring.spells.spell.originGlintstone.StarsOfRuinSpell;
+import com.eldenring.spells.spell.purpleGlintstone.*;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 
 /**

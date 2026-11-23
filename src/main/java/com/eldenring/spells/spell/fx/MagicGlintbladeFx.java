@@ -4,7 +4,7 @@ import com.eldenring.spells.entity.MagicGlintbladeEntity;
 import com.eldenring.spells.particle.carian.CarianFx;
 import com.eldenring.spells.registry.ModParticles;
 import com.eldenring.spells.registry.ModSounds;
-import com.eldenring.spells.spell.MagicGlintbladeSpell;
+import com.eldenring.spells.spell.blueGlintstone.MagicGlintbladeSpell;
 import com.eldenring.spells.spell.curve.MagicGlintbladeCastCurve;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;

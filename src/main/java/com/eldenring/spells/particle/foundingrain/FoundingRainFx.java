@@ -1,6 +1,6 @@
 package com.eldenring.spells.particle.foundingrain;
 
-import com.eldenring.spells.spell.FoundingRainOfStarsSpell;
+import com.eldenring.spells.spell.originGlintstone.FoundingRainOfStarsSpell;
 
 import com.eldenring.spells.particle.foundingrain.OverheadNebulaAccentOptions.Accent;
 import com.eldenring.spells.particle.glintstone.GlintstoneFx;

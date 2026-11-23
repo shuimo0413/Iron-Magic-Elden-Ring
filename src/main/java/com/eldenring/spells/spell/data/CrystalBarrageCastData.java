@@ -1,6 +1,6 @@
 package com.eldenring.spells.spell.data;
 
-import com.eldenring.spells.spell.CrystalBarrageSpell;
+import com.eldenring.spells.spell.cyanGlintstone.CrystalBarrageSpell;
 import io.redspace.ironsspellbooks.api.spells.ICastData;
 
 /**

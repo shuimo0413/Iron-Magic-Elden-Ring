@@ -5,7 +5,7 @@ import net.minecraft.util.Mth;
 /**
  * 海摩大槌时间轴与抡砸姿态。全部写死，不进 toml。
  * <p>
- * 伤害半径 / 击退读 {@link com.eldenring.spells.spell.GavelOfHaimaSpell}；本类只回答举起 → 下砸 → 淡出。
+ * 伤害半径 / 击退读 {@link com.eldenring.spells.spell.cyanGlintstone.GavelOfHaimaSpell}；本类只回答举起 → 下砸 → 淡出。
  */
 public final class GavelOfHaimaCastCurve {
 

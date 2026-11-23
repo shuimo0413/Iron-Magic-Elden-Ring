@@ -6,7 +6,7 @@ import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import com.eldenring.spells.spell.SwiftGlintstoneShardSpell;
+import com.eldenring.spells.spell.cyanGlintstone.SwiftGlintstoneShardSpell;
 
 /** 辉石迅魔砾弹道：更快、更淡的魔砾变体。玩法数字读 {@link SwiftGlintstoneShardSpell}。 */
 public class SwiftGlintstoneShardProjectile extends AbstractGlintstoneProjectile {

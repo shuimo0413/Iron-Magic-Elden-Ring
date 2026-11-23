@@ -1,7 +1,7 @@
 package com.eldenring.spells.spell.helper;
 
 import com.eldenring.spells.entity.CrystalBurstShardProjectile;
-import com.eldenring.spells.spell.CrystalBurstSpell;
+import com.eldenring.spells.spell.cyanGlintstone.CrystalBurstSpell;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;

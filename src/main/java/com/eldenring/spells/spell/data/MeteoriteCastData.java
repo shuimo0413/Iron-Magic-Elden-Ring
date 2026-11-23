@@ -1,7 +1,7 @@
 package com.eldenring.spells.spell.data;
 
 import com.eldenring.spells.entity.MeteoriteVoidEntity;
-import com.eldenring.spells.spell.MeteoriteSpell;
+import com.eldenring.spells.spell.purpleGlintstone.MeteoriteSpell;
 import io.redspace.ironsspellbooks.api.spells.ICastData;
 import org.jetbrains.annotations.Nullable;
 

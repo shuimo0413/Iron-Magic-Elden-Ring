@@ -4,7 +4,7 @@ import com.eldenring.spells.entity.AdulasMoonbladeWaveProjectile;
 import com.eldenring.spells.particle.frost.FrostFx;
 import com.eldenring.spells.registry.ModParticles;
 import com.eldenring.spells.registry.ModSounds;
-import com.eldenring.spells.spell.AdulasMoonbladeSpell;
+import com.eldenring.spells.spell.frostGlintstone.AdulasMoonbladeSpell;
 import com.eldenring.spells.spell.combat.GlintstoneArcCombat;
 import com.eldenring.spells.spell.combat.GlintstoneArcCombat.ArcBasis;
 import io.redspace.ironsspellbooks.capabilities.magic.MagicManager;

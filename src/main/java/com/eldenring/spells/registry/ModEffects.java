@@ -11,7 +11,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.RegistryObject;
 import net.minecraftforge.registries.DeferredRegister;
-import com.eldenring.spells.spell.TerraMagicaSpell;
+import com.eldenring.spells.spell.cyanGlintstone.TerraMagicaSpell;
 
 /**
  * 本模组 MobEffect 注册。

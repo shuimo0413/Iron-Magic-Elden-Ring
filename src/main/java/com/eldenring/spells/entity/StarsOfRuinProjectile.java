@@ -3,7 +3,7 @@ package com.eldenring.spells.entity;
 import com.eldenring.spells.particle.glintstone.GlintstoneFx;
 import com.eldenring.spells.registry.ModEntities;
 import com.eldenring.spells.registry.ModSpells;
-import com.eldenring.spells.spell.StarsOfRuinSpell;
+import com.eldenring.spells.spell.originGlintstone.StarsOfRuinSpell;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;

@@ -1,6 +1,6 @@
 package com.eldenring.spells.entity;
 
-import com.eldenring.spells.spell.FoundingRainOfStarsSpell;
+import com.eldenring.spells.spell.originGlintstone.FoundingRainOfStarsSpell;
 
 import com.eldenring.spells.particle.foundingrain.FoundingRainFx;
 import com.eldenring.spells.registry.ModEntities;

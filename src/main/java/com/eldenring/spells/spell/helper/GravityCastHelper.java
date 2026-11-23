@@ -1,7 +1,7 @@
 package com.eldenring.spells.spell.helper;
 
 import com.eldenring.spells.entity.GravityBallProjectile;
-import com.eldenring.spells.spell.GravityBallSpell;
+import com.eldenring.spells.spell.purpleGlintstone.GravityBallSpell;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;

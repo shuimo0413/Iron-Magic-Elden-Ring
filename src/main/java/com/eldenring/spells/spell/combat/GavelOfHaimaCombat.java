@@ -2,7 +2,7 @@ package com.eldenring.spells.spell.combat;
 
 import com.eldenring.spells.entity.GavelOfHaimaEntity;
 import com.eldenring.spells.registry.ModSpells;
-import com.eldenring.spells.spell.GavelOfHaimaSpell;
+import com.eldenring.spells.spell.cyanGlintstone.GavelOfHaimaSpell;
 import io.redspace.ironsspellbooks.damage.DamageSources;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;

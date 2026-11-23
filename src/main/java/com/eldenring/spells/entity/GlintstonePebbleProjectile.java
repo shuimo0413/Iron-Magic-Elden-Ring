@@ -6,7 +6,7 @@ import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import com.eldenring.spells.spell.GlintstonePebbleSpell;
+import com.eldenring.spells.spell.cyanGlintstone.GlintstonePebbleSpell;
 
 /**
  * 辉石魔砾弹道：限角追踪的单发彗星。

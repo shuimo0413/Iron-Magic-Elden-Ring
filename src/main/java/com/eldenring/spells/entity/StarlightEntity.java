@@ -1,7 +1,7 @@
 package com.eldenring.spells.entity;
 
 import com.eldenring.spells.registry.ModEntities;
-import com.eldenring.spells.spell.StarlightSpell;
+import com.eldenring.spells.spell.cyanGlintstone.StarlightSpell;
 import com.eldenring.spells.spell.fx.StarlightFx;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.entity.mobs.AntiMagicSusceptible;
