@@ -47,19 +47,34 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.CELESTIAL_MAGE_ROBE.get());
                         output.accept(ModItems.CELESTIAL_MAGE_LEGGINGS.get());
                         output.accept(ModItems.CELESTIAL_MAGE_BOOTS.get());
+                        // 亚兹勒辉石套装
+                        output.accept(ModItems.AZUR_GLINTSTONE_CROWN.get());
+                        output.accept(ModItems.AZUR_GLINTSTONE_ROBE.get());
+                        output.accept(ModItems.AZUR_GLINTSTONE_LEGGINGS.get());
+                        output.accept(ModItems.AZUR_GLINTSTONE_BOOTS.get());
+                        // 卢瑟特辉石套装
+                        output.accept(ModItems.LUSAT_GLINTSTONE_CROWN.get());
+                        output.accept(ModItems.LUSAT_GLINTSTONE_ROBE.get());
+                        output.accept(ModItems.LUSAT_GLINTSTONE_LEGGINGS.get());
+                        output.accept(ModItems.LUSAT_GLINTSTONE_BOOTS.get());
+
                         output.accept(ModItems.KAROLOS_GLINTSTONE_CROWN.get());
                         output.accept(ModItems.LAZULI_GLINTSTONE_CROWN.get());
                         output.accept(ModItems.OLIVINUS_GLINTSTONE_CROWN.get());
                         output.accept(ModItems.TWINSAGE_GLINTSTONE_CROWN.get());
+
                         output.accept(ModItems.RAYA_LUCARIA_ROBE.get());
+                        // 刷怪蛋
                         output.accept(ModItems.ASTROLOGER_SPAWN_EGG.get());
                         output.accept(ModItems.KAROLOS_SCHOLAR_SPAWN_EGG.get());
                         output.accept(ModItems.TWINSAGE_SCHOLAR_SPAWN_EGG.get());
                         output.accept(ModItems.LAZULI_SCHOLAR_SPAWN_EGG.get());
                         output.accept(ModItems.OLIVINUS_SCHOLAR_SPAWN_EGG.get());
+
                         output.accept(ModItems.CYAN_GLINTSTONE_SHARD.get());
                         output.accept(ModItems.BLUE_GLINTSTONE_SHARD.get());
                         output.accept(ModItems.PURPLE_GLINTSTONE_SHARD.get());
+
                         output.accept(ModItems.FROST_GLINTSTONE_ESSENCE.get());
                         output.accept(ModItems.GLINTSTONE_RUNE.get());
                         output.accept(ModItems.GLINTSTONE_UPGRADE_ORB.get());

@@ -1,14 +1,7 @@
 package com.eldenring.spells.registry;
 
 import com.eldenring.spells.EldenRingSpellsMod;
-import com.eldenring.spells.item.AstrologerArmorItem;
-import com.eldenring.spells.item.AstrologerStaffItem;
-import com.eldenring.spells.item.AzurGlintstoneStaffItem;
-import com.eldenring.spells.item.CelestialMageArmorItem;
-import com.eldenring.spells.item.GlintstoneCrownArmorItem;
-import com.eldenring.spells.item.LusatGlintstoneStaffItem;
-import com.eldenring.spells.item.OriginPotionItem;
-import com.eldenring.spells.item.RayaLucariaRobeArmorItem;
+import com.eldenring.spells.item.*;
 import com.eldenring.spells.config.EldenRingServerConfig;
 import com.eldenring.spells.item.talisman.MageSphereItem;
 import com.eldenring.spells.item.talisman.PrimalGlintstoneBladeItem;
@@ -219,6 +212,81 @@ public final class ModItems {
     public static final DeferredItem<Item> CELESTIAL_MAGE_BOOTS = ITEMS.register(
             "celestial_mage_boots",
             () -> new CelestialMageArmorItem(
+                    ArmorItem.Type.BOOTS,
+                    schoolArmorProperties(ArmorItem.Type.BOOTS)
+            )
+    );
+
+    /**
+     * 亚兹勒的辉石套装：每件提供铁魔法原生学派护甲同级的护甲值、125 最大法力、
+     * 10% 辉石法术强度与通用法术强度；长袍额外拥有一个可灌注法术槽。
+     */
+//    亚兹勒辉石头冠
+    public static final DeferredItem<Item> AZUR_GLINTSTONE_CROWN = ITEMS.register(
+            "azur_glintstone_crown",
+            () -> new AzurGlintstoneArmorItem(
+                    ArmorItem.Type.HELMET,
+                    schoolArmorProperties(ArmorItem.Type.HELMET)
+            )
+    );
+
+//    亚兹勒辉石长袍
+    public static final DeferredItem<Item> AZUR_GLINTSTONE_ROBE = ITEMS.register(
+            "azur_glintstone_robe",
+            () -> new AzurGlintstoneArmorItem(
+                    ArmorItem.Type.CHESTPLATE,
+                    schoolArmorProperties(ArmorItem.Type.CHESTPLATE)
+            )
+    );
+
+//    亚兹勒魔法师绑腿
+    public static final DeferredItem<Item> AZUR_GLINTSTONE_LEGGINGS = ITEMS.register(
+            "azur_glintstone_leggings",
+            () -> new AzurGlintstoneArmorItem(
+                    ArmorItem.Type.LEGGINGS,
+                    schoolArmorProperties(ArmorItem.Type.LEGGINGS)
+            )
+    );
+//    亚兹勒法师靴子
+    public static final DeferredItem<Item> AZUR_GLINTSTONE_BOOTS = ITEMS.register(
+            "azur_glintstone_boots",
+            () -> new AzurGlintstoneArmorItem(
+                    ArmorItem.Type.BOOTS,
+                    schoolArmorProperties(ArmorItem.Type.BOOTS)
+            )
+    );
+
+    /**
+     * 卢瑟特的辉石套装：每件提供铁魔法原生学派护甲同级的护甲值、125 最大法力、
+     * 10% 辉石法术强度与通用法术强度；长袍额外拥有一个可灌注法术槽。
+     */
+    public static final DeferredItem<Item> LUSAT_GLINTSTONE_CROWN = ITEMS.register(
+            "lusat_glintstone_crown",
+            () -> new LusatGlintstoneArmorItem(
+                    ArmorItem.Type.HELMET,
+                    schoolArmorProperties(ArmorItem.Type.HELMET)
+            )
+    );
+
+    public static final DeferredItem<Item> LUSAT_GLINTSTONE_ROBE = ITEMS.register(
+            "lusat_glintstone_robe",
+            () -> new LusatGlintstoneArmorItem(
+                    ArmorItem.Type.CHESTPLATE,
+                    schoolArmorProperties(ArmorItem.Type.CHESTPLATE)
+            )
+    );
+
+    public static final DeferredItem<Item> LUSAT_GLINTSTONE_LEGGINGS = ITEMS.register(
+            "lusat_glintstone_leggings",
+            () -> new LusatGlintstoneArmorItem(
+                    ArmorItem.Type.LEGGINGS,
+                    schoolArmorProperties(ArmorItem.Type.LEGGINGS)
+            )
+    );
+
+    public static final DeferredItem<Item> LUSAT_GLINTSTONE_BOOTS = ITEMS.register(
+            "lusat_glintstone_boots",
+            () -> new LusatGlintstoneArmorItem(
                     ArmorItem.Type.BOOTS,
                     schoolArmorProperties(ArmorItem.Type.BOOTS)
             )
