@@ -6831,7 +6831,7 @@
           ]
         },
         {
-          "name": "bipedRightArm",
+          "name": "bipedLeftArm",
           "pivot": [
             5,
             22,
@@ -6839,13 +6839,13 @@
           ]
         },
         {
-          "name": "armorRightArm",
+          "name": "armorLeftArm",
           "pivot": [
             5,
             22,
             0
           ],
-          "parent": "bipedRightArm"
+          "parent": "bipedLeftArm"
         },
         {
           "name": "rarm_robe",
@@ -6854,7 +6854,7 @@
             22,
             0
           ],
-          "parent": "armorRightArm",
+          "parent": "armorLeftArm",
           "cubes": [
             {
               "origin": [
@@ -6940,7 +6940,7 @@
             22,
             0
           ],
-          "parent": "armorRightArm",
+          "parent": "armorLeftArm",
           "cubes": [
             {
               "origin": [
@@ -7026,7 +7026,7 @@
             22,
             0
           ],
-          "parent": "armorRightArm",
+          "parent": "armorLeftArm",
           "cubes": [
             {
               "origin": [
@@ -7112,7 +7112,7 @@
             22,
             0
           ],
-          "parent": "armorRightArm",
+          "parent": "armorLeftArm",
           "cubes": [
             {
               "origin": [
@@ -7689,7 +7689,7 @@
             22,
             0
           ],
-          "parent": "armorRightArm"
+          "parent": "armorLeftArm"
         },
         {
           "name": "rarm_crystal_230e0a34_pivot",
@@ -8142,7 +8142,7 @@
           ]
         },
         {
-          "name": "bipedLeftArm",
+          "name": "bipedRightArm",
           "pivot": [
             -5,
             22,
@@ -8150,13 +8150,13 @@
           ]
         },
         {
-          "name": "armorLeftArm",
+          "name": "armorRightArm",
           "pivot": [
             -5,
             22,
             0
           ],
-          "parent": "bipedLeftArm"
+          "parent": "bipedRightArm"
         },
         {
           "name": "larm_robe",
@@ -8165,7 +8165,7 @@
             22,
             0
           ],
-          "parent": "armorLeftArm",
+          "parent": "armorRightArm",
           "cubes": [
             {
               "origin": [
@@ -8251,7 +8251,7 @@
             22,
             0
           ],
-          "parent": "armorLeftArm",
+          "parent": "armorRightArm",
           "cubes": [
             {
               "origin": [
@@ -8337,7 +8337,7 @@
             22,
             0
           ],
-          "parent": "armorLeftArm",
+          "parent": "armorRightArm",
           "cubes": [
             {
               "origin": [
@@ -8423,7 +8423,7 @@
             22,
             0
           ],
-          "parent": "armorLeftArm",
+          "parent": "armorRightArm",
           "cubes": [
             {
               "origin": [
@@ -9000,7 +9000,7 @@
             22,
             0
           ],
-          "parent": "armorLeftArm"
+          "parent": "armorRightArm"
         },
         {
           "name": "larm_crystal_417fee39_pivot",
