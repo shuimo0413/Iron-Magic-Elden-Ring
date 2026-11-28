@@ -6,6 +6,7 @@ import com.eldenring.spells.item.AstrologerStaffItem;
 import com.eldenring.spells.item.AzurGlintstoneStaffItem;
 import com.eldenring.spells.item.CelestialMageArmorItem;
 import com.eldenring.spells.item.GlintstoneCrownArmorItem;
+import com.eldenring.spells.item.LusatGlintstoneArmorItem;
 import com.eldenring.spells.item.LusatGlintstoneStaffItem;
 import com.eldenring.spells.item.OriginPotionItem;
 import com.eldenring.spells.item.RayaLucariaRobeArmorItem;
@@ -218,6 +219,39 @@ public final class ModItems {
     public static final RegistryObject<Item> CELESTIAL_MAGE_BOOTS = ITEMS.register(
             "celestial_mage_boots",
             () -> new CelestialMageArmorItem(
+                    ArmorItem.Type.BOOTS,
+                    schoolArmorProperties(ArmorItem.Type.BOOTS)
+            )
+    );
+
+    /** 卢瑟特套装四部位；复用学派护甲耐久、属性和胸甲灌注机制。 */
+    public static final RegistryObject<Item> LUSAT_GLINTSTONE_CROWN = ITEMS.register(
+            "lusat_glintstone_crown",
+            () -> new LusatGlintstoneArmorItem(
+                    ArmorItem.Type.HELMET,
+                    schoolArmorProperties(ArmorItem.Type.HELMET)
+            )
+    );
+
+    public static final RegistryObject<Item> LUSAT_GLINTSTONE_ROBE = ITEMS.register(
+            "lusat_glintstone_robe",
+            () -> new LusatGlintstoneArmorItem(
+                    ArmorItem.Type.CHESTPLATE,
+                    schoolArmorProperties(ArmorItem.Type.CHESTPLATE)
+            )
+    );
+
+    public static final RegistryObject<Item> LUSAT_GLINTSTONE_LEGGINGS = ITEMS.register(
+            "lusat_glintstone_leggings",
+            () -> new LusatGlintstoneArmorItem(
+                    ArmorItem.Type.LEGGINGS,
+                    schoolArmorProperties(ArmorItem.Type.LEGGINGS)
+            )
+    );
+
+    public static final RegistryObject<Item> LUSAT_GLINTSTONE_BOOTS = ITEMS.register(
+            "lusat_glintstone_boots",
+            () -> new LusatGlintstoneArmorItem(
                     ArmorItem.Type.BOOTS,
                     schoolArmorProperties(ArmorItem.Type.BOOTS)
             )

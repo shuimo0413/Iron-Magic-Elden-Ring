@@ -51,6 +51,11 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.LAZULI_GLINTSTONE_CROWN.get());
                         output.accept(ModItems.OLIVINUS_GLINTSTONE_CROWN.get());
                         output.accept(ModItems.TWINSAGE_GLINTSTONE_CROWN.get());
+                        // 卢瑟特辉石套装（四部位）。
+                        output.accept(ModItems.LUSAT_GLINTSTONE_CROWN.get());
+                        output.accept(ModItems.LUSAT_GLINTSTONE_ROBE.get());
+                        output.accept(ModItems.LUSAT_GLINTSTONE_LEGGINGS.get());
+                        output.accept(ModItems.LUSAT_GLINTSTONE_BOOTS.get());
                         output.accept(ModItems.RAYA_LUCARIA_ROBE.get());
                         output.accept(ModItems.ASTROLOGER_SPAWN_EGG.get());
                         output.accept(ModItems.KAROLOS_SCHOLAR_SPAWN_EGG.get());
