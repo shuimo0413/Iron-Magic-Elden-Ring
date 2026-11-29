@@ -11,7 +11,7 @@ import org.joml.Matrix4f;
 import com.eldenring.spells.particle.cometazur.CometAzurFx;
 
 /**
- * 彗星亚兹勒喷流几何：口部 UV 圆球 + 沿朝向的圆管。
+ * 彗星亚兹勒喷流几何：口部 UV 圆球 + 行波星云壳与细碎星尘。
  * <p>
  * 顶点都在喷流口局部坐标里（PoseStack 原点已是实体/喷流口）。
  * 圆管半径沿程插值；贴图 U 只采样 {@code trail_beam} 中间亮带，避免绕一圈出现暗缝。
@@ -24,11 +24,23 @@ public final class CometAzurJetMesh {
     private static final float CYLINDER_TEXTURE_U_MIN = 0.40f;
     private static final float CYLINDER_TEXTURE_U_MAX = 0.60f;
 
+    /** 环/边上限（无单位）；调大增加轮廓平滑度与顶点开销。 */
+    private static final int MAX_RING_COUNT = 32;
+    private static final int MAX_SIDE_COUNT = 16;
+    /** 相对半径扰动（无单位）；调大使轮廓更起伏，过大会使层间相交。 */
+    private static final float SHELL_RADIUS_WAVE_SCALE = 0.085f;
+    /** 行波速度（弧度/tick）；调大使沿程明暗流纹向远端移动更快。 */
+    private static final float FLOW_PHASE_RADIANS_PER_TICK = 0.16f;
+    /** 每束网格闪星数（颗）；固定预算，不追加粒子，调大增加星空密度。 */
+    private static final int FLOW_STAR_COUNT = 24;
+    /** 闪星半径（方块）；调大使星尘更显眼。 */
+    private static final float FLOW_STAR_RADIUS_BLOCKS = 0.045f;
+
     private CometAzurJetMesh() {
     }
 
     /**
-     * 画一层圆管：从喷流口到远端，半径口→尖插值。
+     * 画一层动态星云壳：基础半径口→尖插值，叠加行波与旋转密度，并在末端渐隐。
      */
     public static void renderCylinderLayer(
             PoseStack poseStack,
@@ -39,10 +51,13 @@ public final class CometAzurJetMesh {
             float beamLengthBlocks,
             float mouthRadiusBlocks,
             float tipRadiusBlocks,
-            int colorArgb
+            int colorArgb,
+            float animationTicks,
+            float layerPhaseRadians,
+            boolean depthProxy
     ) {
-        int sideCount = Math.max(6, CometAzurFx.JET_BEAM_CYLINDER_SIDE_COUNT);
-        int ringCount = Math.max(3, CometAzurFx.JET_BEAM_CYLINDER_RING_COUNT);
+        int sideCount = Mth.clamp(CometAzurFx.JET_BEAM_CYLINDER_SIDE_COUNT, 6, MAX_SIDE_COUNT);
+        int ringCount = Mth.clamp(CometAzurFx.JET_BEAM_CYLINDER_RING_COUNT, 3, MAX_RING_COUNT);
         Matrix4f poseMatrix = poseStack.last().pose();
         int red = unpackRed(colorArgb);
         int green = unpackGreen(colorArgb);
@@ -54,14 +69,17 @@ public final class CometAzurJetMesh {
         for (int ringIndex = 0; ringIndex < ringCount - 1; ringIndex++) {
             float startProgress = ringIndex / (float) (ringCount - 1);
             float endProgress = (ringIndex + 1) / (float) (ringCount - 1);
-            float startRadiusBlocks = Mth.lerp(startProgress, mouthRadiusBlocks, tipRadiusBlocks);
-            float endRadiusBlocks = Mth.lerp(endProgress, mouthRadiusBlocks, tipRadiusBlocks);
+            float startRadiusBlocks = shellRadius(startProgress, mouthRadiusBlocks, tipRadiusBlocks, animationTicks, layerPhaseRadians);
+            float endRadiusBlocks = shellRadius(endProgress, mouthRadiusBlocks, tipRadiusBlocks, animationTicks, layerPhaseRadians);
             float startAlongBlocks = beamLengthBlocks * startProgress;
             float endAlongBlocks = beamLengthBlocks * endProgress;
             float startV = Mth.lerp(startProgress, mouthTextureV, tipTextureV);
             float endV = Mth.lerp(endProgress, mouthTextureV, tipTextureV);
             Vec3 startCenter = forwardAxis.scale(startAlongBlocks);
             Vec3 endCenter = forwardAxis.scale(endAlongBlocks);
+            // 代理保持原 alpha 阈值；只在颜色层上做首尾渐隐与流动明暗。
+            int startAlpha = depthProxy ? alpha : shellAlpha(alpha, startProgress, animationTicks, layerPhaseRadians);
+            int endAlpha = depthProxy ? alpha : shellAlpha(alpha, endProgress, animationTicks, layerPhaseRadians);
 
             for (int sideIndex = 0; sideIndex < sideCount; sideIndex++) {
                 float startAngleRadians = (float) (Math.PI * 2.0 * sideIndex / sideCount);
@@ -69,15 +87,20 @@ public final class CometAzurJetMesh {
                 float startU = Mth.lerp(sideIndex / (float) sideCount, CYLINDER_TEXTURE_U_MIN, CYLINDER_TEXTURE_U_MAX);
                 float endU = Mth.lerp((sideIndex + 1) / (float) sideCount, CYLINDER_TEXTURE_U_MIN, CYLINDER_TEXTURE_U_MAX);
 
-                Vec3 startA = ringPoint(startCenter, rightAxis, upAxis, startRadiusBlocks, startAngleRadians);
-                Vec3 startB = ringPoint(startCenter, rightAxis, upAxis, startRadiusBlocks, endAngleRadians);
-                Vec3 endA = ringPoint(endCenter, rightAxis, upAxis, endRadiusBlocks, startAngleRadians);
-                Vec3 endB = ringPoint(endCenter, rightAxis, upAxis, endRadiusBlocks, endAngleRadians);
+                // 圆周密度也随轴向相位旋转，打散均匀管壁；两端共用函数保证接缝连续。
+                float startDensityA = angularDensity(startAngleRadians, startProgress, animationTicks, layerPhaseRadians);
+                float startDensityB = angularDensity(endAngleRadians, startProgress, animationTicks, layerPhaseRadians);
+                float endDensityA = angularDensity(startAngleRadians, endProgress, animationTicks, layerPhaseRadians);
+                float endDensityB = angularDensity(endAngleRadians, endProgress, animationTicks, layerPhaseRadians);
+                Vec3 startA = ringPoint(startCenter, rightAxis, upAxis, startRadiusBlocks * (0.94f + 0.09f * startDensityA), startAngleRadians);
+                Vec3 startB = ringPoint(startCenter, rightAxis, upAxis, startRadiusBlocks * (0.94f + 0.09f * startDensityB), endAngleRadians);
+                Vec3 endA = ringPoint(endCenter, rightAxis, upAxis, endRadiusBlocks * (0.94f + 0.09f * endDensityA), startAngleRadians);
+                Vec3 endB = ringPoint(endCenter, rightAxis, upAxis, endRadiusBlocks * (0.94f + 0.09f * endDensityB), endAngleRadians);
 
-                putVertex(consumer, poseMatrix, startA, startU, startV, red, green, blue, alpha);
-                putVertex(consumer, poseMatrix, startB, endU, startV, red, green, blue, alpha);
-                putVertex(consumer, poseMatrix, endB, endU, endV, red, green, blue, alpha);
-                putVertex(consumer, poseMatrix, endA, startU, endV, red, green, blue, alpha);
+                putVertex(consumer, poseMatrix, startA, startU, startV, red, green, blue, depthProxy ? startAlpha : (int) (startAlpha * startDensityA));
+                putVertex(consumer, poseMatrix, startB, endU, startV, red, green, blue, depthProxy ? startAlpha : (int) (startAlpha * startDensityB));
+                putVertex(consumer, poseMatrix, endB, endU, endV, red, green, blue, depthProxy ? endAlpha : (int) (endAlpha * endDensityB));
+                putVertex(consumer, poseMatrix, endA, startU, endV, red, green, blue, depthProxy ? endAlpha : (int) (endAlpha * endDensityA));
             }
         }
     }
@@ -94,8 +117,8 @@ public final class CometAzurJetMesh {
             float radiusBlocks,
             int colorArgb
     ) {
-        int stackCount = Math.max(4, CometAzurFx.JET_BEAM_SPHERE_STACK_COUNT);
-        int sliceCount = Math.max(6, CometAzurFx.JET_BEAM_SPHERE_SLICE_COUNT);
+        int stackCount = Mth.clamp(CometAzurFx.JET_BEAM_SPHERE_STACK_COUNT, 4, 10);
+        int sliceCount = Mth.clamp(CometAzurFx.JET_BEAM_SPHERE_SLICE_COUNT, 6, 16);
         Matrix4f poseMatrix = poseStack.last().pose();
         int red = unpackRed(colorArgb);
         int green = unpackGreen(colorArgb);
@@ -148,6 +171,68 @@ public final class CometAzurJetMesh {
         int alpha = unpackAlpha(colorArgb);
         putLocalQuad(consumer, poseMatrix, red, green, blue, alpha);
         poseStack.popPose();
+    }
+
+    /** 螺旋状密度（无单位，0.38~1）；低密度扇区使内部光纹露出而不是封闭圆管。 */
+    private static float angularDensity(float angleRadians, float progress, float animationTicks, float phaseRadians) {
+        return 0.69f + 0.31f * Mth.sin(angleRadians * 3.0f + progress * 18.0f
+                - animationTicks * 0.11f + phaseRadians);
+    }
+
+    /** 独立层相位的双行波半径，尾端收束在同步长度内。 */
+    private static float shellRadius(float progress, float mouthRadius, float tipRadius,
+                                     float animationTicks, float phaseRadians) {
+        float wave = Mth.sin(progress * 22.0f - animationTicks * FLOW_PHASE_RADIANS_PER_TICK + phaseRadians)
+                + 0.45f * Mth.sin(progress * 39.0f + animationTicks * 0.09f + phaseRadians * 1.7f);
+        float taper = Mth.lerp(Mth.clamp((progress - 0.92f) / 0.08f, 0.0f, 1.0f), 1.0f, 0.32f);
+        return Mth.lerp(progress, mouthRadius, tipRadius) * (1.0f + SHELL_RADIUS_WAVE_SCALE * wave) * taper;
+    }
+
+    /** 起点接入、末段渐隐，明暗行波只改变视觉，不触碰法术时序。 */
+    private static int shellAlpha(int alpha, float progress, float animationTicks, float phaseRadians) {
+        float flow = 0.76f + 0.24f * Mth.sin(progress * 30.0f
+                - animationTicks * FLOW_PHASE_RADIANS_PER_TICK + phaseRadians);
+        float entrance = Mth.lerp(Mth.clamp(progress * 12.0f, 0.0f, 1.0f), 0.65f, 1.0f);
+        float exit = Mth.clamp((1.0f - progress) / 0.16f, 0.0f, 1.0f);
+        return (int) (alpha * flow * entrance * exit);
+    }
+
+    /** 固定预算的随流闪星，首尾渐隐隐藏循环跳变；复用柔光贴图，不追加粒子。 */
+    public static void renderFlowStars(PoseStack poseStack, MultiBufferSource bufferSource,
+                                       org.joml.Quaternionf cameraOrientation, Vec3 forwardAxis,
+                                       Vec3 rightAxis, Vec3 upAxis, float beamLengthBlocks,
+                                       float radiusBlocks, float animationTicks) {
+        for (int starIndex = 0; starIndex < FLOW_STAR_COUNT; starIndex++) {
+            float seedUnit = (starIndex * 0.61803398875f) % 1.0f;
+            float progress = (seedUnit + animationTicks * 0.36f / Math.max(1.0f, beamLengthBlocks)) % 1.0f;
+            float envelope = Mth.sin(progress * Mth.PI);
+            float angleRadians = starIndex * 2.399963f + animationTicks * 0.025f;
+            float orbitRadius = radiusBlocks * (0.22f + 0.68f * ((starIndex * 0.381966f) % 1.0f));
+            Vec3 center = forwardAxis.scale(beamLengthBlocks * progress)
+                    .add(rightAxis.scale(orbitRadius * Mth.cos(angleRadians)))
+                    .add(upAxis.scale(orbitRadius * Mth.sin(angleRadians)));
+            float twinkle = 0.35f + 0.65f * (float) Math.pow(0.5f
+                    + 0.5f * Mth.sin(animationTicks * 0.28f + starIndex * 1.73f), 3.0);
+            int alpha = (int) (235.0f * envelope * twinkle);
+            int color = (alpha << 24) | (starIndex % 7 == 0 ? 0xCEB9FF : 0xB2EEFF);
+            // 端点余量同时约束星芒轴向投影，避免光点越过同步束长。
+            float radius = FLOW_STAR_RADIUS_BLOCKS * (0.75f + seedUnit) * envelope;
+            radius = Math.min(radius, beamLengthBlocks * Math.min(progress, 1.0f - progress) / 3.0f);
+            poseStack.pushPose();
+            poseStack.translate(center.x, center.y, center.z);
+            renderOriginGlowBillboard(poseStack, bufferSource, cameraOrientation, radius, color);
+            if (starIndex % 6 == 0) {
+                poseStack.pushPose();
+                poseStack.mulPose(cameraOrientation);
+                poseStack.scale(radius * 2.4f, radius * 0.30f, radius);
+                VertexConsumer consumer = bufferSource.getBuffer(CometAzurJetRenderTypes.ORIGIN_GLOW);
+                putLocalQuad(consumer, poseStack.last().pose(), unpackRed(color), unpackGreen(color), unpackBlue(color), alpha);
+                poseStack.scale(0.125f, 8.0f, 1.0f);
+                putLocalQuad(consumer, poseStack.last().pose(), unpackRed(color), unpackGreen(color), unpackBlue(color), alpha);
+                poseStack.popPose();
+            }
+            poseStack.popPose();
+        }
     }
 
     private static Vec3 ringPoint(

@@ -4,13 +4,16 @@ import com.eldenring.spells.registry.ModParticles;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 
+import java.util.UUID;
+
 /**
- * 亚兹勒漩涡中心的网络数据：哪张 shrink、转多快、施法时朝向（用来在垂直视线的平面上铺对数螺线）。
+ * 亚兹勒漩涡中心的网络数据：哪张 shrink、转多快、出生朝向与施法者身份（客户端按实体 ID + UUID 精确绑定，不猜最近玩家）。
  */
 public final class CometAzurVortexOptions implements ParticleOptions {
 
@@ -20,7 +23,9 @@ public final class CometAzurVortexOptions implements ParticleOptions {
                     Codec.FLOAT.fieldOf("roll_radians_per_tick").forGetter(CometAzurVortexOptions::rollRadiansPerTick),
                     Codec.FLOAT.fieldOf("yaw_degrees").forGetter(CometAzurVortexOptions::yawDegrees),
                     Codec.FLOAT.fieldOf("pitch_degrees").forGetter(CometAzurVortexOptions::pitchDegrees),
-                    Codec.BOOL.fieldOf("spawn_spirals").forGetter(CometAzurVortexOptions::spawnSpirals)
+                    Codec.BOOL.fieldOf("spawn_spirals").forGetter(CometAzurVortexOptions::spawnSpirals),
+                    Codec.INT.fieldOf("caster_entity_id").forGetter(CometAzurVortexOptions::casterEntityId),
+                    UUIDUtil.CODEC.fieldOf("caster_uuid").forGetter(CometAzurVortexOptions::casterUuid)
             ).apply(instance, CometAzurVortexOptions::new)
     );
 
@@ -29,19 +34,25 @@ public final class CometAzurVortexOptions implements ParticleOptions {
     private final float yawDegrees;
     private final float pitchDegrees;
     private final boolean spawnSpirals;
+    private final int casterEntityId;
+    private final UUID casterUuid;
 
     public CometAzurVortexOptions(
             int spriteIndex,
             float rollRadiansPerTick,
             float yawDegrees,
             float pitchDegrees,
-            boolean spawnSpirals
+            boolean spawnSpirals,
+            int casterEntityId,
+            UUID casterUuid
     ) {
         this.spriteIndex = spriteIndex;
         this.rollRadiansPerTick = rollRadiansPerTick;
         this.yawDegrees = yawDegrees;
         this.pitchDegrees = pitchDegrees;
         this.spawnSpirals = spawnSpirals;
+        this.casterEntityId = casterEntityId;
+        this.casterUuid = casterUuid;
     }
 
     /** 0 = shrink_1，1 = shrink_2。 */
@@ -54,7 +65,7 @@ public final class CometAzurVortexOptions implements ParticleOptions {
         return rollRadiansPerTick;
     }
 
-    /** 出手瞬间水平朝向（度），用来建螺线平面。 */
+    /** 出手瞬间水平朝向（度）；保留出生数据，绑定后的实时朝向由客户端施法者插值获得。 */
     public float yawDegrees() {
         return yawDegrees;
     }
@@ -69,13 +80,20 @@ public final class CometAzurVortexOptions implements ParticleOptions {
         return spawnSpirals;
     }
 
+    /** 本次起手所属实体的网络 ID；仅用于当前客户端世界内的精确查找。 */
+    public int casterEntityId() {
+        return casterEntityId;
+    }
+
+    /** 与网络 ID 一同校验，死亡重生或 ID 回收后绝不转绑。 */
+    public UUID casterUuid() {
+        return casterUuid;
+    }
+
     /**
-     * 1.20.1 网络写入口。字段顺序与原 {@code StreamCodec.composite(...)} 一致：
-     * sprite_index(int) → roll → yaw → pitch → spawn_spirals(bool)，
-     * 必须与 {@link #read(FriendlyByteBuf)} 严格对应，否则联机端螺线会错位。
-     * <p>
-     * sprite_index 用定长 {@code writeInt}（对应原 {@code ByteBufCodecs.INT}），
-     * 不是 {@code writeVarInt}（那是 {@code ByteBufCodecs.VAR_INT}）。
+     * 1.20.1 网络写入口。字段顺序与 1.21.1 StreamCodec 一致：
+     * sprite_index → roll → yaw → pitch → spawn_spirals → caster_entity_id → caster_uuid。
+     * 必须与 {@link #read(FriendlyByteBuf)} 严格对应。
      */
     public void writeTo(FriendlyByteBuf buffer) {
         buffer.writeInt(this.spriteIndex);
@@ -83,6 +101,9 @@ public final class CometAzurVortexOptions implements ParticleOptions {
         buffer.writeFloat(this.yawDegrees);
         buffer.writeFloat(this.pitchDegrees);
         buffer.writeBoolean(this.spawnSpirals);
+        buffer.writeInt(this.casterEntityId);
+        buffer.writeLong(this.casterUuid.getMostSignificantBits());
+        buffer.writeLong(this.casterUuid.getLeastSignificantBits());
     }
 
     /** 1.20.1 网络读入口，顺序与 {@link #writeTo(FriendlyByteBuf)} 一致。 */
@@ -92,7 +113,12 @@ public final class CometAzurVortexOptions implements ParticleOptions {
         float yawDegrees = buffer.readFloat();
         float pitchDegrees = buffer.readFloat();
         boolean spawnSpirals = buffer.readBoolean();
-        return new CometAzurVortexOptions(spriteIndex, rollRadiansPerTick, yawDegrees, pitchDegrees, spawnSpirals);
+        int casterEntityId = buffer.readInt();
+        UUID casterUuid = new UUID(buffer.readLong(), buffer.readLong());
+        return new CometAzurVortexOptions(
+                spriteIndex, rollRadiansPerTick, yawDegrees, pitchDegrees,
+                spawnSpirals, casterEntityId, casterUuid
+        );
     }
 
     /** 1.20.1 {@link ParticleOptions} 的网络序列化钩子（1.20.5+ 才改为 StreamCodec）。 */
@@ -106,7 +132,7 @@ public final class CometAzurVortexOptions implements ParticleOptions {
     public String writeToString() {
         return BuiltInRegistries.PARTICLE_TYPE.getKey(getType()) + " " + this.spriteIndex
                 + " " + this.rollRadiansPerTick + " " + this.yawDegrees + " " + this.pitchDegrees
-                + " " + this.spawnSpirals;
+                + " " + this.spawnSpirals + " " + this.casterEntityId + " " + this.casterUuid;
     }
 
     @Override

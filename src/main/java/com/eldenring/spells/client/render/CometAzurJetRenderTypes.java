@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 
 /**
- * 彗星亚兹勒喷流网格：圆柱管壁 + 口部圆球。
+ * 彗星亚兹勒喷流网格：动态星云壳 + 两端光核。
  * <p>
  * 不用辉石拖尾那种朝相机的扁带，否则侧面一定是十字/薄片。
  * 不写深度，半透明叠层才不会把后面的细丝裁掉。
@@ -62,6 +62,10 @@ public final class CometAzurJetRenderTypes {
     private static final RenderStateShard.WriteMaskStateShard COLOR_WRITE =
             new RenderStateShard.WriteMaskStateShard(true, false);
 
+    /** 参与世界深度测试，禁止写深度；绝不用穿墙的 NO_DEPTH_TEST。 */
+    private static final RenderStateShard.DepthTestStateShard LEQUAL_DEPTH_TEST =
+            new RenderStateShard.DepthTestStateShard("<=", 515);
+
     /** 关背面剔除：管壁与圆球从内侧看也要可见。 */
     private static final RenderStateShard.CullStateShard NO_CULL =
             new RenderStateShard.CullStateShard(false);
@@ -78,14 +82,14 @@ public final class CometAzurJetRenderTypes {
     private static final RenderStateShard.ShaderStateShard ENTITY_TRANSLUCENT_EMISSIVE_SHADER =
             new RenderStateShard.ShaderStateShard(GameRenderer::getRendertypeEntityTranslucentEmissiveShader);
 
-    /** 管壁 / 圆球实体：标准半透明，能在白天天空上看出体积。 */
+    /** 低密度星云壳：标准半透明，在白天天空上保留深邃冰蓝底色。 */
     public static final RenderType CYLINDER = create(
             "iss_elden_ring_comet_azur_cylinder",
             GlintstoneCometModels.TRAIL_BEAM_TEXTURE,
             TRANSLUCENT_TRANSPARENCY
     );
 
-    /** 口部圆球光晕：加法，叠在圆球上发亮。 */
+    /** 两端光晕与细碎星尘：加法，复用柔边彗星光斑。 */
     public static final RenderType ORIGIN_GLOW = create(
             "iss_elden_ring_comet_azur_origin_glow",
             GlintstoneCometModels.COMET_GLOW_TEXTURE,
@@ -111,6 +115,8 @@ public final class CometAzurJetRenderTypes {
                 .setShaderState(ENTITY_TRANSLUCENT_EMISSIVE_SHADER)
                 .setTextureState(new RenderStateShard.TextureStateShard(texture, false, false))
                 .setTransparencyState(transparency)
+                // 所有颜色层仍参与世界深度测试；仅禁止写深度，绝不使用穿墙的 NO_DEPTH_TEST。
+                .setDepthTestState(LEQUAL_DEPTH_TEST)
                 .setCullState(NO_CULL)
                 .setLightmapState(LIGHTMAP)
                 .setOverlayState(OVERLAY)
