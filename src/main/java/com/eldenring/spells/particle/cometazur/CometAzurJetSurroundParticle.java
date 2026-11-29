@@ -30,7 +30,7 @@ public class CometAzurJetSurroundParticle extends TextureSheetParticle {
      *
      * @param quadSizeBlocks 四边形边长（方块）
      * @param peakAlpha      寿命中段峰值透明度
-     * @param tintRgb        乘到贴图上的墨绿色（0xRRGGBB）
+     * @param tintRgb        乘到贴图上的历史颜色（实际配色在 applyGlintstoneTint 中统一覆盖）（0xRRGGBB）
      * @param spin           是否自转。光带 {@code GLOW} 必须为 false，贴图本身是横条，转了就不像直线。
      * @param volumeCloud    true = 星云纹理（尺寸略大）；全部走加法，不再用半透明烟团
      */
@@ -205,6 +205,11 @@ public class CometAzurJetSurroundParticle extends TextureSheetParticle {
         }
     }
 
+    /** 星云峰值透明度倍率（无单位）；调小让外雾更稀薄，保留内部星尘层次。 */
+    private static final float CLOUD_ALPHA_SCALE = 0.52f;
+    /** 少量星尘的淡紫概率（0~1）；调大增强紫色占比，不改变粒子数量。 */
+    private static final float VIOLET_STARDUST_CHANCE = 0.10f;
+
     private static final int SPRITE_LAST_INDEX = Kind.values().length - 1;
 
     private final Kind kind;
@@ -281,9 +286,9 @@ public class CometAzurJetSurroundParticle extends TextureSheetParticle {
 
         this.birthQuadSize = this.kind.quadSizeBlocks * (0.82f + level.random.nextFloat() * 0.36f);
         this.quadSize = this.birthQuadSize;
-        this.peakAlpha = this.kind.peakAlpha;
+        this.peakAlpha = this.kind.peakAlpha * (this.kind.volumeCloud ? CLOUD_ALPHA_SCALE : 1.0f);
         this.alpha = 0.0f;
-        applyInkGreenTint(level.random.nextFloat());
+        applyGlintstoneTint(level.random.nextFloat());
         setSprite(sprites.get(this.kind.ordinal(), SPRITE_LAST_INDEX));
         if (this.kind.spin) {
             this.roll = level.random.nextFloat() * ((float) Math.PI * 2.0f);
@@ -334,14 +339,24 @@ public class CometAzurJetSurroundParticle extends TextureSheetParticle {
         };
     }
 
-    /**
-     * 把 0xRRGGBB 乘到贴图上，再轻微抖动，避免整河同一块绿。
-     */
-    private void applyInkGreenTint(float randomUnit) {
-        float tintJitter = 0.88f + randomUnit * 0.22f;
-        this.rCol = Mth.clamp(channelFromRgb(this.kind.tintRgb, 16) * tintJitter, 0.0f, 1.0f);
-        this.gCol = Mth.clamp(channelFromRgb(this.kind.tintRgb, 8) * tintJitter, 0.0f, 1.0f);
-        this.bCol = Mth.clamp(channelFromRgb(this.kind.tintRgb, 0) * tintJitter, 0.0f, 1.0f);
+    /** 冰蓝、青湖与少量淡紫调色；仅控制现有粒子颜色，不改变出生数量、轨迹或碰撞。 */
+    private void applyGlintstoneTint(float randomUnit) {
+        int tintRgb;
+        if (this.kind.volumeCloud) {
+            tintRgb = this.kind == Kind.WISP ? 0x476FA5 : 0x4C9EB4;
+        } else if (randomUnit < VIOLET_STARDUST_CHANCE) {
+            tintRgb = 0xC5AFF2;
+        } else {
+            tintRgb = switch (this.kind) {
+                case HEAD, NOVA, IMPACT, GLINT_MOTE -> 0xC9F1FF;
+                case FILAMENT, SPIRAL, STREAK -> 0x6DBFD2;
+                default -> 0x8AD5E7;
+            };
+        }
+        float tintJitter = 0.88f + randomUnit * 0.12f;
+        this.rCol = channelFromRgb(tintRgb, 16) * tintJitter;
+        this.gCol = channelFromRgb(tintRgb, 8) * tintJitter;
+        this.bCol = channelFromRgb(tintRgb, 0) * tintJitter;
     }
 
     private static float channelFromRgb(int rgb, int shift) {

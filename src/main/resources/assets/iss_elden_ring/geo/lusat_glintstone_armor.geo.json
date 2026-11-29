@@ -9453,7 +9453,7 @@
           ]
         },
         {
-          "name": "bipedRightLeg",
+          "name": "bipedLeftLeg",
           "pivot": [
             2,
             12,
@@ -9461,13 +9461,13 @@
           ]
         },
         {
-          "name": "armorRightLeg",
+          "name": "armorLeftLeg",
           "pivot": [
             2,
             12,
             0
           ],
-          "parent": "bipedRightLeg"
+          "parent": "bipedLeftLeg"
         },
         {
           "name": "rleg_bandage",
@@ -9476,7 +9476,7 @@
             12,
             0
           ],
-          "parent": "armorRightLeg",
+          "parent": "armorLeftLeg",
           "cubes": [
             {
               "origin": [
@@ -9556,13 +9556,13 @@
           ]
         },
         {
-          "name": "armorRightBoot",
+          "name": "armorLeftBoot",
           "pivot": [
             2,
             12,
             0
           ],
-          "parent": "bipedRightLeg"
+          "parent": "bipedLeftLeg"
         },
         {
           "name": "rboot_bandagedark",
@@ -9571,7 +9571,7 @@
             12,
             0
           ],
-          "parent": "armorRightBoot",
+          "parent": "armorLeftBoot",
           "cubes": [
             {
               "origin": [
@@ -9651,7 +9651,7 @@
           ]
         },
         {
-          "name": "bipedLeftLeg",
+          "name": "bipedRightLeg",
           "pivot": [
             -2,
             12,
@@ -9659,13 +9659,13 @@
           ]
         },
         {
-          "name": "armorLeftLeg",
+          "name": "armorRightLeg",
           "pivot": [
             -2,
             12,
             0
           ],
-          "parent": "bipedLeftLeg"
+          "parent": "bipedRightLeg"
         },
         {
           "name": "lleg_bandage",
@@ -9674,7 +9674,7 @@
             12,
             0
           ],
-          "parent": "armorLeftLeg",
+          "parent": "armorRightLeg",
           "cubes": [
             {
               "origin": [
@@ -9754,13 +9754,13 @@
           ]
         },
         {
-          "name": "armorLeftBoot",
+          "name": "armorRightBoot",
           "pivot": [
             -2,
             12,
             0
           ],
-          "parent": "bipedLeftLeg"
+          "parent": "bipedRightLeg"
         },
         {
           "name": "lboot_bandagedark",
@@ -9769,7 +9769,7 @@
             12,
             0
           ],
-          "parent": "armorLeftBoot",
+          "parent": "armorRightBoot",
           "cubes": [
             {
               "origin": [

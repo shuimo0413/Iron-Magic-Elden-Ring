@@ -648,7 +648,7 @@ public final class CometAzurFx {
     }
 
     /**
-     * 在施法者视线前方钉一个 2 秒漩涡。位置和朝向按出手瞬间计算，之后不跟随玩家。
+     * 在施法者视线前方生成 2 秒漩涡；发送明确身份，客户端持续跟随其移动、转向与施法状态。
      */
     public static void spawnStartupVortex(Level level, LivingEntity caster) {
         if (level.isClientSide || caster == null) {
@@ -660,6 +660,7 @@ public final class CometAzurFx {
         spawnVortexLayer(
                 level,
                 vortexCenter,
+                caster,
                 0,
                 CometAzurFx.STARTUP_SHRINK_1_ROLL_RADIANS_PER_TICK,
                 yawDegrees,
@@ -669,6 +670,7 @@ public final class CometAzurFx {
         spawnVortexLayer(
                 level,
                 vortexCenter,
+                caster,
                 1,
                 CometAzurFx.STARTUP_SHRINK_2_ROLL_RADIANS_PER_TICK,
                 yawDegrees,
@@ -698,6 +700,7 @@ public final class CometAzurFx {
     private static void spawnVortexLayer(
             Level level,
             Vec3 vortexCenter,
+            LivingEntity caster,
             int spriteIndex,
             float rollRadiansPerTick,
             float yawDegrees,
@@ -711,7 +714,9 @@ public final class CometAzurFx {
                         rollRadiansPerTick,
                         yawDegrees,
                         pitchDegrees,
-                        spawnSpirals
+                        spawnSpirals,
+                        caster.getId(),
+                        caster.getUUID()
                 ),
                 vortexCenter.x,
                 vortexCenter.y,

@@ -3,6 +3,8 @@ package com.eldenring.spells.particle.cometazur;
 import com.eldenring.spells.spell.originGlintstone.CometAzurSpell;
 
 import com.eldenring.spells.client.render.AdditiveParticleRenderType;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Camera;
 import com.eldenring.spells.registry.ModParticles;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
@@ -18,13 +20,13 @@ import net.minecraft.world.phys.Vec3;
  * 起手漩涡中心：两张 shrink 贴图做成朝向相机的四边形，只绕平面法线转。
  * <p>
  * 主层第一 tick 在「垂直于视线」的平面上铺对数螺线汇聚粒子，之后不再每 tick 乱喷。
+ * 两层主盘与入流均精确绑定施法者；主盘保持原有朝向相机样式，圆心随施法视线逐帧更新。
  */
 public class CometAzurVortexParticle extends TextureSheetParticle {
 
     private final float rollRadiansPerTick;
     private final boolean spawnSpirals;
-    private final float yawDegrees;
-    private final float pitchDegrees;
+    private final CometAzurInboundParticle.SpiralFrame spiralFrame;
     private final float birthQuadSize;
     private final float birthAlpha;
     private boolean spawnedSpirals;
@@ -46,8 +48,7 @@ public class CometAzurVortexParticle extends TextureSheetParticle {
         this.lifetime = CometAzurSpell.STARTUP_DURATION_TICKS;
         this.rollRadiansPerTick = options.rollRadiansPerTick();
         this.spawnSpirals = options.spawnSpirals();
-        this.yawDegrees = options.yawDegrees();
-        this.pitchDegrees = options.pitchDegrees();
+        this.spiralFrame = new CometAzurInboundParticle.SpiralFrame(level, options);
         int spriteIndex = Mth.clamp(options.spriteIndex(), 0, 1);
         setSprite(sprites.get(spriteIndex, 1));
         this.birthQuadSize = spriteIndex == 1
@@ -70,11 +71,13 @@ public class CometAzurVortexParticle extends TextureSheetParticle {
         this.zo = this.z;
         this.oRoll = this.roll;
         this.age++;
-        if (this.age >= this.lifetime) {
+        if (this.age >= this.lifetime || !this.spiralFrame.isActive()) {
             remove();
             return;
         }
 
+        Vec3 vortexCenter = this.spiralFrame.sample(1.0f).center();
+        setPos(vortexCenter.x, vortexCenter.y, vortexCenter.z);
         this.roll += this.rollRadiansPerTick;
         applyLifetimeVisuals();
         if (this.spawnSpirals && !this.spawnedSpirals) {
@@ -101,21 +104,7 @@ public class CometAzurVortexParticle extends TextureSheetParticle {
      * 每颗粒子带着自己的 w / 出生角 / 臂相位，2 秒内走到 {@code A = 12π}。
      */
     private void spawnLogSpiralInboundParticles() {
-        Vec3 vortexCenter = new Vec3(this.x, this.y, this.z);
-        Vec3 lookDirection = Vec3.directionFromRotation(this.pitchDegrees, this.yawDegrees);
-        Vec3 worldUp = new Vec3(0.0, 1.0, 0.0);
-        Vec3 rightAxis = lookDirection.cross(worldUp);
-        if (rightAxis.lengthSqr() < 1.0e-8) {
-            rightAxis = new Vec3(1.0, 0.0, 0.0);
-        } else {
-            rightAxis = rightAxis.normalize();
-        }
-        Vec3 upAxis = rightAxis.cross(lookDirection).normalize();
-        CometAzurInboundParticle.bindSpiralFrame(new CometAzurInboundParticle.SpiralFrame(
-                vortexCenter,
-                rightAxis,
-                upAxis
-        ));
+        CometAzurInboundParticle.bindSpiralFrame(this.spiralFrame);
         try {
             float[] spiralWValues = CometAzurFx.STARTUP_SPIRAL_W_PER_CURVE;
             int armCount = Math.max(1, CometAzurFx.STARTUP_SPIRAL_ARM_COUNT);
@@ -152,6 +141,34 @@ public class CometAzurVortexParticle extends TextureSheetParticle {
             case 2 -> ModParticles.COMET_AZUR_HEAD.get();
             default -> ModParticles.COMET_AZUR_IMPACT.get();
         };
+    }
+
+    /** 每帧按施法者插值姿态定位主盘，与共享同一坐标系的汇聚入流保持一致。 */
+    @Override
+    public void render(VertexConsumer buffer, Camera camera, float partialTick) {
+        if (!this.spiralFrame.isActive()) {
+            remove();
+            return;
+        }
+        double tickX = this.x;
+        double tickY = this.y;
+        double tickZ = this.z;
+        double previousX = this.xo;
+        double previousY = this.yo;
+        double previousZ = this.zo;
+        Vec3 vortexCenter = this.spiralFrame.sample(partialTick).center();
+        setPos(vortexCenter.x, vortexCenter.y, vortexCenter.z);
+        this.xo = this.x;
+        this.yo = this.y;
+        this.zo = this.z;
+        try {
+            super.render(buffer, camera, partialTick);
+        } finally {
+            setPos(tickX, tickY, tickZ);
+            this.xo = previousX;
+            this.yo = previousY;
+            this.zo = previousZ;
+        }
     }
 
     @Override
