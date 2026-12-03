@@ -1,5 +1,6 @@
 package com.eldenring.spells.client.render;
 
+import com.eldenring.spells.EldenRingSpellsMod;
 import com.eldenring.spells.client.render.glintstone.GlintstoneCometModels;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -8,12 +9,14 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
 
 /**
- * 彗星亚兹勒喷流网格：动态星云壳 + 两端光核。
+ * 彗星亚兹勒喷流分层渲染类型：破碎内层流纹 / 青绿体积 / 破碎暗边 / 加色亮丝。
  * <p>
- * 不用辉石拖尾那种朝相机的扁带，否则侧面一定是十字/薄片。
- * 不写深度，半透明叠层才不会把后面的细丝裁掉。
+ * 主体、内层和暗边走普通透明，亮丝和光斑走加法；不靠 bloom 填补主轴轮廓，
+ * 也不设白热芯 / 均匀实管——最亮由贴图本色封顶到苍青 {@code #82C0C8}。
+ * 颜色层参与世界深度测试但不写深度；内层另交只写深度的代理。
  */
 public final class CometAzurJetRenderTypes {
 
@@ -41,7 +44,7 @@ public final class CometAzurJetRenderTypes {
                     }
             );
 
-    /** 加法混合：源颜色 × 源 alpha + 目标颜色 × 1，用于口部光晕与亮芯管。 */
+    /** 加法混合：源颜色 × 源 alpha + 目标颜色 × 1，用于口部光晕与加色亮丝。 */
     private static final RenderStateShard.TransparencyStateShard LIGHTNING_TRANSPARENCY =
             new RenderStateShard.TransparencyStateShard(
                     "iss_elden_ring_comet_azur_lightning_transparency",
@@ -82,33 +85,58 @@ public final class CometAzurJetRenderTypes {
     private static final RenderStateShard.ShaderStateShard ENTITY_TRANSLUCENT_EMISSIVE_SHADER =
             new RenderStateShard.ShaderStateShard(GameRenderer::getRendertypeEntityTranslucentEmissiveShader);
 
-    /** 低密度星云壳：标准半透明，在白天天空上保留深邃冰蓝底色。 */
-    public static final RenderType CYLINDER = create(
-            "iss_elden_ring_comet_azur_cylinder",
-            GlintstoneCometModels.TRAIL_BEAM_TEXTURE,
+    /** 暗芯吸光层贴图：压黑绿、空隙透明。 */
+    public static final ResourceLocation DARK_TEXTURE = new ResourceLocation(
+            EldenRingSpellsMod.MOD_ID, "textures/particle/comet_azur_jet_dark.png");
+
+    /** 暗焰滚动壳贴图：中段蓝绿流纹。 */
+    public static final ResourceLocation FLOW_TEXTURE = new ResourceLocation(
+            EldenRingSpellsMod.MOD_ID, "textures/particle/comet_azur_jet_flow.png");
+
+    /** 加色亮丝贴图：只含连续脊，散点已清零。 */
+    public static final ResourceLocation EMISSION_TEXTURE = new ResourceLocation(
+            EldenRingSpellsMod.MOD_ID, "textures/particle/comet_azur_jet_emission.png");
+
+    /** 暗芯 / 暗焰壳：标准半透明。 */
+    public static final RenderType DARK_VEIL = create(
+            "iss_elden_ring_comet_azur_dark_veil",
+            DARK_TEXTURE,
             TRANSLUCENT_TRANSPARENCY
     );
 
-    /** 两端光晕与细碎星尘：加法，复用柔边彗星光斑。 */
+    /** 滚动星云壳：标准半透明。 */
+    public static final RenderType FLOW_SHELL = create(
+            "iss_elden_ring_comet_azur_flow_shell",
+            FLOW_TEXTURE,
+            TRANSLUCENT_TRANSPARENCY
+    );
+
+    /** 加色亮丝壳与螺旋丝。 */
+    public static final RenderType EMISSION = create(
+            "iss_elden_ring_comet_azur_emission",
+            EMISSION_TEXTURE,
+            LIGHTNING_TRANSPARENCY
+    );
+
+    /** 两端光晕与碎星：加法，复用柔边彗星光斑。 */
     public static final RenderType ORIGIN_GLOW = create(
             "iss_elden_ring_comet_azur_origin_glow",
             GlintstoneCometModels.COMET_GLOW_TEXTURE,
             LIGHTNING_TRANSPARENCY
     );
 
-    /** 亮芯管：加法，圆柱中心一条更亮的细管。 */
-    public static final RenderType CORE = create(
-            "iss_elden_ring_comet_azur_core",
-            GlintstoneCometModels.TRAIL_BEAM_TEXTURE,
-            LIGHTNING_TRANSPARENCY
-    );
+    /**
+     * 仅供深度代理使用的光轨贴图（只写深度、不写颜色）。禁止再拿它画可见层：
+     * 其中央是纯白均匀亮带，乘任何顶点色都会读成一根光滑实管。
+     */
+    public static final ResourceLocation INNER_TEXTURE = GlintstoneCometModels.TRAIL_BEAM_TEXTURE;
 
     private CometAzurJetRenderTypes() {
     }
 
     private static RenderType create(
             String name,
-            net.minecraft.resources.ResourceLocation texture,
+            ResourceLocation texture,
             RenderStateShard.TransparencyStateShard transparency
     ) {
         RenderType.CompositeState state = RenderType.CompositeState.builder()

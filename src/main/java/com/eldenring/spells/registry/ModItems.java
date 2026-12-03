@@ -3,6 +3,7 @@ package com.eldenring.spells.registry;
 import com.eldenring.spells.EldenRingSpellsMod;
 import com.eldenring.spells.item.AstrologerArmorItem;
 import com.eldenring.spells.item.AstrologerStaffItem;
+import com.eldenring.spells.item.AzurGlintstoneArmorItem;
 import com.eldenring.spells.item.AzurGlintstoneStaffItem;
 import com.eldenring.spells.item.CelestialMageArmorItem;
 import com.eldenring.spells.item.GlintstoneCrownArmorItem;
@@ -219,6 +220,42 @@ public final class ModItems {
     public static final RegistryObject<Item> CELESTIAL_MAGE_BOOTS = ITEMS.register(
             "celestial_mage_boots",
             () -> new CelestialMageArmorItem(
+                    ArmorItem.Type.BOOTS,
+                    schoolArmorProperties(ArmorItem.Type.BOOTS)
+            )
+    );
+
+    /**
+     * 亚兹勒套装四部位；每件提供铁魔法原生学派护甲同级的护甲值、125 最大法力、
+     * 10% 辉石法术强度与 5% 通用法术强度；长袍额外拥有一个可灌注法术槽。
+     */
+    public static final RegistryObject<Item> AZUR_GLINTSTONE_CROWN = ITEMS.register(
+            "azur_glintstone_crown",
+            () -> new AzurGlintstoneArmorItem(
+                    ArmorItem.Type.HELMET,
+                    schoolArmorProperties(ArmorItem.Type.HELMET)
+            )
+    );
+
+    public static final RegistryObject<Item> AZUR_GLINTSTONE_ROBE = ITEMS.register(
+            "azur_glintstone_robe",
+            () -> new AzurGlintstoneArmorItem(
+                    ArmorItem.Type.CHESTPLATE,
+                    schoolArmorProperties(ArmorItem.Type.CHESTPLATE)
+            )
+    );
+
+    public static final RegistryObject<Item> AZUR_GLINTSTONE_LEGGINGS = ITEMS.register(
+            "azur_glintstone_leggings",
+            () -> new AzurGlintstoneArmorItem(
+                    ArmorItem.Type.LEGGINGS,
+                    schoolArmorProperties(ArmorItem.Type.LEGGINGS)
+            )
+    );
+
+    public static final RegistryObject<Item> AZUR_GLINTSTONE_BOOTS = ITEMS.register(
+            "azur_glintstone_boots",
+            () -> new AzurGlintstoneArmorItem(
                     ArmorItem.Type.BOOTS,
                     schoolArmorProperties(ArmorItem.Type.BOOTS)
             )
