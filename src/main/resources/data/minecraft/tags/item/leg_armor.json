@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "iss_elden_ring:celestial_mage_leggings"
+    "iss_elden_ring:celestial_mage_leggings",
+    "iss_elden_ring:astrologer_leggings",
+    "iss_elden_ring:azur_glintstone_leggings",
+    "iss_elden_ring:lusat_glintstone_leggings"
   ]
 }

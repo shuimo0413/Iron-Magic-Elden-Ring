@@ -3,21 +3,29 @@ package com.eldenring.spells;
 import com.eldenring.spells.recipe.EquipmentUpgradeRecipe;
 import com.eldenring.spells.item.AzurStaffBalance;
 import com.eldenring.spells.network.AzurStaffSettingsPayload;
+import com.eldenring.spells.registry.ModAttributes;
 import com.eldenring.spells.registry.ModItems;
 import com.eldenring.spells.registry.ModSpells;
 import com.eldenring.spells.spell.cost.SpellManaCostPolicyTest;
+import io.redspace.ironsspellbooks.api.registry.AttributeRegistry;
 import io.redspace.ironsspellbooks.api.spells.ISpellContainer;
 import io.redspace.ironsspellbooks.api.spells.ISpellContainerMutable;
 import io.redspace.ironsspellbooks.item.SpellBook;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import io.netty.buffer.Unpooled;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
@@ -147,6 +155,86 @@ public final class EquipmentProgressionTests {
             buffer.release();
         }
         helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void primevalArmorRecipesLoadedAndAttributes(GameTestHelper helper) {
+        // 亚兹勒 / 卢瑟特两套共 8 张工作台配方必须全部被 RecipeManager 加载。
+        String[] armorRecipePaths = {
+                "azur_glintstone_crown", "azur_glintstone_robe", "azur_glintstone_leggings", "azur_glintstone_boots",
+                "lusat_glintstone_crown", "lusat_glintstone_robe", "lusat_glintstone_leggings", "lusat_glintstone_boots"
+        };
+        for (String armorRecipePath : armorRecipePaths) {
+            helper.assertTrue(helper.getLevel().getRecipeManager().byKey(id(armorRecipePath)).isPresent(),
+                    "armor recipe loaded: " + armorRecipePath);
+        }
+        // 每件属性固定为学派护甲标准：防御 3/8/6/3、法力上限 +125、通用法强 +5%、辉石法强 +10%，且每种恰好一条，禁止重复叠加。
+        assertArmorAttributes(helper, ModItems.AZUR_GLINTSTONE_CROWN.get(), EquipmentSlot.HEAD, 3.0D);
+        assertArmorAttributes(helper, ModItems.AZUR_GLINTSTONE_ROBE.get(), EquipmentSlot.CHEST, 8.0D);
+        assertArmorAttributes(helper, ModItems.AZUR_GLINTSTONE_LEGGINGS.get(), EquipmentSlot.LEGS, 6.0D);
+        assertArmorAttributes(helper, ModItems.AZUR_GLINTSTONE_BOOTS.get(), EquipmentSlot.FEET, 3.0D);
+        assertArmorAttributes(helper, ModItems.LUSAT_GLINTSTONE_CROWN.get(), EquipmentSlot.HEAD, 3.0D);
+        assertArmorAttributes(helper, ModItems.LUSAT_GLINTSTONE_ROBE.get(), EquipmentSlot.CHEST, 8.0D);
+        assertArmorAttributes(helper, ModItems.LUSAT_GLINTSTONE_LEGGINGS.get(), EquipmentSlot.LEGS, 6.0D);
+        assertArmorAttributes(helper, ModItems.LUSAT_GLINTSTONE_BOOTS.get(), EquipmentSlot.FEET, 3.0D);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void allArmorPiecesAreEnchantable(GameTestHelper helper) {
+        // 1.21 附魔（附魔台出保护/耐久、铁砧上书）按原版物品标签判定支持范围：
+        // enchantable/armor 由四个槽位标签组成，护甲必须进对应槽位标签才允许附魔。
+        TagKey<Item> enchantableArmorTag = TagKey.create(Registries.ITEM,
+                ResourceLocation.withDefaultNamespace("enchantable/armor"));
+        var protectionEnchantment = helper.getLevel().registryAccess()
+                .registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.PROTECTION);
+        int armorItemCount = 0;
+        for (Item registeredItem : BuiltInRegistries.ITEM) {
+            ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(registeredItem);
+            if (!EldenRingSpellsMod.MOD_ID.equals(itemId.getNamespace()) || !(registeredItem instanceof ArmorItem)) {
+                continue;
+            }
+            armorItemCount++;
+            ItemStack armorStack = new ItemStack(registeredItem);
+            helper.assertTrue(armorStack.is(enchantableArmorTag), itemId.getPath() + " is in enchantable/armor tag");
+            helper.assertTrue(armorStack.isEnchantable(), itemId.getPath() + " is enchantable");
+            helper.assertTrue(protectionEnchantment.value().canEnchant(armorStack),
+                    itemId.getPath() + " accepts protection enchantment");
+        }
+        // 当前全模组护甲共 21 件（观星者 4 + 学院头冠 4 + 学院长袍 1 + 星辰法师 4 + 亚兹勒 4 + 卢瑟特 4），漏注册会在此暴露。
+        helper.assertTrue(armorItemCount == 21, "all 21 armor items checked, found " + armorItemCount);
+        helper.succeed();
+    }
+
+    /** 逐件核对默认属性修饰符：四种目标属性各恰好一条且数值达标，防止误叠一份 schoolAttributes。 */
+    private static void assertArmorAttributes(GameTestHelper helper, Item armorItem, EquipmentSlot equipmentSlot, double expectedArmorDefense) {
+        ItemStack armorStack = new ItemStack(armorItem);
+        double[] modifierAmounts = new double[4];
+        int[] modifierCounts = new int[4];
+        armorStack.forEachModifier(equipmentSlot, (attribute, modifier) -> {
+            if (attribute.value() == Attributes.ARMOR.value()) {
+                modifierAmounts[0] += modifier.amount();
+                modifierCounts[0]++;
+            } else if (attribute.value() == AttributeRegistry.MAX_MANA.get()) {
+                modifierAmounts[1] += modifier.amount();
+                modifierCounts[1]++;
+            } else if (attribute.value() == AttributeRegistry.SPELL_POWER.get()) {
+                modifierAmounts[2] += modifier.amount();
+                modifierCounts[2]++;
+            } else if (attribute.value() == ModAttributes.GLINTSTONE_SPELL_POWER.get()) {
+                modifierAmounts[3] += modifier.amount();
+                modifierCounts[3]++;
+            }
+        });
+        String armorName = BuiltInRegistries.ITEM.getKey(armorItem).getPath();
+        helper.assertTrue(modifierCounts[0] == 1 && Math.abs(modifierAmounts[0] - expectedArmorDefense) < 1.0E-9D,
+                armorName + " armor defense " + expectedArmorDefense);
+        helper.assertTrue(modifierCounts[1] == 1 && Math.abs(modifierAmounts[1] - 125.0D) < 1.0E-9D,
+                armorName + " max mana +125");
+        helper.assertTrue(modifierCounts[2] == 1 && Math.abs(modifierAmounts[2] - 0.05D) < 1.0E-9D,
+                armorName + " spell power +5%");
+        helper.assertTrue(modifierCounts[3] == 1 && Math.abs(modifierAmounts[3] - 0.10D) < 1.0E-9D,
+                armorName + " glintstone spell power +10%");
     }
 
     private static EquipmentUpgradeRecipe recipe(GameTestHelper helper, String path) {

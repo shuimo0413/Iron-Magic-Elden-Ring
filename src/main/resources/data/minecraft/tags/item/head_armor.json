@@ -1,6 +1,13 @@
 {
   "replace": false,
   "values": [
-    "iss_elden_ring:celestial_mage_hat"
+    "iss_elden_ring:celestial_mage_hat",
+    "iss_elden_ring:astrologer_hat",
+    "iss_elden_ring:karolos_glintstone_crown",
+    "iss_elden_ring:lazuli_glintstone_crown",
+    "iss_elden_ring:olivinus_glintstone_crown",
+    "iss_elden_ring:twinsage_glintstone_crown",
+    "iss_elden_ring:azur_glintstone_crown",
+    "iss_elden_ring:lusat_glintstone_crown"
   ]
 }

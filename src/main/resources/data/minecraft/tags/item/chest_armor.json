@@ -2,6 +2,9 @@
   "replace": false,
   "values": [
     "iss_elden_ring:celestial_mage_robe",
-    "iss_elden_ring:raya_lucaria_robe"
+    "iss_elden_ring:raya_lucaria_robe",
+    "iss_elden_ring:astrologer_robe",
+    "iss_elden_ring:azur_glintstone_robe",
+    "iss_elden_ring:lusat_glintstone_robe"
   ]
 }

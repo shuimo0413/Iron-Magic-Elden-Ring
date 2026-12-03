@@ -375,22 +375,22 @@ public final class CometAzurFx {
         public static float JET_MOTE_QUAD_SIZE_BLOCKS = 0.08f;
 
         /**
-         * 粒子贴图染色（0xRRGGBB）。全部走加法，必须够亮才能在激光里看见；
-         * 太暗会变成灰烟，太白会洗掉墨绿。
+         * 粒子贴图染色（0xRRGGBB）。全部走加法；对齐亚兹勒五色（#153033~#82C0C8）。
+         * 太暗会变成灰烟，太白会洗掉青湖色。
          */
-        public static int JET_TINT_HAZE_RGB = 0x4A9A68;
-        public static int JET_TINT_STAR_RIVER_MIST_RGB = 0x5CB880;
-        public static int JET_TINT_STARDUST_RGB = 0x6EC894;
-        public static int JET_TINT_WISP_RGB = 0x48A070;
-        public static int JET_TINT_SPIRAL_RGB = 0x7ED4A4;
-        public static int JET_TINT_CLUSTER_RGB = 0xC8F0DC;
-        public static int JET_TINT_COMET_MIST_RGB = 0x6EC890;
-        public static int JET_TINT_DUST_RGB = 0xA8E0C0;
-        public static int JET_TINT_HEAD_RGB = 0xD8F8E8;
-        public static int JET_TINT_NOVA_RGB = 0xF0FFF8;
-        public static int JET_TINT_FILAMENT_RGB = 0x62C090;
-        public static int JET_TINT_STREAK_RGB = 0x8ED8B0;
-        public static int JET_TINT_MOTE_RGB = 0xE8FFF4;
+        public static int JET_TINT_HAZE_RGB = 0x164458;
+        public static int JET_TINT_STAR_RIVER_MIST_RGB = 0x218685;
+        public static int JET_TINT_STARDUST_RGB = 0x3A9AA8;
+        public static int JET_TINT_WISP_RGB = 0x1D81A9;
+        public static int JET_TINT_SPIRAL_RGB = 0x4AB0BC;
+        public static int JET_TINT_CLUSTER_RGB = 0xA8D8E0;
+        public static int JET_TINT_COMET_MIST_RGB = 0x2A9098;
+        public static int JET_TINT_DUST_RGB = 0x82C0C8;
+        public static int JET_TINT_HEAD_RGB = 0xC8E8EC;
+        public static int JET_TINT_NOVA_RGB = 0xE8F8FA;
+        public static int JET_TINT_FILAMENT_RGB = 0x1D81A9;
+        public static int JET_TINT_STREAK_RGB = 0x5AB0C0;
+        public static int JET_TINT_MOTE_RGB = 0xD0EEF2;
 
         // -------------------------------------------------------------------------
         // 喷流外围能量场：多条欧拉螺旋 + 几道直线，半径大于圆柱本体
@@ -467,13 +467,13 @@ public final class CometAzurFx {
         public static float JET_FIELD_GLOW_QUAD_SIZE_BLOCKS = 0.34f;
 
         /**
-         * 能量场小粒子染色。贴图本身已是青绿，乘近白，别再染成灰绿。
+         * 能量场小粒子染色。贴图已是青湖色，乘近白，别再染成灰绿。
          */
-        public static int JET_TINT_FIELD_IMPACT_RGB = 0xF2FFF8;
-        public static int JET_TINT_FIELD_MOTE_1_RGB = 0xEEFFF6;
-        public static int JET_TINT_FIELD_MOTE_2_RGB = 0xF4FFF9;
-        public static int JET_TINT_FIELD_GLINT_MOTE_RGB = 0xE8FFF4;
-        public static int JET_TINT_FIELD_GLOW_RGB = 0xC8F4E0;
+        public static int JET_TINT_FIELD_IMPACT_RGB = 0xF0FAFC;
+        public static int JET_TINT_FIELD_MOTE_1_RGB = 0xE8F4F8;
+        public static int JET_TINT_FIELD_MOTE_2_RGB = 0xF2F8FA;
+        public static int JET_TINT_FIELD_GLINT_MOTE_RGB = 0xD8EEF2;
+        public static int JET_TINT_FIELD_GLOW_RGB = 0x82C0C8;
 
         // -------------------------------------------------------------------------
         // 星河喷流本体（圆球口 + 圆柱管，不是十字扁带）
@@ -490,14 +490,14 @@ public final class CometAzurFx {
         public static float JET_PARTICLE_MAX_ALONG_BLOCKS = (float) JET_BEAM_MAX_RANGE_BLOCKS;
 
         /**
-         * 圆柱沿程分段数。60 格需要足够圈才圆滑。
+         * 圆柱沿程分段数。行波波长约 6 方块，30 环才能每波采到约 3 环以上，不显锯齿折线。
          */
-        public static int JET_BEAM_CYLINDER_RING_COUNT = 22;
+        public static int JET_BEAM_CYLINDER_RING_COUNT = 30;
 
         /**
-         * 圆柱圆周面数。12 已经能读成圆管；再少侧面会显棱。
+         * 圆柱圆周面数。16 面才压得住撕裂半径波的角向锯齿；再少侧面会显棱。
          */
-        public static int JET_BEAM_CYLINDER_SIDE_COUNT = 12;
+        public static int JET_BEAM_CYLINDER_SIDE_COUNT = 16;
 
         /**
          * 口部圆球纬度分段。
@@ -634,15 +634,15 @@ public final class CometAzurFx {
         public static float JET_BEAM_DAMAGE_PER_SPELL_POWER = 0.55f;
 
         /**
-         * 墨绿色星河配色（ARGB）。暗部墨洗绿、芯偏薄荷青玉，避免辉石那种亮青塑料。
-         * 参考：#0C2018 / #143828 / #1C5840 / #3D9A72 / #8FD4B0
+         * 亚兹勒五色星河配色（ARGB）。暗边 #153033 → 苍青内层 #82C0C8（亮度上限，无白芯）。
+         * 网格渲染器自管分层色；此处供文档与其它调用方对齐。
          */
-        public static int JET_BEAM_VEIL_COLOR_ARGB = 0x8A0C2018;
-        public static int JET_BEAM_NEBULA_COLOR_ARGB = 0xC0143828;
-        public static int JET_BEAM_MID_COLOR_ARGB = 0xD01C5840;
-        public static int JET_BEAM_CORE_COLOR_ARGB = 0xF05CB890;
-        public static int JET_BEAM_FILAMENT_COLOR_ARGB = 0xE0287858;
-        public static int JET_BEAM_FILAMENT_ALT_COLOR_ARGB = 0xC0184834;
+        public static int JET_BEAM_VEIL_COLOR_ARGB = 0xA0153033;
+        public static int JET_BEAM_NEBULA_COLOR_ARGB = 0x78164458;
+        public static int JET_BEAM_MID_COLOR_ARGB = 0x90218685;
+        public static int JET_BEAM_CORE_COLOR_ARGB = 0xE082C0C8;
+        public static int JET_BEAM_FILAMENT_COLOR_ARGB = 0xD082C0C8;
+        public static int JET_BEAM_FILAMENT_ALT_COLOR_ARGB = 0xB01D81A9;
 
     private CometAzurFx() {
     }

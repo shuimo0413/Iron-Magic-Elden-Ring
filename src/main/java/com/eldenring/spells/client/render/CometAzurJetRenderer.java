@@ -1,10 +1,9 @@
 package com.eldenring.spells.client.render;
 
-import com.eldenring.spells.client.render.glintstone.GlintstoneCometModels;
 import com.eldenring.spells.client.render.glintstone.GlintstoneTrailRenderer;
 import com.eldenring.spells.entity.CometAzurJetEntity;
+import com.eldenring.spells.particle.cometazur.CometAzurFx;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -17,30 +16,60 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
-import com.eldenring.spells.particle.cometazur.CometAzurFx;
 
 /**
- * 彗星亚兹勒星河喷流。
+ * 彗星亚兹勒喷流：按彗星喷流 skill 分层——破碎内层流纹、青绿曲面洪流、破碎暗边与远端彗星头。
  * <p>
- * 主体为低亮度冰蓝外雾、青湖色星云与窄亮芯，远端具有独立彗星光核。
- * 行波壳与反向湍流细丝提供层次，固定预算闪星补足细碎星尘，不增加粒子发射量。
+ * 原作是「裹在星河奔流中的极大彗星」：粗而撕裂的深蓝绿洪流，亮度只出现在亮丝脊、
+ * 彗星头与局部闪星上，禁止连续白热中轴，也禁止任何光滑均匀的实心中心管。
+ * 最亮封顶辉石苍青 {@code #82C0C8}；中轴是带暗斑与亮脊的内层流纹，叠完仍有明暗起伏。
+ * 慢脉冲只乘亮丝 / 光晕 alpha，主体半径与暗层不接脉冲。玩法半径不变，只改视觉。
  */
 public class CometAzurJetRenderer extends EntityRenderer<CometAzurJetEntity> {
 
-    /** 各层 ARGB（alpha 为 0~255）；调高 alpha 增加厚度，过高会重新读成不透明圆管。 */
-    private static final int VEIL_COLOR_ARGB = 0x70213F6A;
-    private static final int NEBULA_COLOR_ARGB = 0x80327395;
-    private static final int RIVER_COLOR_ARGB = 0x8542A7B5;
-    private static final int CORE_COLOR_ARGB = 0xB087DCEB;
-    private static final int FILAMENT_COLOR_ARGB = 0xC575D9E6;
-    private static final int VIOLET_FILAMENT_COLOR_ARGB = 0x95AE9BDD;
-    /** 远端光核半径（方块）；调大增强前端存在感，短束另外按长度收缩防止越过墙面。 */
-    private static final float COMET_HEAD_RADIUS_BLOCKS = 0.56f;
-    /** 主体宽度倍率（无单位）；调大让喷流更粗，不影响伤害半径。 */
-    private static final float BODY_RADIUS_SCALE = 1.18f;
-    /** 细丝条数/采样数上限（无单位）；调大增加湍流细节及顶点开销。 */
-    private static final int MAX_FILAMENT_COUNT = 6;
-    private static final int MAX_FILAMENT_SAMPLE_COUNT = 48;
+    /** 彩色壳贴图用中性白顶点（ARGB），避免重复染色压暗；暗边只保留从属对比。 */
+    private static final int DARK_VEIL_COLOR_ARGB = 0x42FFFFFF;
+    private static final int FLOW_SHELL_COLOR_ARGB = 0xE0FFFFFF;
+    private static final int EMISSION_SHELL_COLOR_ARGB = 0xDCFFFFFF;
+
+    /**
+     * 内层流纹颜色（ARGB）。RGB 一律中性白：颜色全部来自带暗斑/亮脊的流纹贴图本色
+     * （最亮 #82C0C8 级），顶点不再染色。alpha 调高会让内层盖住主体暗斑、读成实管。
+     */
+    private static final int INNER_FLOW_COLOR_ARGB = 0x88FFFFFF;
+    /** 内层加色亮丝颜色（ARGB，中性白乘贴图）；调高会让中轴发亮，先降它而不是加粗。 */
+    private static final int INNER_EMISSION_COLOR_ARGB = 0x70FFFFFF;
+    /** 内层暗斑开洞阈值（0~1）；越高洞越多、中轴越破碎，低于 0.2 中轴会重新连成管。 */
+    private static final float INNER_HARD_VOID_THRESHOLD = 0.34f;
+
+    /** 螺旋亮丝颜色（ARGB，RGB 封顶 #82C0C8）；细曲线，不是第二根柱。 */
+    private static final int INNER_FILAMENT_COLOR_ARGB = 0x9082C0C8;
+    private static final int FILAMENT_COLOR_ARGB = 0xD882C0C8;
+    private static final int FILAMENT_ALT_COLOR_ARGB = 0xB01D81A9;
+    private static final int HEAD_OUTER_COLOR_ARGB = 0xE0FFFFFF;
+    private static final int HEAD_INNER_COLOR_ARGB = 0xC882C0C8;
+    private static final int HEAD_GLOW_COLOR_ARGB = 0x7A82C0C8;
+    private static final int HEAD_CORE_GLOW_COLOR_ARGB = 0xA8C8E8EC;
+
+    /** 慢辉光脉冲角速度（弧度 / tick，约 18 tick 一周期量级偏慢）；只乘亮丝/光晕 alpha。 */
+    private static final float GLOW_PULSE_RADIANS_PER_TICK = 0.35f;
+    /** 慢辉光脉冲振幅（无单位）；0.08 = alpha 在 92%~100% 间呼吸，调大易整束闪烁。 */
+    private static final float GLOW_PULSE_AMPLITUDE = 0.08f;
+
+    /** 远端彗星头半径（方块）；短束缩小且退离墙面，调大增加端部亮团。 */
+    private static final float COMET_HEAD_RADIUS_BLOCKS = 0.60f;
+
+    /** 内层流纹口/尾半径（方块）；约主体 0.6 倍，调大中轴更实、过大会吞掉主体暗斑层次。 */
+    private static final float INNER_MOUTH_RADIUS_BLOCKS = 0.46f;
+    private static final float INNER_TIP_RADIUS_BLOCKS = 0.54f;
+
+    /** 主体口/尾半径（方块）；粗是彗星洪流不是激光笔，调大压迫感强但会糊住周围粒子。 */
+    private static final float BODY_MOUTH_RADIUS_BLOCKS = 0.74f;
+    private static final float BODY_TIP_RADIUS_BLOCKS = 0.88f;
+
+    /** 螺旋丝固定预算（条/采样点），不随束长增长。 */
+    private static final int MAX_FILAMENT_COUNT = 7;
+    private static final int MAX_FILAMENT_SAMPLE_COUNT = 52;
 
     public CometAzurJetRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -64,7 +93,7 @@ public class CometAzurJetRenderer extends EntityRenderer<CometAzurJetEntity> {
         float yawDegrees = entity.syncedYawDegrees();
         float pitchDegrees = entity.syncedPitchDegrees();
         Vec3 forwardAxis = Vec3.directionFromRotation(pitchDegrees, yawDegrees);
-        float beamLengthBlocks = Math.max(0.001f, entity.beamLengthBlocks());
+        float beamLengthBlocks = Math.max(0.0f, entity.beamLengthBlocks());
         float animationTicks = entity.tickCount + partialTicks;
         Vec3 cameraWorld = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
 
@@ -77,99 +106,99 @@ public class CometAzurJetRenderer extends EntityRenderer<CometAzurJetEntity> {
         }
         Vec3 upAxis = rightAxis.cross(forwardAxis).normalize();
 
-        float mouthRadius = CometAzurFx.JET_BEAM_MOUTH_RADIUS_BLOCKS * BODY_RADIUS_SCALE;
-        float tipRadius = CometAzurFx.JET_BEAM_TIP_RADIUS_BLOCKS * BODY_RADIUS_SCALE;
+        // 真正零长不画假束；所有半径随实际短束缩小，口部不画向后的球/光斑。
+        if (beamLengthBlocks <= 0.001f) {
+            super.render(entity, entityYaw, partialTicks, poseStack, bufferSource, packedLight);
+            return;
+        }
+        float shortBeamScale = Math.min(1.0f, beamLengthBlocks / 0.8f);
+        float mouthRadius = BODY_MOUTH_RADIUS_BLOCKS * shortBeamScale;
+        float tipRadius = BODY_TIP_RADIUS_BLOCKS * shortBeamScale;
+        float innerMouthRadius = INNER_MOUTH_RADIUS_BLOCKS * shortBeamScale;
+        float innerTipRadius = INNER_TIP_RADIUS_BLOCKS * shortBeamScale;
+        float scroll = CometAzurJetMesh.flowScrollCyclesPerTick();
+        // 慢脉冲只调制辉光层 alpha（92%~100%），主体/暗层/半径一律不接，避免整束呼吸胀缩。
+        float glowPulseScale = 1.0f - GLOW_PULSE_AMPLITUDE
+                + GLOW_PULSE_AMPLITUDE * (0.5f + 0.5f * Mth.sin(animationTicks * GLOW_PULSE_RADIANS_PER_TICK));
+        int emissionShellColor = scaleAlpha(EMISSION_SHELL_COLOR_ARGB, glowPulseScale);
+        int innerEmissionColor = scaleAlpha(INNER_EMISSION_COLOR_ARGB, glowPulseScale);
 
-        VertexConsumer cylinderConsumer = bufferSource.getBuffer(CometAzurJetRenderTypes.CYLINDER);
-        // 口部仅保留小而柔和的连接球，真正的彗星头在同步束长的远端。
-        // 近墙短束按实际同步长度收缩口部，不能用最小显示长度把视觉延长到墙后。
-        CometAzurJetMesh.renderOriginSphere(poseStack, cylinderConsumer, forwardAxis, rightAxis, upAxis,
-                Math.min(CometAzurFx.JET_BEAM_ORIGIN_SPHERE_RADIUS_BLOCKS * 0.72f, beamLengthBlocks * 0.25f), NEBULA_COLOR_ARGB);
-        renderCylinderShell(poseStack, cylinderConsumer, forwardAxis, rightAxis, upAxis, beamLengthBlocks,
-                mouthRadius * 1.46f, tipRadius * 1.46f, VEIL_COLOR_ARGB, animationTicks, 2.2f, false);
-        renderCylinderShell(poseStack, cylinderConsumer, forwardAxis, rightAxis, upAxis, beamLengthBlocks,
-                mouthRadius * 1.15f, tipRadius * 1.15f, NEBULA_COLOR_ARGB, animationTicks, 4.1f, false);
-        renderCylinderShell(poseStack, cylinderConsumer, forwardAxis, rightAxis, upAxis, beamLengthBlocks,
-                mouthRadius * 0.82f, tipRadius * 0.82f, RIVER_COLOR_ARGB, animationTicks, 0.7f, false);
+        // 1. 低透明度破碎外暗边；移除暗芯和正交暗平片，避免十字截面遮盖亮度。
+        CometAzurJetMesh.renderScrollingCylinder(poseStack,
+                bufferSource.getBuffer(CometAzurJetRenderTypes.DARK_VEIL),
+                forwardAxis, rightAxis, upAxis, beamLengthBlocks,
+                mouthRadius * 1.12f, tipRadius * 1.08f, DARK_VEIL_COLOR_ARGB, animationTicks, 2.3f,
+                scroll, CometAzurJetMesh.darkRadiusWaveScale(), 0.64f, false);
 
-        VertexConsumer coreConsumer = bufferSource.getBuffer(CometAzurJetRenderTypes.CORE);
-        renderCylinderShell(poseStack, coreConsumer, forwardAxis, rightAxis, upAxis, beamLengthBlocks,
-                mouthRadius * 0.30f, tipRadius * 0.30f, CORE_COLOR_ARGB, animationTicks, 1.4f, false);
-        CometAzurJetMesh.renderOriginGlowBillboard(poseStack, bufferSource,
-                this.entityRenderDispatcher.cameraOrientation(), Math.min(mouthRadius * 0.95f, beamLengthBlocks * 0.25f), CORE_COLOR_ARGB);
+        // 2. 普通透明青绿体积，彩色贴图乘白顶点；与加色脊分离。
+        CometAzurJetMesh.renderScrollingCylinder(poseStack,
+                bufferSource.getBuffer(CometAzurJetRenderTypes.FLOW_SHELL),
+                forwardAxis, rightAxis, upAxis, beamLengthBlocks,
+                mouthRadius, tipRadius, FLOW_SHELL_COLOR_ARGB, animationTicks, 3.7f,
+                scroll, CometAzurJetMesh.darkRadiusWaveScale() * 0.65f, 0.0f, false);
 
-        renderRotatingFilaments(poseStack, bufferSource, mouthWorld, cameraWorld, forwardAxis,
-                rightAxis, upAxis, beamLengthBlocks, animationTicks);
-        CometAzurJetMesh.renderFlowStars(poseStack, bufferSource,
-                this.entityRenderDispatcher.cameraOrientation(), forwardAxis, rightAxis, upAxis,
-                beamLengthBlocks, tipRadius, animationTicks);
+        // 3. 加色亮丝壳在体积内部独立发亮，只保留连续亮脊；alpha 吃慢辉光脉冲。
+        CometAzurJetMesh.renderScrollingCylinder(poseStack,
+                bufferSource.getBuffer(CometAzurJetRenderTypes.EMISSION),
+                forwardAxis, rightAxis, upAxis, beamLengthBlocks,
+                mouthRadius * 0.82f, tipRadius * 0.82f, emissionShellColor, animationTicks, 5.1f,
+                scroll, CometAzurJetMesh.emissionRadiusWaveScale(), 0.12f, false);
 
-        // 最大光晕半边长为 1.9r，前移余量为 2.8r（大于对角线投影）：任意视角的方片/球都不超出轴向端点。
+        // 4. 内层流纹（替代旧白芯/均匀苍青管）：采样带暗斑与亮脊的流纹贴图，破碎、有明暗，
+        //    绝不使用 trail_beam 的纯白均匀亮带——它乘任何颜色都会读成一根光滑实管。
+        //    普通透明走暗斑贴图 + 加色亮丝各一层，相位与主体错开，读成体内另一股逆旋的星河。
+        CometAzurJetMesh.renderScrollingCylinder(poseStack,
+                bufferSource.getBuffer(CometAzurJetRenderTypes.FLOW_SHELL),
+                forwardAxis, rightAxis, upAxis, beamLengthBlocks,
+                innerMouthRadius, innerTipRadius, INNER_FLOW_COLOR_ARGB, animationTicks, 7.3f,
+                scroll * 1.15f, CometAzurJetMesh.darkRadiusWaveScale() * 0.8f, INNER_HARD_VOID_THRESHOLD, false);
+        CometAzurJetMesh.renderScrollingCylinder(poseStack,
+                bufferSource.getBuffer(CometAzurJetRenderTypes.EMISSION),
+                forwardAxis, rightAxis, upAxis, beamLengthBlocks,
+                innerMouthRadius * 0.78f, innerTipRadius * 0.78f, innerEmissionColor, animationTicks, 9.1f,
+                scroll * 1.15f, CometAzurJetMesh.emissionRadiusWaveScale(), 0.30f, false);
+
+        // ---- 5. 螺旋亮丝（曲线 ribbon，不是柱截面）----
+        renderRotatingFilaments(poseStack, bufferSource, mouthWorld, cameraWorld,
+                forwardAxis, rightAxis, upAxis, beamLengthBlocks, animationTicks);
+
+        // ---- 6. 碎星尘 ----
+        CometAzurJetMesh.renderFlowStars(
+                poseStack, bufferSource, this.entityRenderDispatcher.cameraOrientation(),
+                forwardAxis, rightAxis, upAxis, beamLengthBlocks, tipRadius * 0.85f, animationTicks
+        );
+
+        // ---- 7. 远端彗星头（钳在同步束长内；内核封顶苍青，光斑 alpha 吃慢脉冲）----
         float headRadius = Math.min(COMET_HEAD_RADIUS_BLOCKS, beamLengthBlocks / 6.0f);
-        Vec3 headCenter = forwardAxis.scale(Math.max(0.0f, beamLengthBlocks - headRadius * 2.8f));
+        Vec3 headCenter = forwardAxis.scale(Math.max(0.0f, beamLengthBlocks - headRadius * 2.3f));
         poseStack.pushPose();
         poseStack.translate(headCenter.x, headCenter.y, headCenter.z);
         CometAzurJetMesh.renderOriginSphere(poseStack,
-                bufferSource.getBuffer(CometAzurJetRenderTypes.CORE), forwardAxis, rightAxis, upAxis,
-                headRadius, 0xD598E6F5);
+                bufferSource.getBuffer(CometAzurJetRenderTypes.EMISSION), forwardAxis, rightAxis, upAxis,
+                headRadius, HEAD_OUTER_COLOR_ARGB);
         CometAzurJetMesh.renderOriginSphere(poseStack,
-                bufferSource.getBuffer(CometAzurJetRenderTypes.CORE), forwardAxis, rightAxis, upAxis,
-                headRadius * 0.48f, 0xF0D4F5FF);
+                bufferSource.getBuffer(CometAzurJetRenderTypes.EMISSION), forwardAxis, rightAxis, upAxis,
+                headRadius * 0.46f, HEAD_INNER_COLOR_ARGB);
         CometAzurJetMesh.renderOriginGlowBillboard(poseStack, bufferSource,
-                this.entityRenderDispatcher.cameraOrientation(), headRadius * 1.9f, 0x90609FCC);
+                this.entityRenderDispatcher.cameraOrientation(), headRadius * 1.85f,
+                scaleAlpha(HEAD_GLOW_COLOR_ARGB, glowPulseScale));
         CometAzurJetMesh.renderOriginGlowBillboard(poseStack, bufferSource,
-                this.entityRenderDispatcher.cameraOrientation(), headRadius * 0.95f, 0xD0C8F2FF);
+                this.entityRenderDispatcher.cameraOrientation(), headRadius * 0.92f,
+                scaleAlpha(HEAD_CORE_GLOW_COLOR_ARGB, glowPulseScale));
         poseStack.popPose();
 
-        // 只让窄亮芯与远端内核写代理深度，避免整根星云外壳在光影里成为实心遮挡管。
-        // 动态半径/相位与颜色亮芯完全一致；代理仍在所有颜色层之后提交。
-        VertexConsumer depthProxyConsumer = bufferSource.getBuffer(
-                ShaderDepthProxy.depthOnly(GlintstoneCometModels.TRAIL_BEAM_TEXTURE));
-        renderCylinderShell(poseStack, depthProxyConsumer, forwardAxis, rightAxis, upAxis, beamLengthBlocks,
-                mouthRadius * 0.30f, tipRadius * 0.30f, ShaderDepthProxy.proxyColor(CORE_COLOR_ARGB),
-                animationTicks, 1.4f, true);
-        poseStack.pushPose();
-        poseStack.translate(headCenter.x, headCenter.y, headCenter.z);
-        CometAzurJetMesh.renderOriginSphere(poseStack, depthProxyConsumer, forwardAxis, rightAxis, upAxis,
-                headRadius * 0.48f, ShaderDepthProxy.proxyColor(0xF0D4F5FF));
-        poseStack.popPose();
+        // ---- 8. 内层深度代理：只写深度、不写颜色（光影下让喷流能挡后方），外壳不当实心管 ----
+        // 类型切换后重新获取 consumer；避免继续写入被 fallback flush 的旧 consumer。
+        CometAzurJetMesh.renderContinuousInnerVolume(poseStack,
+                bufferSource.getBuffer(ShaderDepthProxy.depthOnly(CometAzurJetRenderTypes.INNER_TEXTURE)),
+                forwardAxis, rightAxis, upAxis, beamLengthBlocks, innerMouthRadius, innerTipRadius,
+                0xFFFFFFFF, animationTicks, true);
 
         super.render(entity, entityYaw, partialTicks, poseStack, bufferSource, packedLight);
     }
 
-    /** 同一动态网格提交给颜色层或窄芯深度代理，保持两者空间相位一致。 */
-    private static void renderCylinderShell(
-            PoseStack poseStack,
-            VertexConsumer consumer,
-            Vec3 forwardAxis,
-            Vec3 rightAxis,
-            Vec3 upAxis,
-            float beamLengthBlocks,
-            float mouthRadiusBlocks,
-            float tipRadiusBlocks,
-            int colorArgb,
-            float animationTicks,
-            float layerPhaseRadians,
-            boolean depthProxy
-    ) {
-        CometAzurJetMesh.renderCylinderLayer(
-                poseStack,
-                consumer,
-                forwardAxis,
-                rightAxis,
-                upAxis,
-                beamLengthBlocks,
-                mouthRadiusBlocks,
-                tipRadiusBlocks,
-                colorArgb,
-                animationTicks,
-                layerPhaseRadians,
-                depthProxy
-        );
-    }
-
     /**
-     * 绕圆柱旋转的星河细丝。仍用曲线 ribbon，这是「转着的线」而不是柱体截面。
+     * 绕轴旋转的细光丝，复用普通透明光轨；反向内丝提供对冲湍流。
      */
     private static void renderRotatingFilaments(
             PoseStack poseStack,
@@ -188,24 +217,17 @@ public class CometAzurJetRenderer extends EntityRenderer<CometAzurJetEntity> {
         for (int filamentIndex = 0; filamentIndex < filamentCount; filamentIndex++) {
             float phaseRadians = (float) (Math.PI * 2.0 * filamentIndex / filamentCount);
             List<Vec3> filamentPath = buildHelixFilament(
-                    mouthWorld,
-                    forwardAxis,
-                    rightAxis,
-                    upAxis,
-                    beamLengthBlocks,
-                    animationTicks,
-                    phaseRadians
+                    mouthWorld, forwardAxis, rightAxis, upAxis, beamLengthBlocks, animationTicks, phaseRadians
             );
-            // 每五条只有一条淡紫丝，青湖色仍是主调。
-            int filamentColor = filamentIndex % 5 == 4 ? VIOLET_FILAMENT_COLOR_ARGB : FILAMENT_COLOR_ARGB;
+            int filamentColor = filamentIndex % 3 == 2 ? FILAMENT_ALT_COLOR_ARGB : FILAMENT_COLOR_ARGB;
             GlintstoneTrailRenderer.renderPolylineRibbonLayer(
                     poseStack,
                     bufferSource,
                     mouthWorld,
                     cameraWorld,
                     filamentPath,
-                    CometAzurFx.JET_BEAM_FILAMENT_HALF_WIDTH_BLOCKS,
-                    CometAzurFx.JET_BEAM_FILAMENT_HALF_WIDTH_BLOCKS * 0.72f,
+                    CometAzurFx.JET_BEAM_FILAMENT_HALF_WIDTH_BLOCKS * Math.min(1.0f, beamLengthBlocks / 0.8f) * 1.05f,
+                    CometAzurFx.JET_BEAM_FILAMENT_HALF_WIDTH_BLOCKS * Math.min(1.0f, beamLengthBlocks / 0.8f) * 0.68f,
                     filamentColor,
                     false,
                     mouthTextureV,
@@ -213,20 +235,14 @@ public class CometAzurJetRenderer extends EntityRenderer<CometAzurJetEntity> {
             );
         }
 
-        for (int filamentIndex = 0; filamentIndex < Math.max(2, filamentCount / 2); filamentIndex++) {
-            float phaseRadians = (float) (Math.PI * 2.0 * filamentIndex / Math.max(2, filamentCount / 2))
-                    + 0.55f;
+        int innerCount = Math.max(2, filamentCount / 2);
+        for (int filamentIndex = 0; filamentIndex < innerCount; filamentIndex++) {
+            float phaseRadians = (float) (Math.PI * 2.0 * filamentIndex / innerCount) + 0.62f;
             List<Vec3> innerFilamentPath = buildHelixFilament(
-                    mouthWorld,
-                    forwardAxis,
-                    rightAxis,
-                    upAxis,
-                    beamLengthBlocks,
-                    animationTicks,
-                    phaseRadians,
-                    CometAzurFx.JET_BEAM_FILAMENT_RADIUS_BLOCKS * 0.55f,
-                    -CometAzurFx.JET_BEAM_FILAMENT_TWIST_RADIANS_PER_BLOCK * 0.85f,
-                    -CometAzurFx.JET_BEAM_FILAMENT_SPIN_RADIANS_PER_TICK
+                    mouthWorld, forwardAxis, rightAxis, upAxis, beamLengthBlocks, animationTicks, phaseRadians,
+                    CometAzurFx.JET_BEAM_FILAMENT_RADIUS_BLOCKS * 0.48f,
+                    -CometAzurFx.JET_BEAM_FILAMENT_TWIST_RADIANS_PER_BLOCK * 0.90f,
+                    -CometAzurFx.JET_BEAM_FILAMENT_SPIN_RADIANS_PER_TICK * 1.15f
             );
             GlintstoneTrailRenderer.renderPolylineRibbonLayer(
                     poseStack,
@@ -234,14 +250,20 @@ public class CometAzurJetRenderer extends EntityRenderer<CometAzurJetEntity> {
                     mouthWorld,
                     cameraWorld,
                     innerFilamentPath,
-                    CometAzurFx.JET_BEAM_FILAMENT_HALF_WIDTH_BLOCKS * 0.70f,
-                    CometAzurFx.JET_BEAM_FILAMENT_HALF_WIDTH_BLOCKS * 0.50f,
-                    CORE_COLOR_ARGB,
+                    CometAzurFx.JET_BEAM_FILAMENT_HALF_WIDTH_BLOCKS * Math.min(1.0f, beamLengthBlocks / 0.8f) * 0.62f,
+                    CometAzurFx.JET_BEAM_FILAMENT_HALF_WIDTH_BLOCKS * Math.min(1.0f, beamLengthBlocks / 0.8f) * 0.42f,
+                    INNER_FILAMENT_COLOR_ARGB,
                     false,
                     mouthTextureV,
                     tipTextureV
             );
         }
+    }
+
+    /** 按比例缩放 ARGB 的 alpha 通道（RGB 不动）；供慢辉光脉冲调制亮层，禁止拿去乘主体/暗层。 */
+    private static int scaleAlpha(int colorArgb, float alphaScale) {
+        int scaledAlpha = Mth.clamp((int) (((colorArgb >> 24) & 0xFF) * alphaScale), 0, 255);
+        return (scaledAlpha << 24) | (colorArgb & 0x00FFFFFF);
     }
 
     /**
@@ -267,7 +289,6 @@ public class CometAzurJetRenderer extends EntityRenderer<CometAzurJetEntity> {
         return frustum.isVisible(beamBox);
     }
 
-    /** 用既有视觉参数生成外侧湍流细丝；内部反向流复用下方显式参数重载。 */
     private static List<Vec3> buildHelixFilament(
             Vec3 mouthWorld,
             Vec3 forwardAxis,
@@ -278,13 +299,7 @@ public class CometAzurJetRenderer extends EntityRenderer<CometAzurJetEntity> {
             float phaseRadians
     ) {
         return buildHelixFilament(
-                mouthWorld,
-                forwardAxis,
-                rightAxis,
-                upAxis,
-                beamLengthBlocks,
-                animationTicks,
-                phaseRadians,
+                mouthWorld, forwardAxis, rightAxis, upAxis, beamLengthBlocks, animationTicks, phaseRadians,
                 CometAzurFx.JET_BEAM_FILAMENT_RADIUS_BLOCKS,
                 CometAzurFx.JET_BEAM_FILAMENT_TWIST_RADIANS_PER_BLOCK,
                 CometAzurFx.JET_BEAM_FILAMENT_SPIN_RADIANS_PER_TICK
@@ -292,7 +307,7 @@ public class CometAzurJetRenderer extends EntityRenderer<CometAzurJetEntity> {
     }
 
     /**
-     * 绕喷流轴的螺旋细丝：只负责星河曲线，不表示光束截面。
+     * 绕喷流轴的螺旋细丝：只负责亮丝曲线，不表示光束截面。
      */
     private static List<Vec3> buildHelixFilament(
             Vec3 mouthWorld,
@@ -308,29 +323,30 @@ public class CometAzurJetRenderer extends EntityRenderer<CometAzurJetEntity> {
     ) {
         int sampleCount = Mth.clamp(CometAzurFx.JET_BEAM_SAMPLE_COUNT, 4, MAX_FILAMENT_SAMPLE_COUNT);
         List<Vec3> points = new ArrayList<>(sampleCount);
-        float spinRadians = animationTicks * spinRadiansPerTick;
+        float spinRadians = -animationTicks * spinRadiansPerTick;
+        float shortBeamScale = Math.min(1.0f, beamLengthBlocks / 0.8f);
         float wavePhaseRadians = animationTicks * CometAzurFx.JET_BEAM_RIVER_WAVE_PHASE_RADIANS_PER_TICK;
-        float waveAmplitudeBlocks = CometAzurFx.JET_BEAM_RIVER_WAVE_AMPLITUDE_BLOCKS;
+        float waveAmplitudeBlocks = CometAzurFx.JET_BEAM_RIVER_WAVE_AMPLITUDE_BLOCKS * shortBeamScale;
         float waveFrequencyPerBlock = CometAzurFx.JET_BEAM_RIVER_WAVE_FREQUENCY_PER_BLOCK;
         for (int sampleIndex = 0; sampleIndex < sampleCount; sampleIndex++) {
             float progress = sampleIndex / (float) (sampleCount - 1);
-            // 沿程留出丝带宽度和波动余量，收束在端点前，避免穿过命中墙面。
             float endMarginBlocks = Math.min(0.28f, beamLengthBlocks * 0.2f);
-            float alongBlocks = (beamLengthBlocks - endMarginBlocks) * progress;
+            // 丝带法向可能含轴向分量；首尾都留出半宽余量，避免口/墙面漏光。
+            float startMarginBlocks = Math.min(0.14f, beamLengthBlocks * 0.18f);
+            float alongBlocks = startMarginBlocks
+                    + (beamLengthBlocks - startMarginBlocks - endMarginBlocks) * progress;
             float helixRadians = phaseRadians + spinRadians + alongBlocks * twistRadiansPerBlock;
-            float localRadiusBlocks = radiusBlocks * Mth.lerp(
+            float localRadiusBlocks = radiusBlocks * shortBeamScale * Mth.lerp(
                     progress,
                     CometAzurFx.JET_BEAM_FILAMENT_MOUTH_RADIUS_SCALE,
                     CometAzurFx.JET_BEAM_FILAMENT_TIP_RADIUS_SCALE
             );
-            // 两组行波沿流向传播，局部半径随之起伏，打散规则电缆式螺旋。
-            localRadiusBlocks *= 1.0f + 0.20f * Mth.sin(alongBlocks * 0.73f - animationTicks * 0.19f + phaseRadians);
-            // 端点附近缩回轴心，细丝不会绕到远端核心外形成开口圆环。
-            localRadiusBlocks *= Mth.lerp(Mth.clamp((progress - 0.82f) / 0.18f, 0.0f, 1.0f), 1.0f, 0.15f);
+            localRadiusBlocks *= 1.0f + 0.22f * Mth.sin(alongBlocks * 0.73f - animationTicks * 0.21f + phaseRadians);
+            localRadiusBlocks *= Mth.lerp(Mth.clamp((progress - 0.82f) / 0.18f, 0.0f, 1.0f), 1.0f, 0.12f);
             float riverWaveRightBlocks = waveAmplitudeBlocks
-                    * (float) Math.sin(alongBlocks * waveFrequencyPerBlock + wavePhaseRadians);
+                    * (float) Math.sin(alongBlocks * waveFrequencyPerBlock - wavePhaseRadians);
             float riverWaveUpBlocks = waveAmplitudeBlocks * 0.65f
-                    * (float) Math.cos(alongBlocks * waveFrequencyPerBlock * 0.83f + wavePhaseRadians + phaseRadians);
+                    * (float) Math.cos(alongBlocks * waveFrequencyPerBlock * 0.83f - wavePhaseRadians + phaseRadians);
             double cosineAngle = Math.cos(helixRadians);
             double sineAngle = Math.sin(helixRadians);
             points.add(
@@ -345,6 +361,6 @@ public class CometAzurJetRenderer extends EntityRenderer<CometAzurJetEntity> {
 
     @Override
     public ResourceLocation getTextureLocation(CometAzurJetEntity entity) {
-        return GlintstoneCometModels.TRAIL_BEAM_TEXTURE;
+        return CometAzurJetRenderTypes.FLOW_TEXTURE;
     }
 }
