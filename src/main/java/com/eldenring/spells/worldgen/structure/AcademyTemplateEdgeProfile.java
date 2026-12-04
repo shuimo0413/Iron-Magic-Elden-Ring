@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
@@ -12,12 +13,13 @@ import java.lang.reflect.Field;
 import java.util.List;
 
 /**
- * 学院模板四条边「从边缘往里连续多少格是露天平地」——决定外侧高地能往院子里蔓延多深。
+ * 格子模板结构四条边「从边缘往里连续多少格是露天平地」——决定外侧高地能往脚印里蔓延多深。
  * <p>
+ * 学院与黄金树共用：凡 {@link TemplateStructurePiece} 都会扫进剖面。
  * 必须从<b>模板数据</b>算而不是读世界：外侧列所在区块生成时，边缘内侧的列可能在 2 个区块外，
- * 世界里还没有方块。模板对每座学院都一样，所以整服只算一次（模板热重载后自动重算）。
+ * 世界里还没有方块。同一套模板整服只算一次（模板热重载后自动重算）。
  * <p>
- * 例：南边紧贴边缘有一条护城河，这一段露天深度为 0，外侧缓坡就不能指望院内垫高，
+ * 例：南边紧贴边缘有一条护城河，这一段露天深度为 0，外侧缓坡就不能指望内侧垫高，
  * 改成在外侧自己把坡做完，不会在河岸留下一道台阶。
  */
 public final class AcademyTemplateEdgeProfile {
@@ -144,8 +146,8 @@ public final class AcademyTemplateEdgeProfile {
 
     private static StructureTemplate firstTemplate(PiecesContainer pieces) {
         for (StructurePiece piece : pieces.pieces()) {
-            if (piece instanceof AcademyPiece academyPiece) {
-                return academyPiece.template();
+            if (piece instanceof TemplateStructurePiece templatePiece) {
+                return templatePiece.template();
             }
         }
         return null;
@@ -162,17 +164,17 @@ public final class AcademyTemplateEdgeProfile {
             palettesField = StructureTemplate.class.getDeclaredField("palettes");
             palettesField.setAccessible(true);
         } catch (ReflectiveOperationException | RuntimeException exception) {
-            EldenRingSpellsMod.LOGGER.warn("学院边缘剖面：无法读取模板调色板，内侧垫高将关闭", exception);
+            EldenRingSpellsMod.LOGGER.warn("结构边缘剖面：无法读取模板调色板，内侧垫高将关闭", exception);
             return null;
         }
         int sizeX = footprint.getXSpan();
         int sizeZ = footprint.getZSpan();
         byte[] cells = new byte[sizeX * sizeZ * SCAN_HEIGHT_BLOCKS];
         for (StructurePiece piece : pieces.pieces()) {
-            if (!(piece instanceof AcademyPiece academyPiece)) {
+            if (!(piece instanceof TemplateStructurePiece templatePiece)) {
                 continue;
             }
-            BlockPos pieceOrigin = academyPiece.templatePosition();
+            BlockPos pieceOrigin = templatePiece.templatePosition();
             int offsetY = pieceOrigin.getY() - footprint.minY();
             if (offsetY >= SCAN_HEIGHT_BLOCKS) {
                 continue;
@@ -181,13 +183,13 @@ public final class AcademyTemplateEdgeProfile {
             try {
                 @SuppressWarnings("unchecked")
                 List<StructureTemplate.Palette> palettes =
-                        (List<StructureTemplate.Palette>) palettesField.get(academyPiece.template());
+                        (List<StructureTemplate.Palette>) palettesField.get(templatePiece.template());
                 if (palettes.isEmpty()) {
                     continue;
                 }
                 blockInfos = palettes.get(0).blocks();
             } catch (ReflectiveOperationException | RuntimeException exception) {
-                EldenRingSpellsMod.LOGGER.warn("学院边缘剖面：读取模板失败，内侧垫高将关闭", exception);
+                EldenRingSpellsMod.LOGGER.warn("结构边缘剖面：读取模板失败，内侧垫高将关闭", exception);
                 return null;
             }
             int offsetX = pieceOrigin.getX() - footprint.minX();

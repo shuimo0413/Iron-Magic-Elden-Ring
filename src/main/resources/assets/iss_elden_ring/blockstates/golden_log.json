@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "axis=x": { "model": "iss_elden_ring:block/golden_log_horizontal", "x": 90, "y": 90 },
+    "axis=y": { "model": "iss_elden_ring:block/golden_log" },
+    "axis=z": { "model": "iss_elden_ring:block/golden_log_horizontal", "x": 90 }
+  }
+}

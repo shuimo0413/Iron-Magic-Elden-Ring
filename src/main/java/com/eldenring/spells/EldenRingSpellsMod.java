@@ -21,6 +21,8 @@ import com.eldenring.spells.registry.ModSpells;
 import com.eldenring.spells.registry.ModStructures;
 import com.eldenring.spells.registry.ModRecipes;
 import com.mojang.logging.LogUtils;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FireBlock;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -60,5 +62,13 @@ public class EldenRingSpellsMod {
 
     private void commonSetup(FMLCommonSetupEvent event) {
         LOGGER.info("Iron's Spells 'n Spellbooks: Elden Ring loaded (Iron's Spells dependency OK).");
+        // 火焰表非线程安全，放进主线程队列注册
+        event.enqueueWork(() -> {
+            FireBlock fire = (FireBlock) Blocks.FIRE;
+            // 参数 = (点燃几率, 烧毁几率)，数值对齐原版原木 5/5、树叶 30/60：
+            // 调大 = 火更容易蔓延到该方块 / 更快被烧掉
+            fire.setFlammable(ModBlocks.GOLDEN_LOG.get(), 5, 5);
+            fire.setFlammable(ModBlocks.GOLDEN_TREE_LEAVES.get(), 30, 60);
+        });
     }
 }

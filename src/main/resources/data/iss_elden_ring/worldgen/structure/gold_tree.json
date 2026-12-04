@@ -1,0 +1,7 @@
+{
+  "type": "iss_elden_ring:gold_tree",
+  "biomes": "#iss_elden_ring:has_structure/gold_tree",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

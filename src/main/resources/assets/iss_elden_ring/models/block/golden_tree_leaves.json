@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "particle": "iss_elden_ring:block/golden_tree_leaves",
+    "all": "iss_elden_ring:block/golden_tree_leaves"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "neoforge_data": {
+        "block_light": 7,
+        "sky_light": 5
+      },
+      "faces": {
+        "down":  { "uv": [0, 0, 16, 16], "texture": "#all", "cullface": "down" },
+        "up":    { "uv": [0, 0, 16, 16], "texture": "#all", "cullface": "up" },
+        "north": { "uv": [0, 0, 16, 16], "texture": "#all", "cullface": "north" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#all", "cullface": "south" },
+        "west":  { "uv": [0, 0, 16, 16], "texture": "#all", "cullface": "west" },
+        "east":  { "uv": [0, 0, 16, 16], "texture": "#all", "cullface": "east" }
+      }
+    }
+  ]
+}

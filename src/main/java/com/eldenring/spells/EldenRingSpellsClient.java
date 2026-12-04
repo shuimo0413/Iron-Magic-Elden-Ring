@@ -54,6 +54,10 @@ public class EldenRingSpellsClient {
             for (ModBlocks.ColorSet set : ModBlocks.BY_COLOR.values()) {
                 ItemBlockRenderTypes.setRenderLayer(set.cluster.get(), RenderType.cutout());
             }
+            // 树叶透明空洞必须走 cutoutMipped，否则 alpha 会糊成黑块
+            ItemBlockRenderTypes.setRenderLayer(ModBlocks.GOLDEN_TREE_LEAVES.get(), RenderType.cutoutMipped());
+            // 树苗是十字交叉的镂空贴图
+            ItemBlockRenderTypes.setRenderLayer(ModBlocks.GOLDEN_SAPLING.get(), RenderType.cutout());
             // 星星法典 / 起源秘典：复用铁魔法 SpellBookCurioRenderer，腰侧显示立体书模型
             CuriosRendererRegistry.register(ModItems.STAR_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.ORIGIN_CODEX.get(), SpellBookCurioRenderer::new);

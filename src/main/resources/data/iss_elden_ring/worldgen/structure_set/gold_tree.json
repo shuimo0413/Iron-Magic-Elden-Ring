@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "iss_elden_ring:gold_tree",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 728401593,
+    "spacing": 80,
+    "separation": 40
+  }
+}

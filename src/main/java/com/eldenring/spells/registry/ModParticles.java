@@ -349,7 +349,8 @@ public final class ModParticles {
      * 寿命 3 秒，和云朵主体一起淡入淡出。
      */
     public static final DeferredHolder<ParticleType<?>, ParticleType<OverheadNebulaAccentOptions>> OVERHEAD_NEBULA_ACCENT =
-            PARTICLE_TYPES.register("overhead_nebula_accent", () -> new ParticleType<>(true) {
+            // 匿名类不要写 <>：IDE 菱形推断常假红，Gradle/javac 却能过；显式泛型与 Forge 侧锁定一致。
+            PARTICLE_TYPES.register("overhead_nebula_accent", () -> new ParticleType<OverheadNebulaAccentOptions>(true) {
                 @Override
                 public MapCodec<OverheadNebulaAccentOptions> codec() {
                     return OverheadNebulaAccentOptions.CODEC;
@@ -366,7 +367,7 @@ public final class ModParticles {
      * 带朝向数据，供客户端在垂直视线的平面上铺对数螺线。
      */
     public static final DeferredHolder<ParticleType<?>, ParticleType<CometAzurVortexOptions>> COMET_AZUR_SHRINK =
-            PARTICLE_TYPES.register("comet_azur_shrink", () -> new ParticleType<>(true) {
+            PARTICLE_TYPES.register("comet_azur_shrink", () -> new ParticleType<CometAzurVortexOptions>(true) {
                 @Override
                 public MapCodec<CometAzurVortexOptions> codec() {
                     return CometAzurVortexOptions.CODEC;
@@ -418,7 +419,7 @@ public final class ModParticles {
      * 喷流周围粒子发射器。服务端只同步这一颗；客户端再铺墨绿星云 / 星系 / 闪星。
      */
     public static final DeferredHolder<ParticleType<?>, ParticleType<CometAzurJetOptions>> COMET_AZUR_JET_SURROUND =
-            PARTICLE_TYPES.register("comet_azur_jet_surround", () -> new ParticleType<>(true) {
+            PARTICLE_TYPES.register("comet_azur_jet_surround", () -> new ParticleType<CometAzurJetOptions>(true) {
                 @Override
                 public MapCodec<CometAzurJetOptions> codec() {
                     return CometAzurJetOptions.CODEC;

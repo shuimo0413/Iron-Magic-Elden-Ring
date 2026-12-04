@@ -57,7 +57,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.LUSAT_GLINTSTONE_ROBE.get());
                         output.accept(ModItems.LUSAT_GLINTSTONE_LEGGINGS.get());
                         output.accept(ModItems.LUSAT_GLINTSTONE_BOOTS.get());
-
+                        // 四个辉石头罩
                         output.accept(ModItems.KAROLOS_GLINTSTONE_CROWN.get());
                         output.accept(ModItems.LAZULI_GLINTSTONE_CROWN.get());
                         output.accept(ModItems.OLIVINUS_GLINTSTONE_CROWN.get());
@@ -87,6 +87,11 @@ public final class ModCreativeTabs {
                             output.accept(set.crystalBlock.get());
                             output.accept(set.cluster.get());
                         }
+                        // 黄金树树叶
+                        output.accept(ModItems.GOLDEN_TREE_LEAVES.get());
+                        output.accept(ModItems.GOLDEN_LOG.get());
+                        output.accept(ModItems.GOLDEN_SAPLING.get());
+                        // 魔法之境生成器
                         output.accept(ModItems.TERRA_MAGICA_GENERATOR.get());
                         acceptAllScrollLevels(output, ModSpells.GLINTSTONE_PEBBLE);
                         acceptAllScrollLevels(output, ModSpells.SWIFT_GLINTSTONE_SHARD);

@@ -3,11 +3,11 @@ package com.eldenring.spells.registry;
 import com.eldenring.spells.EldenRingSpellsMod;
 import com.eldenring.spells.block.TerraMagicaGeneratorBlock;
 import com.eldenring.spells.world.GlintstoneColor;
-import net.minecraft.world.level.block.AmethystBlock;
-import net.minecraft.world.level.block.AmethystClusterBlock;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import com.eldenring.spells.world.GoldenTreeGrowers;
+
+import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
@@ -50,6 +50,55 @@ public final class ModBlocks {
                     .lightLevel(state -> 7)
                     .requiresCorrectToolForDrops()
                     .pushReaction(PushReaction.BLOCK)
+    );
+
+    /**
+     * 黄金树树叶：原版 {@link LeavesBlock} 腐烂逻辑；贴图自带金色，不做生物群系染色。
+     */
+    public static final DeferredBlock<LeavesBlock> GOLDEN_TREE_LEAVES = BLOCKS.registerBlock(
+            "golden_tree_leaves",
+            LeavesBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.GOLD)
+                    .strength(0.2F)
+                    .randomTicks()
+                    .sound(SoundType.GRASS)
+                    .noOcclusion()
+                    .isValidSpawn((state, level, pos, type) -> false)
+                    .isSuffocating((state, level, pos) -> false)
+                    .isViewBlocking((state, level, pos) -> false)
+                    .pushReaction(PushReaction.DESTROY)
+                    .isRedstoneConductor((state, level, pos) -> false)
+    );
+
+    /**
+     * 黄金原木：与橡木原木同类（{@link RotatedPillarBlock}，三轴放置、斧头可去皮的基础行为），
+     * 硬度 / 抗性 / 音效与原版橡木原木一致（2.0 / 2.0）。
+     */
+    public static final DeferredBlock<RotatedPillarBlock> GOLDEN_LOG = BLOCKS.registerBlock(
+            "golden_log",
+            RotatedPillarBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.GOLD)
+                    .instrument(NoteBlockInstrument.BASS)
+                    .strength(2.0F)
+                    .sound(SoundType.WOOD)
+                    .ignitedByLava()
+    );
+
+    /**
+     * 小黄金树树苗：行为同原版树苗（骨粉 / 随机刻长成树），树形见 {@link GoldenTreeGrowers}。
+     */
+    public static final DeferredBlock<SaplingBlock> GOLDEN_SAPLING = BLOCKS.registerBlock(
+            "golden_sapling",
+            props -> new SaplingBlock(GoldenTreeGrowers.GOLDEN, props),
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.GOLD)
+                    .noCollission()
+                    .randomTicks()
+                    .instabreak()
+                    .sound(SoundType.GRASS)
+                    .pushReaction(PushReaction.DESTROY)
     );
 
     private ModBlocks() {
@@ -119,6 +168,4 @@ public final class ModBlocks {
             );
         }
     }
-
-        
 }

@@ -504,6 +504,13 @@ public final class ModItems {
             ITEMS.registerSimpleBlockItem(set.cluster);
         }
     }
+    /** 黄金树树叶 */
+    public static final DeferredItem<BlockItem> GOLDEN_TREE_LEAVES = ITEMS.registerSimpleBlockItem(ModBlocks.GOLDEN_TREE_LEAVES);
+    /** 黄金原木 */
+    public static final DeferredItem<BlockItem> GOLDEN_LOG = ITEMS.registerSimpleBlockItem(ModBlocks.GOLDEN_LOG);
+    /** 小黄金树树苗 */
+    public static final DeferredItem<BlockItem> GOLDEN_SAPLING = ITEMS.registerSimpleBlockItem(ModBlocks.GOLDEN_SAPLING);
+
 
     /** 魔法之境生成器物品。 */
     public static final DeferredItem<BlockItem> TERRA_MAGICA_GENERATOR = ITEMS.registerSimpleBlockItem(ModBlocks.TERRA_MAGICA_GENERATOR);
