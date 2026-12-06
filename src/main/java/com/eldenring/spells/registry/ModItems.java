@@ -3,6 +3,11 @@ package com.eldenring.spells.registry;
 import com.eldenring.spells.EldenRingSpellsMod;
 import com.eldenring.spells.item.*;
 import com.eldenring.spells.config.EldenRingServerConfig;
+import com.eldenring.spells.item.physick.PhysickFlaskItem;
+import com.eldenring.spells.item.physick.tears.BlueSecretTear;
+import com.eldenring.spells.item.physick.tears.FirePiercingTear;
+import com.eldenring.spells.item.physick.tears.HolyPiercingTear;
+import com.eldenring.spells.item.physick.tears.LightningPiercingTear;
 import com.eldenring.spells.item.talisman.MageSphereItem;
 import com.eldenring.spells.item.talisman.PrimalGlintstoneBladeItem;
 import io.redspace.ironsspellbooks.api.registry.AttributeRegistry;
@@ -403,6 +408,47 @@ public final class ModItems {
     );
 
     /**
+     * 灵药圣杯瓶：Shift+右键装填最多两颗露滴，普通右键饮用。
+     */
+    public static final DeferredItem<Item> PHYSICK_FLASK = ITEMS.register(
+            "physick_flask",
+            () -> new PhysickFlaskItem(new Item.Properties().rarity(Rarity.RARE))
+    );
+
+    /**
+     * 蓝秘密露滴：饮用后 15 秒内施法不耗蓝（见 {@link BlueSecretTear}）。
+     * 也可装入圣杯瓶，由瓶子回调 {@code applyOnDrink}。
+     */
+    public static final DeferredItem<Item> BLUE_SECRET_TEAR = ITEMS.register(
+            "blue_secret_tear",
+            () -> new BlueSecretTear(new Item.Properties().rarity(Rarity.RARE))
+    );
+
+    /**
+     * 带火刺破露滴：饮用后 30 秒内火魔法伤害 +30%（见 {@link FirePiercingTear}）。
+     */
+    public static final DeferredItem<Item> FIRE_PIERCING_TEAR = ITEMS.register(
+            "fire_piercing_tear",
+            () -> new FirePiercingTear(new Item.Properties().rarity(Rarity.RARE))
+    );
+
+    /**
+     * 带雷刺破露滴：饮用后 30 秒内雷魔法伤害 +30%（见 {@link LightningPiercingTear}）。
+     */
+    public static final DeferredItem<Item> LIGHTNING_PIERCING_TEAR = ITEMS.register(
+            "lightning_piercing_tear",
+            () -> new LightningPiercingTear(new Item.Properties().rarity(Rarity.RARE))
+    );
+
+    /**
+     * 带圣刺破露滴：饮用后 30 秒内圣魔法伤害 +30%（见 {@link HolyPiercingTear}）。
+     */
+    public static final DeferredItem<Item> HOLY_PIERCING_TEAR = ITEMS.register(
+            "holy_piercing_tear",
+            () -> new HolyPiercingTear(new Item.Properties().rarity(Rarity.RARE))
+    );
+
+    /**
      * 卡利亚迅剑视觉用物品：只给挥砍时 {@code ItemRenderer} 画手里那把像素剑。
      * 不进创造栏，玩家不会当武器用。
      */
@@ -506,11 +552,6 @@ public final class ModItems {
     }
     /** 黄金树树叶 */
     public static final DeferredItem<BlockItem> GOLDEN_TREE_LEAVES = ITEMS.registerSimpleBlockItem(ModBlocks.GOLDEN_TREE_LEAVES);
-    /** 黄金原木 */
-    public static final DeferredItem<BlockItem> GOLDEN_LOG = ITEMS.registerSimpleBlockItem(ModBlocks.GOLDEN_LOG);
-    /** 小黄金树树苗 */
-    public static final DeferredItem<BlockItem> GOLDEN_SAPLING = ITEMS.registerSimpleBlockItem(ModBlocks.GOLDEN_SAPLING);
-
 
     /** 魔法之境生成器物品。 */
     public static final DeferredItem<BlockItem> TERRA_MAGICA_GENERATOR = ITEMS.registerSimpleBlockItem(ModBlocks.TERRA_MAGICA_GENERATOR);

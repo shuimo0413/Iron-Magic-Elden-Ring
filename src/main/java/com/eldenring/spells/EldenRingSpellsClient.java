@@ -7,9 +7,11 @@ import com.eldenring.spells.client.CarianSlicerClientHold;
 import com.eldenring.spells.client.ClientEntityRenderers;
 import com.eldenring.spells.client.ClientItemModels;
 import com.eldenring.spells.client.ClientParticleProviders;
+import com.eldenring.spells.client.physick.PhysickFlaskScreen;
 import com.eldenring.spells.registry.ModBlocks;
 import com.eldenring.spells.registry.ModFluids;
 import com.eldenring.spells.registry.ModItems;
+import com.eldenring.spells.registry.ModMenus;
 import dev.kosmx.playerAnim.api.layered.ModifierLayer;
 import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationFactory;
 import io.redspace.ironsspellbooks.render.ClientStaffItemExtensions;
@@ -26,6 +28,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
@@ -56,8 +59,6 @@ public class EldenRingSpellsClient {
             }
             // 树叶透明空洞必须走 cutoutMipped，否则 alpha 会糊成黑块
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.GOLDEN_TREE_LEAVES.get(), RenderType.cutoutMipped());
-            // 树苗是十字交叉的镂空贴图
-            ItemBlockRenderTypes.setRenderLayer(ModBlocks.GOLDEN_SAPLING.get(), RenderType.cutout());
             // 星星法典 / 起源秘典：复用铁魔法 SpellBookCurioRenderer，腰侧显示立体书模型
             CuriosRendererRegistry.register(ModItems.STAR_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.ORIGIN_CODEX.get(), SpellBookCurioRenderer::new);
@@ -115,6 +116,11 @@ public class EldenRingSpellsClient {
                 return waterFlow;
             }
         }, ModFluids.ORIGIN_POTION_TYPE.get());
+    }
+
+    @SubscribeEvent
+    static void registerMenuScreens(RegisterMenuScreensEvent event) {
+        event.register(ModMenus.PHYSICK_FLASK.get(), PhysickFlaskScreen::new);
     }
 
     @SubscribeEvent

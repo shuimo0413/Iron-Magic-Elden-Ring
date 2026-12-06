@@ -25,11 +25,11 @@ import java.util.Optional;
 /**
  * 黄金树：把已切好的格子模板按固定偏移铺进世界。
  * <p>
- * 体量约 136×85×113，超过 jigsaw 中心距离上限，故不用 jigsaw。
+ * 体量约 115×81×107，超过 jigsaw 中心距离上限，故不用 jigsaw。
  * 群系与间距由数据包 biome tag / structure_set 控制。
  * <p>
  * <b>必须把结构中心对准起点区块</b>：原版 {@code ChunkGenerator#createReferences}
- * 只向周围 ±8 区块传播结构引用（约 128 格）。半宽 68 / 半深 56，居中后安全落在半径内。
+ * 只向周围 ±8 区块传播结构引用（约 128 格）。半宽 57 / 半深 53，居中后安全落在半径内。
  * <p>
  * 选址取脚印外一圈噪声地面中位数贴地；落成后复用 {@link AcademyTerrainBlender}
  * （底面补实 + 外侧缓坡 + 高地可内推）。另挂 {@link GoldTreeBlendExtentPiece} 外扩包围盒。
@@ -48,9 +48,9 @@ public class GoldTreeStructure extends Structure {
      * 整棵树在 X / Y / Z 上的尺寸（方块），来自 manifest {@code size}。
      * 用于把结构原点算到「中心对准起点区块」。
      */
-    public static final int STRUCTURE_SIZE_X = 136;
-    public static final int STRUCTURE_SIZE_Y = 85;
-    public static final int STRUCTURE_SIZE_Z = 113;
+    public static final int STRUCTURE_SIZE_X = 115;
+    public static final int STRUCTURE_SIZE_Y = 81;
+    public static final int STRUCTURE_SIZE_Z = 107;
 
     /** X 方向格子数（0..2）。 */
     private static final int GRID_COUNT_X = 3;

@@ -80,6 +80,13 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.GLINTSTONE_UPGRADE_ORB.get());
                         output.accept(ModItems.ORIGIN_CRYSTAL.get());
                         output.accept(ModItems.ORIGIN_POTION.get());
+                        // 灵药圣杯瓶与露滴
+                        output.accept(ModItems.PHYSICK_FLASK.get());
+                        output.accept(ModItems.BLUE_SECRET_TEAR.get());
+                        output.accept(ModItems.FIRE_PIERCING_TEAR.get());
+                        output.accept(ModItems.LIGHTNING_PIERCING_TEAR.get());
+                        output.accept(ModItems.HOLY_PIERCING_TEAR.get());
+
                         output.accept(ModItems.ORIGIN_GLINTSTONE.get());
                         output.accept(ModItems.PRIMAL_GLINTSTONE_BLADE.get());
                         output.accept(ModItems.MAGE_SPHERE.get());
@@ -89,8 +96,6 @@ public final class ModCreativeTabs {
                         }
                         // 黄金树树叶
                         output.accept(ModItems.GOLDEN_TREE_LEAVES.get());
-                        output.accept(ModItems.GOLDEN_LOG.get());
-                        output.accept(ModItems.GOLDEN_SAPLING.get());
                         // 魔法之境生成器
                         output.accept(ModItems.TERRA_MAGICA_GENERATOR.get());
                         acceptAllScrollLevels(output, ModSpells.GLINTSTONE_PEBBLE);

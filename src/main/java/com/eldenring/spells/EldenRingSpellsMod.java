@@ -8,7 +8,9 @@ import com.eldenring.spells.registry.ModAttributes;
 import com.eldenring.spells.registry.ModBlockEntities;
 import com.eldenring.spells.registry.ModBlocks;
 import com.eldenring.spells.registry.ModCreativeTabs;
+import com.eldenring.spells.registry.ModDataComponents;
 import com.eldenring.spells.registry.ModEffects;
+import com.eldenring.spells.registry.ModMenus;
 import com.eldenring.spells.registry.ModEntityAttributes;
 import com.eldenring.spells.registry.ModEntities;
 import com.eldenring.spells.registry.ModFeatures;
@@ -41,11 +43,14 @@ public class EldenRingSpellsMod {
         ModAttributes.register(modEventBus);
         ModSchools.register(modEventBus);
         ModEffects.register(modEventBus);
+        // DataComponent 须先于物品：PhysickFlaskItem 默认 component 依赖它
+        ModDataComponents.register(modEventBus);
         // 方块必须先于物品：BlockItem 依赖方块 DeferredHolder
         ModBlocks.register(modEventBus);
         ModBlockEntities.register(modEventBus);
         ModFluids.register(modEventBus);
         ModItems.register(modEventBus);
+        ModMenus.register(modEventBus);
         ModRecipes.register(modEventBus);
         ModFeatures.register(modEventBus);
         ModStructures.register(modEventBus);
@@ -65,9 +70,8 @@ public class EldenRingSpellsMod {
         // 火焰表非线程安全，放进主线程队列注册
         event.enqueueWork(() -> {
             FireBlock fire = (FireBlock) Blocks.FIRE;
-            // 参数 = (点燃几率, 烧毁几率)，数值对齐原版原木 5/5、树叶 30/60：
+            // 参数 = (点燃几率, 烧毁几率)，数值对齐原版树叶 30/60：
             // 调大 = 火更容易蔓延到该方块 / 更快被烧掉
-            fire.setFlammable(ModBlocks.GOLDEN_LOG.get(), 5, 5);
             fire.setFlammable(ModBlocks.GOLDEN_TREE_LEAVES.get(), 30, 60);
         });
     }
