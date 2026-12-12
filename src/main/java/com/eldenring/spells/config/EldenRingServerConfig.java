@@ -1106,6 +1106,7 @@ public final class EldenRingServerConfig {
     public static final class CometAzurValues {
         private final SpellBookKeys book;
         private final ModConfigSpec.IntValue startupDurationTicks;
+        private final ModConfigSpec.DoubleValue jetSpeedBlocksPerTick;
         private final ModConfigSpec.DoubleValue jetBeamMaxRangeBlocks;
         private final ModConfigSpec.DoubleValue jetBeamDamageRadiusBlocks;
         private final ModConfigSpec.IntValue jetBeamDamageIntervalTicks;
@@ -1114,6 +1115,7 @@ public final class EldenRingServerConfig {
         private CometAzurValues(
                 SpellBookKeys book,
                 ModConfigSpec.IntValue startupDurationTicks,
+                ModConfigSpec.DoubleValue jetSpeedBlocksPerTick,
                 ModConfigSpec.DoubleValue jetBeamMaxRangeBlocks,
                 ModConfigSpec.DoubleValue jetBeamDamageRadiusBlocks,
                 ModConfigSpec.IntValue jetBeamDamageIntervalTicks,
@@ -1121,6 +1123,7 @@ public final class EldenRingServerConfig {
         ) {
             this.book = book;
             this.startupDurationTicks = startupDurationTicks;
+            this.jetSpeedBlocksPerTick = jetSpeedBlocksPerTick;
             this.jetBeamMaxRangeBlocks = jetBeamMaxRangeBlocks;
             this.jetBeamDamageRadiusBlocks = jetBeamDamageRadiusBlocks;
             this.jetBeamDamageIntervalTicks = jetBeamDamageIntervalTicks;
@@ -1139,9 +1142,10 @@ public final class EldenRingServerConfig {
                             CometAzurSpell.SPELL_CAST_TIME_TICKS
                     ),
                     ConfigSpecHelper.integer(builder, "startup_duration_ticks", "蓄力漩涡时长（tick）。40=2 秒。", CometAzurSpell.STARTUP_DURATION_TICKS, 0, 200),
+                    ConfigSpecHelper.floating(builder, "jet_speed_blocks_per_tick", "每股前锋速度（方块/tick），越大越快抵达。", 3.0, 1.0, 12.0),
                     ConfigSpecHelper.floating(builder, "jet_beam_max_range_blocks", "喷流最大射程（方块）。", CometAzurSpell.JET_BEAM_MAX_RANGE_BLOCKS, 4.0, 128.0),
                     ConfigSpecHelper.floating(builder, "jet_beam_damage_radius_blocks", "喷流伤害圆柱半径（方块）。", CometAzurSpell.JET_BEAM_DAMAGE_RADIUS_BLOCKS, 0.1, 8.0),
-                    ConfigSpecHelper.integer(builder, "jet_beam_damage_interval_ticks", "喷流伤害结算间隔（tick）。", CometAzurSpell.JET_BEAM_DAMAGE_INTERVAL_TICKS, 1, 40),
+                    ConfigSpecHelper.integer(builder, "jet_beam_damage_interval_ticks", "相邻两股喷流的发射间隔（tick），越小越密集。", CometAzurSpell.JET_BEAM_DAMAGE_INTERVAL_TICKS, 1, 40),
                     ConfigSpecHelper.floating(builder, "jet_beam_damage_per_spell_power", "每次喷流结算伤害 = 法强 × 本系数。", CometAzurSpell.JET_BEAM_DAMAGE_PER_SPELL_POWER, 0.0, 20.0)
             );
             builder.pop();
@@ -1155,6 +1159,7 @@ public final class EldenRingServerConfig {
             CometAzurSpell.SPELL_SPELL_POWER_PER_LEVEL = read(book.spellPowerPerLevel).floatValue();
             CometAzurSpell.SPELL_CAST_TIME_TICKS = read(book.castTimeTicks);
             CometAzurSpell.STARTUP_DURATION_TICKS = read(startupDurationTicks);
+            CometAzurSpell.JET_SPEED_BLOCKS_PER_TICK = read(jetSpeedBlocksPerTick).floatValue();
             CometAzurSpell.JET_BEAM_MAX_RANGE_BLOCKS = read(jetBeamMaxRangeBlocks);
             CometAzurSpell.JET_BEAM_DAMAGE_RADIUS_BLOCKS = read(jetBeamDamageRadiusBlocks).floatValue();
             CometAzurSpell.JET_BEAM_DAMAGE_INTERVAL_TICKS = read(jetBeamDamageIntervalTicks);

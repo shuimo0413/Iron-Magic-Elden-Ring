@@ -258,11 +258,12 @@ public final class ModEntities {
             );
 
     /**
-     * 彗星亚兹勒星河喷流：钉在施法者面前，视觉靠多层 ribbon，碰撞箱仅作追踪占位。
+     * 彗星亚兹勒星河喷流：每股从固定原点独立推进，不跨存档恢复。
      */
     public static final DeferredHolder<EntityType<?>, EntityType<CometAzurJetEntity>> COMET_AZUR_JET =
             ENTITIES.register("comet_azur_jet", () ->
                     EntityType.Builder.<CometAzurJetEntity>of(CometAzurJetEntity::new, MobCategory.MISC)
+                            .noSave()
                             .sized(0.6f, 0.6f)
                             .clientTrackingRange(96)
                             .updateInterval(1)

@@ -5,6 +5,7 @@ import com.eldenring.spells.particle.cometazur.CometAzurFx;
 import com.eldenring.spells.registry.ModSchools;
 import com.eldenring.spells.registry.ModSounds;
 import com.eldenring.spells.spell.base.EldenRingAbstractSpell;
+import com.eldenring.spells.entity.CometAzurJetEntity;
 import com.eldenring.spells.spell.data.CometAzurCastData;
 import com.eldenring.spells.spell.helper.CometAzurCasting;
 import io.redspace.ironsspellbooks.api.config.DefaultConfig;
@@ -36,10 +37,8 @@ import java.util.Optional;
  * 魔法书点按起手时键会先弹起，不能把「没按住」立刻当成松手，否则蓄力一闪就停。
  * 铁魔法本体的 CONTINUOUS 默认会一直喷到时间/蓝耗尽，所以本类额外监听松手。
  * 地面与空中均可起手；整段吟唱可按潜行速度移动、跳跃和转向。
- * 前 {@link #STARTUP_DURATION_TICKS} tick 蓄力，随后喷流实时跟随施法者位置与视线。
- * <p>
- * 女仆 + 万法皆通：对方会周期性把 CastData 盖成索敌数据；本咒在 tick / onCast 里重绑
- * （对齐铁魔法 Fire Breath），否则喷流 2 tick 不 refresh 就会自毁。星之酒狐走 ASCM 无此问题。
+ * 前 {@link #STARTUP_DURATION_TICKS} tick 蓄力，随后按发射间隔逐股送出独立彗星。
+ * 每股票按发射瞬间的视线直线飞行；玩家转头只改变之后新发出的彗星朝向。
  */
 public class CometAzurSpell extends EldenRingAbstractSpell {
 
@@ -55,11 +54,13 @@ public class CometAzurSpell extends EldenRingAbstractSpell {
     /** 蓄力漩涡时长（tick）。40 = 2 秒。 */
     public static int STARTUP_DURATION_TICKS = 40;
     /** 喷流最大射程（方块）。 */
-    public static double JET_BEAM_MAX_RANGE_BLOCKS = 60.0;
+    public static double JET_BEAM_MAX_RANGE_BLOCKS = 80.0;
     /** 喷流伤害圆柱半径（方块）。 */
-    public static float JET_BEAM_DAMAGE_RADIUS_BLOCKS = 1.28f;
-    /** 喷流伤害结算间隔（tick）。 */
-    public static int JET_BEAM_DAMAGE_INTERVAL_TICKS = 4;
+    public static float JET_BEAM_DAMAGE_RADIUS_BLOCKS = 1.5f;
+    /** 前锋速度（方块/tick），越大飞行延迟越短。 */
+    public static float JET_SPEED_BLOCKS_PER_TICK;
+    /** 发射间隔（tick），越小持续伤害越高。 */
+    public static int JET_BEAM_DAMAGE_INTERVAL_TICKS = 2;
     /** 每次喷流结算伤害 = 法强 × 本系数。 */
     public static float JET_BEAM_DAMAGE_PER_SPELL_POWER = 1.0f;
 
@@ -153,13 +154,7 @@ public class CometAzurSpell extends EldenRingAbstractSpell {
             @Nullable MagicData playerMagicData
     ) {
         if (!level.isClientSide && playerMagicData != null) {
-            CometAzurCastData castData = new CometAzurCastData(
-                    CometAzurFx.vortexCenterInFrontOf(entity),
-                    CometAzurFx.jetMouthInFrontOf(entity),
-                    entity.getYRot(),
-                    entity.getXRot()
-            );
-            playerMagicData.setAdditionalCastData(castData);
+            CometAzurCasting.begin(entity, playerMagicData);
             CometAzurFx.spawnStartupVortex(level, entity);
         }
         super.onServerPreCast(level, spellLevel, entity, playerMagicData);
@@ -176,18 +171,13 @@ public class CometAzurSpell extends EldenRingAbstractSpell {
             return;
         }
         int elapsedCastTicks = playerMagicData.getCastDuration() - playerMagicData.getCastDurationRemaining();
-        CometAzurCastData castData = CometAzurCasting.ensureCastData(
-                level,
-                entity,
-                playerMagicData,
-                elapsedCastTicks
-        );
+        CometAzurCastData castData = CometAzurCasting.ensureCastData(entity, playerMagicData);
         maintainJetWhileCasting(level, spellLevel, entity, castData, elapsedCastTicks);
     }
 
     /**
      * CONTINUOUS 约每 10 tick 进这里（玩家扣蓝；女仆则是万法皆通在盖掉 CastData 之后调用）。
-     * 必须像 Fire Breath 一样在 {@code onCast} 里重绑 / 保活喷流，否则盖掉后下一 tick 喷流会饿死。
+     * 与逐刻回调共享发射时钟，避免重复出弹。
      */
     @Override
     public void onCast(
@@ -199,19 +189,14 @@ public class CometAzurSpell extends EldenRingAbstractSpell {
     ) {
         if (!level.isClientSide && playerMagicData != null) {
             int elapsedCastTicks = playerMagicData.getCastDuration() - playerMagicData.getCastDurationRemaining();
-            CometAzurCastData castData = CometAzurCasting.ensureCastData(
-                    level,
-                    entity,
-                    playerMagicData,
-                    elapsedCastTicks
-            );
+            CometAzurCastData castData = CometAzurCasting.ensureCastData(entity, playerMagicData);
             maintainJetWhileCasting(level, spellLevel, entity, castData, elapsedCastTicks);
         }
         super.onCast(level, spellLevel, entity, castSource, playerMagicData);
     }
 
     /**
-     * 蓄力结束后保活喷流：更新瞄准、首帧冲击波、实体 refresh、周围粒子。
+     * 蓄力完成后第一股触发冲击波和射出音，之后每股独立飞行。
      */
     private void maintainJetWhileCasting(
             Level level,
@@ -221,23 +206,20 @@ public class CometAzurSpell extends EldenRingAbstractSpell {
             int elapsedCastTicks
     ) {
         CometAzurCasting.updateCastState(entity, castData);
-        if (elapsedCastTicks < STARTUP_DURATION_TICKS) {
+        if (elapsedCastTicks < STARTUP_DURATION_TICKS
+                || !castData.tryLaunch(level.getGameTime(), JET_BEAM_DAMAGE_INTERVAL_TICKS)) {
             return;
         }
         if (castData.tryMarkChargeShockwaveSpawned()) {
             CometAzurFx.spawnChargeShockwave(level, castData);
             ModSounds.playProjectileLaunch(level, entity);
         }
-        CometAzurCasting.ensureJetEntity(level, entity, castData, getDamage(spellLevel, entity), spellLevel);
-        int jetElapsedTicks = elapsedCastTicks - STARTUP_DURATION_TICKS;
-        if (jetElapsedTicks % CometAzurFx.JET_SURROUND_SPAWN_INTERVAL_TICKS == 0) {
+        CometAzurJetEntity jet = new CometAzurJetEntity(level, entity, castData, getDamage(spellLevel, entity), spellLevel);
+        if (jet.beamLengthBlocks() > 0.0f && level.addFreshEntity(jet)) {
             CometAzurFx.spawnJetSurround(level, castData);
         }
     }
 
-    /**
-     * 松手 / 没蓝 / 时间到：立刻拆掉喷流实体。铁魔法随后会 {@code reset()} 再拆一次也安全。
-     */
     @Override
     public void onServerCastComplete(
             Level level,
@@ -246,11 +228,7 @@ public class CometAzurSpell extends EldenRingAbstractSpell {
             MagicData playerMagicData,
             boolean cancelled
     ) {
-        if (playerMagicData.getAdditionalCastData() instanceof CometAzurCastData castData) {
-            CometAzurCasting.discardJet(castData);
-        } else {
-            CometAzurCasting.discardJet(CometAzurCasting.findOwnedJet(level, entity));
-        }
+        CometAzurCasting.finish(playerMagicData);
         super.onServerCastComplete(level, spellLevel, entity, playerMagicData, cancelled);
     }
 }

@@ -5,11 +5,6 @@ import net.minecraft.client.particle.NoRenderParticle;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.CollisionContext;
 
 /**
  * 喷流口发射器：服务端每圈只同步这一颗，客户端再铺星云 / 星系 / 闪星三层。
@@ -51,15 +46,6 @@ public class CometAzurJetEmitterParticle extends NoRenderParticle {
 
     /** 外围直线能量线：横向光带，不旋转。 */
     private static final CometAzurJetSurroundParticle.Kind[] FIELD_STRAIGHT_KINDS = {
-            CometAzurJetSurroundParticle.Kind.GLOW
-    };
-
-    /** 沿喷流中段补的能量场小星点。 */
-    private static final CometAzurJetSurroundParticle.Kind[] FILL_KINDS = {
-            CometAzurJetSurroundParticle.Kind.IMPACT,
-            CometAzurJetSurroundParticle.Kind.MOTE_1,
-            CometAzurJetSurroundParticle.Kind.SPIRAL,
-            CometAzurJetSurroundParticle.Kind.GLINT_MOTE,
             CometAzurJetSurroundParticle.Kind.GLOW
     };
 
@@ -129,7 +115,7 @@ public class CometAzurJetEmitterParticle extends NoRenderParticle {
         );
         spawnEulerEnergyField(ringPhaseRadians);
         spawnStraightEnergyLines(ringPhaseRadians);
-        spawnMidBeamFill(ringPhaseRadians);
+        // 中段星尘由随前锋推进的网格生成，避免首股未到远端就提前亮起。
     }
 
     /**
@@ -205,62 +191,6 @@ public class CometAzurJetEmitterParticle extends NoRenderParticle {
         }
     }
 
-    /**
-     * 在 0～{@link CometAzurFx#JET_PARTICLE_MAX_ALONG_BLOCKS} 之间随机落点，
-     * 只补贴着激光的小星团，避免开喷后前几十格空荡荡。
-     * 出生距离不超过当前射线碰到的实心方块，避免墙后还刷一串。
-     */
-    private void spawnMidBeamFill(float ringPhaseRadians) {
-        int fillCount = Math.max(1, CometAzurFx.JET_FIELD_FILL_PARTICLE_COUNT);
-        float clippedFillMaxAlongBlocks = Math.min(
-                CometAzurFx.JET_FILL_MAX_ALONG_BLOCKS,
-                clipSolidAlongBlocks()
-        );
-        if (clippedFillMaxAlongBlocks < 0.35f) {
-            return;
-        }
-        float radiusSpan = CometAzurFx.JET_RING_RADIUS_RANDOM_MAX_SCALE
-                - CometAzurFx.JET_RING_RADIUS_RANDOM_MIN_SCALE;
-        for (int slotIndex = 0; slotIndex < fillCount; slotIndex++) {
-            float alongFraction = (slotIndex + this.random.nextFloat()) / fillCount;
-            float birthAlongBeamBlocks = alongFraction * clippedFillMaxAlongBlocks;
-            float jitterRadians = (this.random.nextFloat() - 0.5f)
-                    * CometAzurFx.JET_RING_SLOT_JITTER_RADIANS;
-            float ringAngleRadians = ringPhaseRadians
-                    + (float) (Math.PI * 2.0 * slotIndex / fillCount)
-                    + jitterRadians;
-            float radiusScale = CometAzurFx.JET_RING_RADIUS_RANDOM_MIN_SCALE
-                    + this.random.nextFloat() * radiusSpan;
-            CometAzurJetSurroundParticle.Kind kind = FILL_KINDS[slotIndex % FILL_KINDS.length];
-            boolean eulerFill = kind != CometAzurJetSurroundParticle.Kind.GLOW;
-            float helixRadiansPerTick = 0.0f;
-            if (eulerFill) {
-                float[] helixSpeeds = CometAzurFx.JET_FIELD_EULER_RADIANS_PER_TICK;
-                helixRadiansPerTick = helixSpeeds[slotIndex % helixSpeeds.length];
-            }
-            this.level.addParticle(
-                    CometAzurJetOptions.flying(
-                            this.yawDegrees,
-                            this.pitchDegrees,
-                            kind.ordinal(),
-                            (eulerFill
-                                    ? CometAzurJetSurroundParticle.MotionMode.EULER
-                                    : CometAzurJetSurroundParticle.MotionMode.STRAIGHT).ordinal(),
-                            ringAngleRadians,
-                            CometAzurFx.JET_FIELD_EULER_RING_RADIUS_BLOCKS * radiusScale,
-                            birthAlongBeamBlocks,
-                            helixRadiansPerTick
-                    ),
-                    this.x,
-                    this.y,
-                    this.z,
-                    0.0,
-                    0.0,
-                    0.0
-            );
-        }
-    }
-
     private void spawnRing(
             int particleCount,
             float nominalRadiusBlocks,
@@ -301,27 +231,6 @@ public class CometAzurJetEmitterParticle extends NoRenderParticle {
                     0.0
             );
         }
-    }
-
-    /**
-     * 从当前喷流口沿同步朝向扫到最大射程，碰到实心方块就截断。
-     * 与 {@code CometAzurJetEntity#refreshBeamLength} 同一套 COLLIDER 射线。
-     */
-    private float clipSolidAlongBlocks() {
-        Vec3 mouthWorld = new Vec3(this.x, this.y, this.z);
-        Vec3 lookDirection = Vec3.directionFromRotation(this.pitchDegrees, this.yawDegrees);
-        Vec3 farPoint = mouthWorld.add(lookDirection.scale(CometAzurFx.JET_PARTICLE_MAX_ALONG_BLOCKS));
-        BlockHitResult blockHit = this.level.clip(new ClipContext(
-                mouthWorld,
-                farPoint,
-                ClipContext.Block.COLLIDER,
-                ClipContext.Fluid.NONE,
-                CollisionContext.empty()
-        ));
-        if (blockHit.getType() == HitResult.Type.MISS) {
-            return CometAzurFx.JET_PARTICLE_MAX_ALONG_BLOCKS;
-        }
-        return (float) mouthWorld.distanceTo(blockHit.getLocation());
     }
 
     @Override

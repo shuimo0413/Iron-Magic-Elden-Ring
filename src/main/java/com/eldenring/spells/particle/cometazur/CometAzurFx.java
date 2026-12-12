@@ -775,7 +775,7 @@ public final class CometAzurFx {
     }
 
     /**
-     * 在当前喷流口刷一圈星河套管（星云体积 + 螺旋星团 + 闪星），朝向随施法者视线实时更新。
+     * 在当前喷流口刷一圈星河套管（星云体积 + 螺旋星团 + 闪星），朝向取本次发射瞬间的视线。
      */
     public static void spawnJetSurround(Level level, CometAzurCastData castData) {
         if (level.isClientSide || castData == null) {

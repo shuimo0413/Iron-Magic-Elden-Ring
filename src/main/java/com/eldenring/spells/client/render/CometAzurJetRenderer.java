@@ -30,7 +30,7 @@ public class CometAzurJetRenderer extends EntityRenderer<CometAzurJetEntity> {
     /** 彩色壳贴图用中性白顶点（ARGB），避免重复染色压暗；暗边只保留从属对比。 */
     private static final int DARK_VEIL_COLOR_ARGB = 0x42FFFFFF;
     private static final int FLOW_SHELL_COLOR_ARGB = 0xE0FFFFFF;
-    private static final int EMISSION_SHELL_COLOR_ARGB = 0xDCFFFFFF;
+    private static final int EMISSION_SHELL_COLOR_ARGB = 0xAAFFFFFF;
 
     /**
      * 内层流纹颜色（ARGB）。RGB 一律中性白：颜色全部来自带暗斑/亮脊的流纹贴图本色
@@ -49,7 +49,7 @@ public class CometAzurJetRenderer extends EntityRenderer<CometAzurJetEntity> {
     private static final int HEAD_OUTER_COLOR_ARGB = 0xE0FFFFFF;
     private static final int HEAD_INNER_COLOR_ARGB = 0xC882C0C8;
     private static final int HEAD_GLOW_COLOR_ARGB = 0x7A82C0C8;
-    private static final int HEAD_CORE_GLOW_COLOR_ARGB = 0xA8C8E8EC;
+    private static final int HEAD_CORE_GLOW_COLOR_ARGB = 0x6882C0C8;
 
     /** 慢辉光脉冲角速度（弧度 / tick，约 18 tick 一周期量级偏慢）；只乘亮丝/光晕 alpha。 */
     private static final float GLOW_PULSE_RADIANS_PER_TICK = 0.35f;
@@ -60,11 +60,11 @@ public class CometAzurJetRenderer extends EntityRenderer<CometAzurJetEntity> {
     private static final float COMET_HEAD_RADIUS_BLOCKS = 0.60f;
 
     /** 内层流纹口/尾半径（方块）；约主体 0.6 倍，调大中轴更实、过大会吞掉主体暗斑层次。 */
-    private static final float INNER_MOUTH_RADIUS_BLOCKS = 0.46f;
+    private static final float INNER_MOUTH_RADIUS_BLOCKS = 0.23f;
     private static final float INNER_TIP_RADIUS_BLOCKS = 0.54f;
 
     /** 主体口/尾半径（方块）；粗是彗星洪流不是激光笔，调大压迫感强但会糊住周围粒子。 */
-    private static final float BODY_MOUTH_RADIUS_BLOCKS = 0.74f;
+    private static final float BODY_MOUTH_RADIUS_BLOCKS = 0.38f;
     private static final float BODY_TIP_RADIUS_BLOCKS = 0.88f;
 
     /** 螺旋丝固定预算（条/采样点），不随束长增长。 */
@@ -93,8 +93,12 @@ public class CometAzurJetRenderer extends EntityRenderer<CometAzurJetEntity> {
         float yawDegrees = entity.syncedYawDegrees();
         float pitchDegrees = entity.syncedPitchDegrees();
         Vec3 forwardAxis = Vec3.directionFromRotation(pitchDegrees, yawDegrees);
-        float beamLengthBlocks = Math.max(0.0f, entity.beamLengthBlocks());
-        float animationTicks = entity.tickCount + partialTicks;
+        float travel = entity.travelBlocks(partialTicks);
+        float front = Math.min(travel, entity.beamLengthBlocks());
+        float tail = Math.max(0.0f, travel - entity.trailLengthBlocks());
+        float beamLengthBlocks = front - tail;
+        // 相邻波头错开流纹和星尘相位，避免同一截贴图沿轴机械重复。
+        float animationTicks = entity.tickCount + partialTicks + (entity.getId() & 31) * 1.73f;
         Vec3 cameraWorld = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
 
         Vec3 worldUp = new Vec3(0.0, 1.0, 0.0);
@@ -111,6 +115,10 @@ public class CometAzurJetRenderer extends EntityRenderer<CometAzurJetEntity> {
             super.render(entity, entityYaw, partialTicks, poseStack, bufferSource, packedLight);
             return;
         }
+        Vec3 displacement = forwardAxis.scale(tail);
+        poseStack.pushPose();
+        poseStack.translate(displacement.x, displacement.y, displacement.z);
+        mouthWorld = mouthWorld.add(displacement);
         float shortBeamScale = Math.min(1.0f, beamLengthBlocks / 0.8f);
         float mouthRadius = BODY_MOUTH_RADIUS_BLOCKS * shortBeamScale;
         float tipRadius = BODY_TIP_RADIUS_BLOCKS * shortBeamScale;
@@ -169,7 +177,8 @@ public class CometAzurJetRenderer extends EntityRenderer<CometAzurJetEntity> {
         );
 
         // ---- 7. 远端彗星头（钳在同步束长内；内核封顶苍青，光斑 alpha 吃慢脉冲）----
-        float headRadius = Math.min(COMET_HEAD_RADIUS_BLOCKS, beamLengthBlocks / 6.0f);
+        float impactFade = Mth.clamp(1.0f - (travel - front) / entity.spacingBlocks(), 0.0f, 1.0f);
+        float headRadius = Math.min(COMET_HEAD_RADIUS_BLOCKS, beamLengthBlocks / 6.0f) * impactFade;
         Vec3 headCenter = forwardAxis.scale(Math.max(0.0f, beamLengthBlocks - headRadius * 2.3f));
         poseStack.pushPose();
         poseStack.translate(headCenter.x, headCenter.y, headCenter.z);
@@ -194,6 +203,7 @@ public class CometAzurJetRenderer extends EntityRenderer<CometAzurJetEntity> {
                 forwardAxis, rightAxis, upAxis, beamLengthBlocks, innerMouthRadius, innerTipRadius,
                 0xFFFFFFFF, animationTicks, true);
 
+        poseStack.popPose();
         super.render(entity, entityYaw, partialTicks, poseStack, bufferSource, packedLight);
     }
 
@@ -321,7 +331,7 @@ public class CometAzurJetRenderer extends EntityRenderer<CometAzurJetEntity> {
             float twistRadiansPerBlock,
             float spinRadiansPerTick
     ) {
-        int sampleCount = Mth.clamp(CometAzurFx.JET_BEAM_SAMPLE_COUNT, 4, MAX_FILAMENT_SAMPLE_COUNT);
+        int sampleCount = Mth.clamp(Mth.ceil(beamLengthBlocks * 1.4f), 4, MAX_FILAMENT_SAMPLE_COUNT);
         List<Vec3> points = new ArrayList<>(sampleCount);
         float spinRadians = -animationTicks * spinRadiansPerTick;
         float shortBeamScale = Math.min(1.0f, beamLengthBlocks / 0.8f);

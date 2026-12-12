@@ -187,7 +187,8 @@ public final class CometAzurJetMesh {
             boolean depthProxy
     ) {
         int sideCount = Mth.clamp(CometAzurFx.JET_BEAM_CYLINDER_SIDE_COUNT, 6, MAX_SIDE_COUNT);
-        int ringCount = Mth.clamp(CometAzurFx.JET_BEAM_CYLINDER_RING_COUNT, 3, MAX_RING_COUNT);
+        // 同屏会并存多股，按可见长度分配环数，短尾不占满整束预算。
+        int ringCount = Mth.clamp(Mth.ceil(beamLengthBlocks * 0.9f), 5, MAX_RING_COUNT);
         Matrix4f poseMatrix = poseStack.last().pose();
         int red = unpackRed(colorArgb);
         int green = unpackGreen(colorArgb);
@@ -392,12 +393,13 @@ public final class CometAzurJetMesh {
             float radiusBlocks,
             float animationTicks
     ) {
-        for (int starIndex = 0; starIndex < FLOW_STAR_COUNT; starIndex++) {
+        int starCount = Mth.clamp(Mth.ceil(beamLengthBlocks * 0.8f), 1, FLOW_STAR_COUNT);
+        for (int starIndex = 0; starIndex < starCount; starIndex++) {
             float seedUnit = (starIndex * 0.61803398875f) % 1.0f;
             float progress = (seedUnit + animationTicks * 0.42f / Math.max(1.0f, beamLengthBlocks)) % 1.0f;
             float envelope = Mth.sin(progress * Mth.PI);
             float angleRadians = starIndex * 2.399963f + animationTicks * 0.03f;
-            float orbitRadius = radiusBlocks * (0.18f + 0.72f * ((starIndex * 0.381966f) % 1.0f));
+            float orbitRadius = radiusBlocks * (0.38f + 1.14f * ((starIndex * 0.381966f) % 1.0f));
             Vec3 center = forwardAxis.scale(beamLengthBlocks * progress)
                     .add(rightAxis.scale(orbitRadius * Mth.cos(angleRadians)))
                     .add(upAxis.scale(orbitRadius * Mth.sin(angleRadians)));
