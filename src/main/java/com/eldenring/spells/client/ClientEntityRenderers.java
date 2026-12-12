@@ -7,11 +7,8 @@ import com.eldenring.spells.client.render.FoundingRainDropRenderer;
 import com.eldenring.spells.client.render.FoundingRainNebulaRenderer;
 import com.eldenring.spells.client.render.StarlightRenderer;
 import com.eldenring.spells.client.render.TerraMagicaZoneRenderer;
-import com.eldenring.spells.client.render.carian.CarianGreatswordHandLayer;
-import com.eldenring.spells.client.render.moonblade.AdulasMoonbladeHandLayer;
+import com.eldenring.spells.client.render.carian.FloatingCarianSwordRenderer;
 import com.eldenring.spells.client.render.moonblade.AdulasMoonbladeWaveRenderer;
-import com.eldenring.spells.client.render.carian.CarianPiercerHandLayer;
-import com.eldenring.spells.client.render.carian.CarianSlicerHandLayer;
 import com.eldenring.spells.client.render.carian.MagicGlintbladeModels;
 import com.eldenring.spells.client.render.carian.MagicGlintbladeRenderer;
 import com.eldenring.spells.client.render.glintstone.GlintstoneArcRenderer;
@@ -27,11 +24,7 @@ import com.eldenring.spells.client.render.haima.HaimaCannonRenderer;
 import com.eldenring.spells.client.render.haima.HaimaGavelModels;
 import com.eldenring.spells.client.render.haima.HaimaGavelRenderer;
 import com.eldenring.spells.registry.ModEntities;
-import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.NoopRenderer;
-import net.minecraft.client.renderer.entity.player.PlayerRenderer;
-import net.minecraft.client.resources.PlayerSkin;
-import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 /**
@@ -88,11 +81,15 @@ public final class ClientEntityRenderers {
         event.registerEntityRenderer(ModEntities.TERRA_MAGICA_ZONE.get(), TerraMagicaZoneRenderer::new);
         event.registerEntityRenderer(ModEntities.COMET_AZUR_JET.get(), CometAzurJetRenderer::new);
         event.registerEntityRenderer(ModEntities.GAVEL_OF_HAIMA.get(), HaimaGavelRenderer::new);
-        event.registerEntityRenderer(ModEntities.CARIAN_SLICER.get(), NoopRenderer::new);
-        event.registerEntityRenderer(ModEntities.CARIAN_GREATSWORD.get(), NoopRenderer::new);
-        event.registerEntityRenderer(ModEntities.ADULAS_MOONBLADE.get(), NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.CARIAN_SLICER.get(), context ->
+                new FloatingCarianSwordRenderer<>(context, FloatingCarianSwordRenderer.Style.CARIAN_SLICER));
+        event.registerEntityRenderer(ModEntities.CARIAN_GREATSWORD.get(), context ->
+                new FloatingCarianSwordRenderer<>(context, FloatingCarianSwordRenderer.Style.CARIAN_GREATSWORD));
+        event.registerEntityRenderer(ModEntities.ADULAS_MOONBLADE.get(), context ->
+                new FloatingCarianSwordRenderer<>(context, FloatingCarianSwordRenderer.Style.ADULAS_MOONBLADE));
         event.registerEntityRenderer(ModEntities.ADULAS_MOONBLADE_WAVE.get(), AdulasMoonbladeWaveRenderer::new);
-        event.registerEntityRenderer(ModEntities.CARIAN_PIERCER.get(), NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.CARIAN_PIERCER.get(), context ->
+                new FloatingCarianSwordRenderer<>(context, FloatingCarianSwordRenderer.Style.CARIAN_PIERCER));
         event.registerEntityRenderer(ModEntities.CANNON_OF_HAIMA.get(), HaimaCannonRenderer::new);
         event.registerEntityRenderer(ModEntities.MAGIC_GLINTBLADE.get(), MagicGlintbladeRenderer::new);
         event.registerEntityRenderer(ModEntities.PHALANX_GLINTBLADE.get(), MagicGlintbladeRenderer::new);
@@ -105,33 +102,5 @@ public final class ClientEntityRenderers {
         event.registerEntityRenderer(ModEntities.TWINSAGE_SCHOLAR.get(), AcademyScholarRenderer::new);
         event.registerEntityRenderer(ModEntities.LAZULI_SCHOLAR.get(), AcademyScholarRenderer::new);
         event.registerEntityRenderer(ModEntities.OLIVINUS_SCHOLAR.get(), AcademyScholarRenderer::new);
-    }
-
-    /**
-     * 宽/细手臂都挂迅剑层、大剑层、贯刺层和月光剑层。各层都继承 {@code PlayerItemInHandLayer}，
-     * PlayerAnimator 第一人称 pass 才不会把它滤掉。握点各自独立。
-     */
-    public static void addPlayerLayers(EntityRenderersEvent.AddLayers event) {
-        for (PlayerSkin.Model skinModel : event.getSkins()) {
-            EntityRenderer<? extends Player> renderer = event.getSkin(skinModel);
-            if (renderer instanceof PlayerRenderer playerRenderer) {
-                playerRenderer.addLayer(new CarianSlicerHandLayer(
-                        playerRenderer,
-                        event.getContext().getItemInHandRenderer()
-                ));
-                playerRenderer.addLayer(new CarianGreatswordHandLayer(
-                        playerRenderer,
-                        event.getContext().getItemInHandRenderer()
-                ));
-                playerRenderer.addLayer(new CarianPiercerHandLayer(
-                        playerRenderer,
-                        event.getContext().getItemInHandRenderer()
-                ));
-                playerRenderer.addLayer(new AdulasMoonbladeHandLayer(
-                        playerRenderer,
-                        event.getContext().getItemInHandRenderer()
-                ));
-            }
-        }
     }
 }

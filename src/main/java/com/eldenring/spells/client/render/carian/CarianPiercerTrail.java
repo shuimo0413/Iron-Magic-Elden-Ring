@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -28,11 +28,10 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
-import org.joml.Vector3f;
 
 /**
  * 卡利亚贯刺挥砍光轨：从迅剑光轨拷出的独立副本。
- * 采样发生在 {@link CarianPiercerHandLayer}。星星粒子仍走 {@link CarianSlicerFx}。
+ * 采样发生在 悬浮剑渲染器。星星粒子仍走 {@link CarianSlicerFx}。
  */
 @EventBusSubscriber(modid = EldenRingSpellsMod.MOD_ID, value = Dist.CLIENT)
 public final class CarianPiercerTrail {
@@ -79,26 +78,27 @@ public final class CarianPiercerTrail {
      */
     private static final int BLADE_STAR_SAMPLE_COUNT = 6;
 
-    private static final Map<UUID, PlayerSlashTrail> TRAILS_BY_PLAYER = new HashMap<>();
+    private static final Map<UUID, BladeTrail> TRAILS_BY_ANCHOR = new HashMap<>();
 
     private CarianPiercerTrail() {
     }
 
     /**
-     * 本帧剑已经跟着手画完：记下刃根 / 刃尖，供下一 tick 刷星星、本帧画 ribbon。
+     * 本帧剑已经在世界空间画完：记下刃根 / 刃尖，供下一 tick 刷星星、本帧画 ribbon。
      */
     public static void recordBladePose(
-            AbstractClientPlayer player,
+            Entity anchor,
+            int sequenceIndex,
             Vec3 bladeRootWorld,
             Vec3 bladeTipWorld,
             float partialTick
     ) {
-        Level level = player.level();
+        Level level = anchor.level();
         if (!level.isClientSide) {
             return;
         }
-        PlayerSlashTrail trail = TRAILS_BY_PLAYER.computeIfAbsent(player.getUUID(), unused -> new PlayerSlashTrail());
-        trail.record(player, bladeRootWorld, bladeTipWorld, level, partialTick);
+        BladeTrail trail = TRAILS_BY_ANCHOR.computeIfAbsent(anchor.getUUID(), unused -> new BladeTrail());
+        trail.record(sequenceIndex, bladeRootWorld, bladeTipWorld, level, partialTick);
     }
 
     /**
@@ -108,14 +108,14 @@ public final class CarianPiercerTrail {
     public static void spawnPendingSlashParticles(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) {
-            TRAILS_BY_PLAYER.clear();
+            TRAILS_BY_ANCHOR.clear();
             return;
         }
-        if (TRAILS_BY_PLAYER.isEmpty()) {
+        if (TRAILS_BY_ANCHOR.isEmpty()) {
             return;
         }
         pruneExpiredTrails(minecraft.level.getGameTime());
-        for (PlayerSlashTrail trail : TRAILS_BY_PLAYER.values()) {
+        for (BladeTrail trail : TRAILS_BY_ANCHOR.values()) {
             trail.spawnPendingParticles(minecraft.level);
         }
     }
@@ -128,7 +128,7 @@ public final class CarianPiercerTrail {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
             return;
         }
-        if (TRAILS_BY_PLAYER.isEmpty()) {
+        if (TRAILS_BY_ANCHOR.isEmpty()) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
@@ -140,7 +140,7 @@ public final class CarianPiercerTrail {
         MultiBufferSource.BufferSource bufferSource = minecraft.renderBuffers().bufferSource();
         poseStack.pushPose();
         poseStack.translate(-cameraWorld.x, -cameraWorld.y, -cameraWorld.z);
-        for (PlayerSlashTrail trail : TRAILS_BY_PLAYER.values()) {
+        for (BladeTrail trail : TRAILS_BY_ANCHOR.values()) {
             trail.render(poseStack, bufferSource, cameraWorld);
         }
         poseStack.popPose();
@@ -148,9 +148,9 @@ public final class CarianPiercerTrail {
     }
 
     private static void pruneExpiredTrails(long gameTimeTicks) {
-        Iterator<Map.Entry<UUID, PlayerSlashTrail>> iterator = TRAILS_BY_PLAYER.entrySet().iterator();
+        Iterator<Map.Entry<UUID, BladeTrail>> iterator = TRAILS_BY_ANCHOR.entrySet().iterator();
         while (iterator.hasNext()) {
-            PlayerSlashTrail trail = iterator.next().getValue();
+            BladeTrail trail = iterator.next().getValue();
             if (gameTimeTicks - trail.lastRecordGameTimeTicks > TRAIL_LINGER_TICKS) {
                 iterator.remove();
             }
@@ -158,9 +158,9 @@ public final class CarianPiercerTrail {
     }
 
     /**
-     * 单个玩家当前挥砍留下的刃位姿历史：刃尖 ribbon + 扫面 + 星星。
+     * 单个实体当前挥砍留下的刃位姿历史：刃尖 ribbon + 扫面 + 星星。
      */
-    private static final class PlayerSlashTrail {
+    private static final class BladeTrail {
 
         private final ArrayDeque<BladeSample> bladeSamples = new ArrayDeque<>();
         private Vec3 lastTipWorld;
@@ -174,7 +174,7 @@ public final class CarianPiercerTrail {
         private float lastPartialTick = Float.NaN;
 
         private void record(
-                AbstractClientPlayer player,
+                int sequenceIndex,
                 Vec3 bladeRootWorld,
                 Vec3 bladeTipWorld,
                 Level level,
@@ -316,14 +316,5 @@ public final class CarianPiercerTrail {
      * 一帧刃根 / 刃尖世界坐标。
      */
     private record BladeSample(Vec3 rootWorld, Vec3 tipWorld) {
-    }
-
-    /**
-     * 生成物 0–1 立方体里的一点变到当前 PoseStack 的世界坐标。调用方必须先铺好无相机的世界姿态。
-     */
-    static Vec3 transformModelPoint(PoseStack poseStack, float localX, float localY, float localZ) {
-        Vector3f transformed = new Vector3f(localX, localY, localZ);
-        poseStack.last().pose().transformPosition(transformed);
-        return new Vec3(transformed.x, transformed.y, transformed.z);
     }
 }

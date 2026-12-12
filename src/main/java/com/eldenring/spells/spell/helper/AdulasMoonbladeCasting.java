@@ -37,6 +37,11 @@ public final class AdulasMoonbladeCasting {
             existing.setDamages(slashDamage, waveDamage);
             return;
         }
+        // 本轮剑已经收掉。同一次施法里不再补一把，否则刀数用尽后会立刻再凝结。
+        if (existing != null) {
+            return;
+        }
+        FloatingSwordCastGuard.discardOwnedBlades(level, caster, AdulasMoonbladeEntity.class);
         AdulasMoonbladeEntity moonbladeEntity = new AdulasMoonbladeEntity(level, caster, slashDamage, waveDamage);
         level.addFreshEntity(moonbladeEntity);
         castData.bindMoonbladeEntity(moonbladeEntity);

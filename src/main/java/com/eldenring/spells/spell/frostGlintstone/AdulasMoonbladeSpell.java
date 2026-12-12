@@ -13,6 +13,7 @@ import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.registry.AttributeRegistry;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.CastType;
+import io.redspace.ironsspellbooks.api.spells.SpellAnimations;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.AnimationHolder;
 import io.redspace.ironsspellbooks.api.util.Utils;
@@ -30,21 +31,7 @@ import org.joml.Vector3f;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * 亚杜拉的月光剑（Adula's Moonblade）：施法与卡利亚大剑相同——按下出第一刀，长按交替
- * {@code carian_great_sword1} / {@code carian_great_sword2}，每刀 0.5 秒 + 0.5 秒收招空档。
- * <p>
- * 与大剑的区别：
- * <ul>
- *   <li>手里是冰蓝白的月光剑，刀光蓝白，沿刃粒子换成冰霜系（{@link com.eldenring.spells.spell.fx.AdulasMoonbladeFx}）；</li>
- *   <li>每一刀命中帧在扇形斩击之外，再沿视线射出一道单层冰月牙剑气
- *       （{@link com.eldenring.spells.entity.AdulasMoonbladeWaveProjectile}），留下一路冰雾；</li>
- *   <li>斩击与剑气各结算一次攻击力，两段命中都会让目标原版结霜（冻伤扣血），不会冻进冰牢；</li>
- *   <li>法强吃辉石 + 冰霜超额（同辉石冰块）。</li>
- * </ul>
- * 客户端动作 / 手持剑 / 光轨见 {@link com.eldenring.spells.client.AdulasMoonbladeClientHold}；
- * 服务端锚点 {@link com.eldenring.spells.entity.AdulasMoonbladeEntity}。
- */
+/** 亚杜拉的月光剑：铁魔法负责持续施法姿势，独立魔剑按实体时间轴左右连斩。命中帧同时射出冰月牙。 */
 public class AdulasMoonbladeSpell extends EldenRingAbstractSpell {
 
     /** 最大等级种子（数值表 5 级）；运行时以铁魔法 JSON 为准。 */
@@ -132,7 +119,7 @@ public class AdulasMoonbladeSpell extends EldenRingAbstractSpell {
         return defaultConfig;
     }
 
-    /** 按住连斩；松手后当前刀播完才 CancelCast，避免铁魔法中途清掉动画。 */
+    /** 按住连斩；松手后当前刀播完才 CancelCast，保留当前命中窗。 */
     @Override
     public CastType getCastType() {
         return CastType.CONTINUOUS;
@@ -226,15 +213,13 @@ public class AdulasMoonbladeSpell extends EldenRingAbstractSpell {
         return Optional.empty();
     }
 
-    /** 起手动画由客户端 Hold 在无镜像的专用层播放，这里返回 none。 */
+    /**
+     * 按住连斩时保持铁魔法龙息同款持续前伸（{@code continuous_thrust}），允许 YSM 映射；
+     * 结束时沿用 CONTINUOUS 默认淡出。魔剑仍按实体时间轴左右挥砍。
+     */
     @Override
     public AnimationHolder getCastStartAnimation() {
-        return AnimationHolder.none();
-    }
-
-    @Override
-    public AnimationHolder getCastFinishAnimation() {
-        return AnimationHolder.none();
+        return SpellAnimations.ANIMATION_CONTINUOUS_CAST;
     }
 
     @Override

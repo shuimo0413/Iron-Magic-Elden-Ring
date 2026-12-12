@@ -1,7 +1,6 @@
 package com.eldenring.spells.client.render.moonblade;
 
 import com.eldenring.spells.EldenRingSpellsMod;
-import com.eldenring.spells.client.AdulasMoonbladeClientHold;
 import com.eldenring.spells.client.render.glintstone.GlintstoneTrailRenderTypes;
 import com.eldenring.spells.client.render.glintstone.GlintstoneTrailRenderer;
 import com.eldenring.spells.entity.GlintstoneTrailStyle;
@@ -16,8 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -30,11 +28,10 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
-import org.joml.Vector3f;
 
 /**
  * 月光剑挥砍光轨：从卡利亚大剑光轨拷出的独立副本，配色改成冰蓝白，沿刃星屑改走
- * {@link AdulasMoonbladeFx}（冰霜粒子）。采样发生在 {@link AdulasMoonbladeHandLayer}。
+ * {@link AdulasMoonbladeFx}（冰霜粒子）。采样发生在 悬浮剑渲染器。
  */
 @EventBusSubscriber(modid = EldenRingSpellsMod.MOD_ID, value = Dist.CLIENT)
 public final class AdulasMoonbladeTrail {
@@ -67,30 +64,41 @@ public final class AdulasMoonbladeTrail {
     /** 停手后还继续画几 tick，让最后一刀的弧淡完。 */
     private static final int TRAIL_LINGER_TICKS = 3;
 
-    /** 刀光扫面最多保留的刃位姿。调大 → 弧更长更密。 */
-    private static final int MAX_SWEEP_SAMPLE_COUNT = 22;
+    /**
+     * 刀光扫面保留最近多少 tick 的刃位姿。渲染器按 0.1 tick 补采样，长度与帧率无关。
+     * 调大 → 新月拖得更长；略长于大剑，剑气飞出时整弯月牙仍挂在身前。
+     */
+    private static final float SWEEP_HISTORY_TICKS = 4.0f;
+
+    /** 刃位姿条数上限，防止极高帧率下顶点过多。 */
+    private static final int MAX_SWEEP_SAMPLE_COUNT = 120;
 
     /** 沿刃刷冰霜星屑的点数。调大 → 刃上更密，更吃粒子预算。 */
     private static final int BLADE_STAR_SAMPLE_COUNT = 6;
 
-    private static final Map<UUID, PlayerSlashTrail> TRAILS_BY_PLAYER = new HashMap<>();
+    private static final Map<UUID, BladeTrail> TRAILS_BY_ANCHOR = new HashMap<>();
 
     private AdulasMoonbladeTrail() {
     }
 
-    /** 本帧剑已经跟着手画完：记下刃根 / 刃尖，供下一 tick 刷星屑、本帧画 ribbon。 */
+    /**
+     * 本帧剑已经在世界空间画完：记下刃根 / 刃尖，供下一 tick 刷星屑、本帧画 ribbon。
+     *
+     * @param bladeAgeTicks 剑的视觉年龄（整 tick + 帧内插值），同一刀内必须递增
+     */
     public static void recordBladePose(
-            AbstractClientPlayer player,
+            Entity anchor,
+            int sequenceIndex,
             Vec3 bladeRootWorld,
             Vec3 bladeTipWorld,
-            float partialTick
+            float bladeAgeTicks
     ) {
-        Level level = player.level();
+        Level level = anchor.level();
         if (!level.isClientSide) {
             return;
         }
-        PlayerSlashTrail trail = TRAILS_BY_PLAYER.computeIfAbsent(player.getUUID(), unused -> new PlayerSlashTrail());
-        trail.record(player, bladeRootWorld, bladeTipWorld, level, partialTick);
+        BladeTrail trail = TRAILS_BY_ANCHOR.computeIfAbsent(anchor.getUUID(), unused -> new BladeTrail());
+        trail.record(sequenceIndex, bladeRootWorld, bladeTipWorld, level, bladeAgeTicks);
     }
 
     /** 粒子放在客户端 tick 刷，避免在实体渲染中途往粒子引擎塞东西。 */
@@ -98,14 +106,14 @@ public final class AdulasMoonbladeTrail {
     public static void spawnPendingSlashParticles(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) {
-            TRAILS_BY_PLAYER.clear();
+            TRAILS_BY_ANCHOR.clear();
             return;
         }
-        if (TRAILS_BY_PLAYER.isEmpty()) {
+        if (TRAILS_BY_ANCHOR.isEmpty()) {
             return;
         }
         pruneExpiredTrails(minecraft.level.getGameTime());
-        for (PlayerSlashTrail trail : TRAILS_BY_PLAYER.values()) {
+        for (BladeTrail trail : TRAILS_BY_ANCHOR.values()) {
             trail.spawnPendingParticles(minecraft.level);
         }
     }
@@ -116,7 +124,7 @@ public final class AdulasMoonbladeTrail {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
             return;
         }
-        if (TRAILS_BY_PLAYER.isEmpty()) {
+        if (TRAILS_BY_ANCHOR.isEmpty()) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
@@ -128,7 +136,7 @@ public final class AdulasMoonbladeTrail {
         MultiBufferSource.BufferSource bufferSource = minecraft.renderBuffers().bufferSource();
         poseStack.pushPose();
         poseStack.translate(-cameraWorld.x, -cameraWorld.y, -cameraWorld.z);
-        for (PlayerSlashTrail trail : TRAILS_BY_PLAYER.values()) {
+        for (BladeTrail trail : TRAILS_BY_ANCHOR.values()) {
             trail.render(poseStack, bufferSource, cameraWorld);
         }
         poseStack.popPose();
@@ -136,17 +144,17 @@ public final class AdulasMoonbladeTrail {
     }
 
     private static void pruneExpiredTrails(long gameTimeTicks) {
-        Iterator<Map.Entry<UUID, PlayerSlashTrail>> iterator = TRAILS_BY_PLAYER.entrySet().iterator();
+        Iterator<Map.Entry<UUID, BladeTrail>> iterator = TRAILS_BY_ANCHOR.entrySet().iterator();
         while (iterator.hasNext()) {
-            PlayerSlashTrail trail = iterator.next().getValue();
+            BladeTrail trail = iterator.next().getValue();
             if (gameTimeTicks - trail.lastRecordGameTimeTicks > TRAIL_LINGER_TICKS) {
                 iterator.remove();
             }
         }
     }
 
-    /** 单个玩家当前挥砍留下的刃位姿历史：刃尖 ribbon + 扫面 + 星屑。 */
-    private static final class PlayerSlashTrail {
+    /** 单个实体当前挥砍留下的刃位姿历史：刃尖 ribbon + 扫面 + 星屑。 */
+    private static final class BladeTrail {
 
         private final ArrayDeque<BladeSample> bladeSamples = new ArrayDeque<>();
         private Vec3 lastTipWorld;
@@ -157,29 +165,28 @@ public final class AdulasMoonbladeTrail {
         private boolean hasPendingParticles;
         private long lastRecordGameTimeTicks = Long.MIN_VALUE;
         private long lastParticleGameTimeTicks = Long.MIN_VALUE;
-        private float lastPartialTick = Float.NaN;
-        private int lastLocalSlashSequenceIndex = Integer.MIN_VALUE;
+        private int lastSlashSequenceIndex = Integer.MIN_VALUE;
 
         private void record(
-                AbstractClientPlayer player,
+                int sequenceIndex,
                 Vec3 bladeRootWorld,
                 Vec3 bladeTipWorld,
                 Level level,
-                float partialTick
+                float bladeAgeTicks
         ) {
             long gameTimeTicks = level.getGameTime();
-            if (gameTimeTicks == lastRecordGameTimeTicks && Mth.equal(partialTick, lastPartialTick)) {
-                return;
-            }
-
-            if (shouldResetForNewSlash(player, bladeTipWorld)) {
+            if (shouldResetForNewSlash(sequenceIndex, bladeTipWorld)) {
                 bladeSamples.clear();
                 lastTipWorld = null;
                 lastTickTipWorld = null;
+            } else if (!bladeSamples.isEmpty() && bladeAgeTicks <= bladeSamples.peekLast().ageTicks) {
+                // 同一帧多次渲染（光影阴影 pass 等）或年龄同步回跳：不重复写点。
+                return;
             }
 
-            bladeSamples.addLast(new BladeSample(bladeRootWorld, bladeTipWorld));
-            while (bladeSamples.size() > MAX_SWEEP_SAMPLE_COUNT) {
+            bladeSamples.addLast(new BladeSample(bladeRootWorld, bladeTipWorld, bladeAgeTicks));
+            while (bladeSamples.size() > MAX_SWEEP_SAMPLE_COUNT
+                    || bladeAgeTicks - bladeSamples.peekFirst().ageTicks > SWEEP_HISTORY_TICKS) {
                 bladeSamples.removeFirst();
             }
 
@@ -187,18 +194,13 @@ public final class AdulasMoonbladeTrail {
 
             lastTipWorld = bladeTipWorld;
             lastRecordGameTimeTicks = gameTimeTicks;
-            lastPartialTick = partialTick;
         }
 
-        private boolean shouldResetForNewSlash(AbstractClientPlayer player, Vec3 bladeTipWorld) {
-            if (player instanceof LocalPlayer) {
-                int slashSequenceIndex = AdulasMoonbladeClientHold.slashSequenceIndex();
-                boolean sequenceChanged = lastLocalSlashSequenceIndex != Integer.MIN_VALUE
-                        && slashSequenceIndex != lastLocalSlashSequenceIndex;
-                lastLocalSlashSequenceIndex = slashSequenceIndex;
-                if (sequenceChanged) {
-                    return true;
-                }
+        private boolean shouldResetForNewSlash(int sequenceIndex, Vec3 bladeTipWorld) {
+            boolean changed = sequenceIndex != lastSlashSequenceIndex;
+            lastSlashSequenceIndex = sequenceIndex;
+            if (changed) {
+                return true;
             }
             return lastTipWorld != null
                     && lastTipWorld.distanceTo(bladeTipWorld) > SLASH_RESET_DISTANCE_BLOCKS;
@@ -298,14 +300,7 @@ public final class AdulasMoonbladeTrail {
         }
     }
 
-    /** 一帧刃根 / 刃尖世界坐标。 */
-    private record BladeSample(Vec3 rootWorld, Vec3 tipWorld) {
-    }
-
-    /** 生成物 0–1 立方体里的一点变到当前 PoseStack 的世界坐标。调用方必须先铺好无相机的世界姿态。 */
-    static Vec3 transformModelPoint(PoseStack poseStack, float localX, float localY, float localZ) {
-        Vector3f transformed = new Vector3f(localX, localY, localZ);
-        poseStack.last().pose().transformPosition(transformed);
-        return new Vec3(transformed.x, transformed.y, transformed.z);
+    /** 一个刃位姿：刃根 / 刃尖世界坐标与对应的剑视觉年龄（tick）。 */
+    private record BladeSample(Vec3 rootWorld, Vec3 tipWorld, float ageTicks) {
     }
 }

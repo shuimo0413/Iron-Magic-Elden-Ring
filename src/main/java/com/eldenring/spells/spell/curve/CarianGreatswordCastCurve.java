@@ -1,7 +1,7 @@
 package com.eldenring.spells.spell.curve;
 
 /**
- * 卡利亚大剑服务端时间轴。与客户端 PlayerAnimator 片长对齐：每刀 10 tick = 0.5 秒，
+ * 卡利亚大剑服务端时间轴。与悬浮剑动画对齐：每刀 10 tick = 0.5 秒，
  * 刀与刀之间再空 10 tick = 0.5 秒，避免第一刀收招立刻接第二刀。
  * <p>
  * 命中窗、收招写死；伤害数字在 Spell / toml。
@@ -9,7 +9,7 @@ package com.eldenring.spells.spell.curve;
 public final class CarianGreatswordCastCurve {
 
     /**
-     * 单刀片长（tick）。调大 → 每刀挥砍更慢；必须与客户端 Hold 的片长一致。
+     * 单刀片长（tick）。调大 → 每刀挥砍更慢；必须与输入计时一致。
      */
     public static final int SLASH_DURATION_TICKS = 10;
 
@@ -36,6 +36,12 @@ public final class CarianGreatswordCastCurve {
      */
     public static final int STOP_GRACE_TICKS = SLASH_DURATION_TICKS + 2;
 
+    /**
+     * 一次施法最多挥出的刀数。按住更久也不会超过这个数；松手仍会提前收剑。
+     * 非玩家施法者没有松手，砍满这些刀后自行结束。
+     */
+    public static final int MAXIMUM_SLASH_COUNT = 6;
+
     private CarianGreatswordCastCurve() {
     }
 
@@ -61,5 +67,15 @@ public final class CarianGreatswordCastCurve {
      */
     public static int slashSequenceIndex(int entityAgeTicks) {
         return Math.max(0, entityAgeTicks) / SLASH_CYCLE_TICKS;
+    }
+
+    /**
+     * 第 {@link #MAXIMUM_SLASH_COUNT} 刀连同收招空档已经走完，可以收剑，不会再开下一刀。
+     */
+    public static boolean hasFinishedSlashBudget(int entityAgeTicks) {
+        int lastSlashIndex = MAXIMUM_SLASH_COUNT - 1;
+        return slashSequenceIndex(entityAgeTicks) > lastSlashIndex
+                || (slashSequenceIndex(entityAgeTicks) == lastSlashIndex
+                && tickIntoCurrentSlash(entityAgeTicks) >= SLASH_CYCLE_TICKS - 1);
     }
 }

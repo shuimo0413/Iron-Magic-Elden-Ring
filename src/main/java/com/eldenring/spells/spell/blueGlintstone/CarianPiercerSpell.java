@@ -9,6 +9,7 @@ import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.CastType;
+import io.redspace.ironsspellbooks.api.spells.SpellAnimations;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.AnimationHolder;
 import io.redspace.ironsspellbooks.api.util.Utils;
@@ -26,20 +27,7 @@ import org.joml.Vector3f;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * 卡利亚贯刺（Carian Piercer）：形成魔力大剑后向前突刺一次。
- * 动作组是 Blockbench {@code iss_elden_ring.carian_puncture}（0.75 秒），
- * 剑的握点 / 贴图从卡利亚大剑拷出独立副本，不共用那套类。
- * <p>
- * 点按只出一刺，长按不会连刺。客户端 PlayerAnimator 由
- * {@link com.eldenring.spells.client.CarianPiercerClientHold} 调度。
- * 手里的像素剑由 {@link com.eldenring.spells.client.render.carian.CarianPiercerHandLayer} 跟右手骨骼。
- * 光轨由 {@link com.eldenring.spells.client.render.carian.CarianPiercerTrail} 跟剑走，
- * 沿刃星星仍用 {@link com.eldenring.spells.spell.fx.CarianSlicerFx}。
- * 服务端锚点 {@link com.eldenring.spells.entity.CarianPiercerEntity} 结算一次扇形伤害。
- * 命中音走辉石蓄力起手（{@code spell_cast_start}），起手/收招仍静音。
- * 施法不吃铁魔法的约 0.2 倍移速惩罚，突刺期间按走路 / 冲刺原速移动。
- */
+/** 卡利亚贯刺：铁魔法负责持续施法姿势，独立魔剑按实体时间轴突刺一次。 */
 public class CarianPiercerSpell extends EldenRingAbstractSpell {
 
     /** 最大等级种子；运行时以铁魔法 JSON 为准。 */
@@ -88,12 +76,6 @@ public class CarianPiercerSpell extends EldenRingAbstractSpell {
      */
     public static double SLASH_KNOCKBACK_STRENGTH = 1.0;
 
-    /** 点按第一刀 clip 名；由客户端专用层播放，不再走铁魔法 cast-start 动画层。 */
-    public static final AnimationHolder OPENING_SLASH_ANIMATION = new AnimationHolder(
-    ResourceLocation.fromNamespaceAndPath(EldenRingSpellsMod.MOD_ID, "carian_puncture"),
-    true
-    );
-
     private final ResourceLocation spellResourceLocation =
             ResourceLocation.fromNamespaceAndPath(EldenRingSpellsMod.MOD_ID, "carian_piercer");
 
@@ -117,7 +99,7 @@ public class CarianPiercerSpell extends EldenRingAbstractSpell {
         return defaultConfig;
     }
 
-    /** 点按只出一刺；松手后当前这一刺播完才 CancelCast，避免铁魔法中途清掉动画。 */
+    /** 点按只出一刺；松手后当前这一刺播完才 CancelCast，保留当前命中窗。 */
     @Override
     public CastType getCastType() {
         return CastType.CONTINUOUS;
@@ -165,19 +147,10 @@ public class CarianPiercerSpell extends EldenRingAbstractSpell {
         return Optional.empty();
     }
 
-    /**
-     * 起手动画由 {@link com.eldenring.spells.client.CarianPiercerClientHold} 在无镜像的专用层播放。
-     * 这里返回 none，避免铁魔法默认 ANIMATION 层（带 MirrorModifier）先播一遍把左右翻反。
-     */
+    /** 使用铁魔法原生持续动作，允许 YSM 映射；结束时沿用 CONTINUOUS 默认淡出。 */
     @Override
     public AnimationHolder getCastStartAnimation() {
-        return AnimationHolder.none();
-    }
-
-    /** 收招也不要铁魔法默认挥击，避免盖住大剑最后一帧。 */
-    @Override
-    public AnimationHolder getCastFinishAnimation() {
-        return AnimationHolder.none();
+        return SpellAnimations.ANIMATION_CONTINUOUS_CAST;
     }
 
     @Override

@@ -7,19 +7,20 @@ import com.eldenring.spells.spell.fx.CarianSlicerFx;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.entity.mobs.AntiMagicSusceptible;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 
-/**
- * 卡利亚贯刺服务端锚点：跟在施法者身上，这一刺只结算一次扇形伤害。
- * <p>
- * 视觉剑 / 动画仍在客户端 Hold；本实体不渲染。tick 只问 Curve → Combat → Fx。
- * 斩击特效复用迅剑 {@link CarianSlicerFx}（命中音 + 沿刃星星）。
- */
+/** 卡利亚贯刺：服务端按时间轴结算，客户端以同一实体为悬浮剑渲染原点。 */
 public class CarianPiercerEntity extends Projectile implements AntiMagicSusceptible {
+
+    /** 服务端实体年龄（tick），让客户端剑姿与命中、斩击音落在同一帧。 */
+    private static final EntityDataAccessor<Integer> BLADE_AGE_TICKS =
+            SynchedEntityData.defineId(CarianPiercerEntity.class, EntityDataSerializers.INT);
 
     private float slashDamage;
     private boolean stopRequested;
@@ -34,13 +35,19 @@ public class CarianPiercerEntity extends Projectile implements AntiMagicSuscepti
     public CarianPiercerEntity(Level level, LivingEntity caster, float slashDamage) {
         this(ModEntities.CARIAN_PIERCER.get(), level);
         setOwner(caster);
+        entityData.set(BLADE_AGE_TICKS, 0);
         this.slashDamage = slashDamage;
         snapToOwner(caster);
     }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        // 无客户端同步字段；突刺由 tickCount 驱动。
+        builder.define(BLADE_AGE_TICKS, 0);
+    }
+
+    /** 视觉年龄（tick）。客户端跟随服务端同步值。 */
+    public int bladeAgeTicks() {
+        return entityData.get(BLADE_AGE_TICKS);
     }
 
     /**
@@ -63,10 +70,16 @@ public class CarianPiercerEntity extends Projectile implements AntiMagicSuscepti
         super.tick();
         LivingEntity livingOwner = getOwner() instanceof LivingEntity living ? living : null;
         if (livingOwner == null || !livingOwner.isAlive()) {
-            discard();
+            // 网络追踪时施法者可能晚一帧到达。
+            if (!level().isClientSide) {
+                discard();
+            }
             return;
         }
         snapToOwner(livingOwner);
+        if (!level().isClientSide) {
+            entityData.set(BLADE_AGE_TICKS, this.tickCount);
+        }
 
         if (!level().isClientSide && CarianPiercerCastCurve.isHitTick(this.tickCount)) {
             CarianPiercerCombat.resolveSlash(this, level(), this.slashDamage);
@@ -114,11 +127,6 @@ public class CarianPiercerEntity extends Projectile implements AntiMagicSuscepti
         this.slashDamage = compoundTag.getFloat("SlashDamage");
         this.stopRequested = compoundTag.getBoolean("StopRequested");
         this.stopRequestedAtAge = compoundTag.getInt("StopRequestedAtAge");
-    }
-
-    @Override
-    public boolean shouldRenderAtSqrDistance(double distanceSquared) {
-        return false;
     }
 
     @Override

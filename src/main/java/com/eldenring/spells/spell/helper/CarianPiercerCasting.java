@@ -28,6 +28,11 @@ public final class CarianPiercerCasting {
             existing.setSlashDamage(slashDamage);
             return;
         }
+        // 这一刺已经结束。同一次施法里不再补刺。
+        if (existing != null) {
+            return;
+        }
+        FloatingSwordCastGuard.discardOwnedBlades(level, caster, CarianPiercerEntity.class);
         CarianPiercerEntity piercerEntity = new CarianPiercerEntity(level, caster, slashDamage);
         level.addFreshEntity(piercerEntity);
         castData.bindPiercerEntity(piercerEntity);

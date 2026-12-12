@@ -295,7 +295,7 @@ public final class ModEntities {
             );
 
     /**
-     * 卡利亚迅剑：服务端斩击锚点，无渲染；跟施法者结算扇形伤害。
+     * 卡利亚迅剑：服务端斩击锚点，客户端绘制悬浮剑；跟施法者结算扇形伤害。
      */
     public static final DeferredHolder<EntityType<?>, EntityType<CarianSlicerEntity>> CARIAN_SLICER =
             ENTITIES.register("carian_slicer", () ->
@@ -307,7 +307,7 @@ public final class ModEntities {
             );
 
     /**
-     * 卡利亚大剑：服务端斩击锚点，无渲染；跟施法者结算扇形伤害。
+     * 卡利亚大剑：服务端斩击锚点，客户端绘制悬浮剑；跟施法者结算扇形伤害。
      */
     public static final DeferredHolder<EntityType<?>, EntityType<CarianGreatswordEntity>> CARIAN_GREATSWORD =
             ENTITIES.register("carian_greatsword", () ->
@@ -319,7 +319,7 @@ public final class ModEntities {
             );
 
     /**
-     * 亚杜拉的月光剑：服务端斩击锚点，无渲染；跟施法者结算扇形伤害并每刀射出剑气。
+     * 亚杜拉的月光剑：服务端斩击锚点，客户端绘制悬浮剑；跟施法者结算扇形伤害并每刀射出剑气。
      */
     public static final DeferredHolder<EntityType<?>, EntityType<AdulasMoonbladeEntity>> ADULAS_MOONBLADE =
             ENTITIES.register("adulas_moonblade", () ->
@@ -343,7 +343,7 @@ public final class ModEntities {
             );
 
     /**
-     * 卡利亚贯刺：服务端突刺锚点，无渲染；跟施法者结算扇形伤害。
+     * 卡利亚贯刺：服务端突刺锚点，客户端绘制悬浮剑；跟施法者结算扇形伤害。
      */
     public static final DeferredHolder<EntityType<?>, EntityType<CarianPiercerEntity>> CARIAN_PIERCER =
             ENTITIES.register("carian_piercer", () ->

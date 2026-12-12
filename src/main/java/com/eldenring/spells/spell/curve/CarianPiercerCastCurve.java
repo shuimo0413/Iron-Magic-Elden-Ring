@@ -1,22 +1,22 @@
 package com.eldenring.spells.spell.curve;
 
 /**
- * 卡利亚贯刺服务端时间轴。点按只出一刺，与客户端 PlayerAnimator 片长对齐：
- * 15 tick = 0.75 秒（{@code carian_puncture}），没有连刺空档。
+ * 卡利亚贯刺服务端时间轴。点按只出一刺，与悬浮剑动画对齐：
+ * 15 tick = 0.75 秒，没有连刺空档。
  * <p>
  * 命中窗落在剑身完全前伸附近（0.5 秒）；伤害数字在 Spell / toml。
  */
 public final class CarianPiercerCastCurve {
 
     /**
-     * 单刺片长（tick）。必须与 {@code carian_puncture} 的 0.75 秒一致。
+     * 单刺片长（tick）。必须与悬浮剑的 0.75 秒一致。
      * 调大 → 这一刺更慢；没有下一刺。
      */
     public static final int SLASH_DURATION_TICKS = 15;
 
     /**
      * 本刺结算伤害的 tick（从实体出生第 0 tick 起算，必须落在片长内）。
-     * 对应动画 0.5 秒：右臂已经捅出去（{@code -67.5°}），收招前结算。
+     * 对应动画 0.5 秒：悬浮剑前伸到顶，收招前结算。
      * 调小 → 出手更早结算，调大 → 更接近收招才打到人。
      */
     public static final int HIT_TICK = 10;

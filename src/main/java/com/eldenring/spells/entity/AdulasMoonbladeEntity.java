@@ -1,25 +1,29 @@
 package com.eldenring.spells.entity;
 
 import com.eldenring.spells.registry.ModEntities;
+import com.eldenring.spells.registry.ModSpells;
 import com.eldenring.spells.spell.combat.AdulasMoonbladeCombat;
 import com.eldenring.spells.spell.curve.AdulasMoonbladeCastCurve;
 import com.eldenring.spells.spell.fx.AdulasMoonbladeFx;
 import com.eldenring.spells.spell.helper.AdulasMoonbladeCasting;
+import com.eldenring.spells.spell.helper.FloatingSwordCastGuard;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.entity.mobs.AntiMagicSusceptible;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 
-/**
- * 亚杜拉的月光剑服务端锚点：跟在施法者身上，按刀周期结算扇形斩击、射出剑气、播斩击音。
- * <p>
- * 视觉剑 / 动画在客户端 Hold；本实体不渲染。tick 只问 Curve → Combat / Casting → Fx。
- */
+/** 亚杜拉的月光剑：服务端按时间轴结算，客户端以同一实体为悬浮剑渲染原点。 */
 public class AdulasMoonbladeEntity extends Projectile implements AntiMagicSusceptible {
+
+    /** 服务端实体年龄（tick），让客户端剑姿与命中、斩击音、剑气出手落在同一帧。 */
+    private static final EntityDataAccessor<Integer> BLADE_AGE_TICKS =
+            SynchedEntityData.defineId(AdulasMoonbladeEntity.class, EntityDataSerializers.INT);
 
     private float slashDamage;
     private float waveDamage;
@@ -35,6 +39,7 @@ public class AdulasMoonbladeEntity extends Projectile implements AntiMagicSuscep
     public AdulasMoonbladeEntity(Level level, LivingEntity caster, float slashDamage, float waveDamage) {
         this(ModEntities.ADULAS_MOONBLADE.get(), level);
         setOwner(caster);
+        entityData.set(BLADE_AGE_TICKS, 0);
         this.slashDamage = slashDamage;
         this.waveDamage = waveDamage;
         snapToOwner(caster);
@@ -42,7 +47,12 @@ public class AdulasMoonbladeEntity extends Projectile implements AntiMagicSuscep
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        // 无客户端同步字段；斩击由 tickCount 驱动。
+        builder.define(BLADE_AGE_TICKS, 0);
+    }
+
+    /** 视觉年龄（tick）。客户端跟随服务端同步值。 */
+    public int bladeAgeTicks() {
+        return entityData.get(BLADE_AGE_TICKS);
     }
 
     /** 吟唱结束：本刀命中窗跑完后再消失，避免 CancelCast 吃掉最后一刀伤害与剑气。 */
@@ -64,17 +74,32 @@ public class AdulasMoonbladeEntity extends Projectile implements AntiMagicSuscep
         super.tick();
         LivingEntity livingOwner = getOwner() instanceof LivingEntity living ? living : null;
         if (livingOwner == null || !livingOwner.isAlive()) {
-            discard();
+            // 网络追踪时施法者可能晚一帧到达。
+            if (!level().isClientSide) {
+                discard();
+            }
             return;
         }
         snapToOwner(livingOwner);
+        if (!level().isClientSide) {
+            entityData.set(BLADE_AGE_TICKS, this.tickCount);
+        }
 
         if (!level().isClientSide) {
+            if (AdulasMoonbladeCastCurve.hasFinishedSlashBudget(this.tickCount)
+                    || FloatingSwordCastGuard.playerCastHasEnded(
+                            livingOwner,
+                            ModSpells.ADULAS_MOONBLADE.get().getSpellId(),
+                            this.tickCount)) {
+                requestStop();
+            }
             if (this.stopRequested && isLeftoverSlashAfterStop()) {
                 discard();
                 return;
             }
-            if (AdulasMoonbladeCastCurve.isHitTick(this.tickCount)) {
+            if (AdulasMoonbladeCastCurve.isHitTick(this.tickCount)
+                    && AdulasMoonbladeCastCurve.slashSequenceIndex(this.tickCount)
+                    < AdulasMoonbladeCastCurve.MAXIMUM_SLASH_COUNT) {
                 AdulasMoonbladeCombat.resolveSlash(this, level(), this.slashDamage);
                 AdulasMoonbladeCasting.launchWave(level(), livingOwner, this.waveDamage);
                 AdulasMoonbladeFx.playSlashSound(level(), livingOwner);
@@ -137,11 +162,6 @@ public class AdulasMoonbladeEntity extends Projectile implements AntiMagicSuscep
         this.waveDamage = compoundTag.getFloat("WaveDamage");
         this.stopRequested = compoundTag.getBoolean("StopRequested");
         this.stopRequestedAtAge = compoundTag.getInt("StopRequestedAtAge");
-    }
-
-    @Override
-    public boolean shouldRenderAtSqrDistance(double distanceSquared) {
-        return false;
     }
 
     @Override

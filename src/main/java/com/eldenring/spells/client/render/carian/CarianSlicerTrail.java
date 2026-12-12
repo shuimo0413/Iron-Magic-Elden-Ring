@@ -1,7 +1,6 @@
 package com.eldenring.spells.client.render.carian;
 
 import com.eldenring.spells.EldenRingSpellsMod;
-import com.eldenring.spells.client.CarianSlicerClientHold;
 import com.eldenring.spells.client.render.glintstone.GlintstoneTrailRenderTypes;
 import com.eldenring.spells.client.render.glintstone.GlintstoneTrailRenderer;
 import com.eldenring.spells.entity.GlintstoneTrailStyle;
@@ -16,8 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -30,12 +28,11 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
-import org.joml.Vector3f;
 
 /**
- * 卡利亚迅剑挥砍光轨：跟手记录刃根 / 刃尖世界坐标，画出剑扫过的月牙面，并沿路径刷粒子。
+ * 卡利亚迅剑挥砍光轨：按悬浮剑姿记录刃根 / 刃尖世界坐标，画出剑扫过的月牙面，并沿路径刷粒子。
  * <p>
- * 采样发生在 {@link CarianSlicerHandLayer}（模型已经摆好斩击姿势）。
+ * 采样发生在 悬浮剑渲染器（模型已经摆好斩击姿势）。
  * 画 ribbon 放在 {@code AFTER_ENTITIES}，用相机空间而不是玩家 PoseStack，避免身体旋转把轨迹拧歪。
  */
 @EventBusSubscriber(modid = EldenRingSpellsMod.MOD_ID, value = Dist.CLIENT)
@@ -75,29 +72,38 @@ public final class CarianSlicerTrail {
      */
     private static final int TRAIL_LINGER_TICKS = 3;
 
-    /** 刀光扫面最多保留的刃位姿。调大 → 弧更长更密。 */
-    private static final int MAX_SWEEP_SAMPLE_COUNT = 14;
+    /**
+     * 刀光扫面保留最近多少 tick 的刃位姿。渲染器按 0.1 tick 补采样，长度与帧率无关。
+     * 调大 → 月牙拖得更长；斩击爆发段约 2～3 tick，3 tick 刚好在出刀瞬间铺满整道弧。
+     */
+    private static final float SWEEP_HISTORY_TICKS = 3.0f;
 
-    private static final Map<UUID, PlayerSlashTrail> TRAILS_BY_PLAYER = new HashMap<>();
+    /** 刃位姿条数上限，防止极高帧率下顶点过多。 */
+    private static final int MAX_SWEEP_SAMPLE_COUNT = 96;
+
+    private static final Map<UUID, BladeTrail> TRAILS_BY_ANCHOR = new HashMap<>();
 
     private CarianSlicerTrail() {
     }
 
     /**
-     * 本帧剑已经跟着手画完：记下刃根 / 刃尖，供下一 tick 刷星星、本帧画 ribbon。
+     * 本帧剑已经在世界空间画完：记下刃根 / 刃尖，供下一 tick 刷星星、本帧画 ribbon。
+     *
+     * @param bladeAgeTicks 剑的视觉年龄（整 tick + 帧内插值），同一刀内必须递增
      */
     public static void recordBladePose(
-            AbstractClientPlayer player,
+            Entity anchor,
+            int sequenceIndex,
             Vec3 bladeRootWorld,
             Vec3 bladeTipWorld,
-            float partialTick
+            float bladeAgeTicks
     ) {
-        Level level = player.level();
+        Level level = anchor.level();
         if (!level.isClientSide) {
             return;
         }
-        PlayerSlashTrail trail = TRAILS_BY_PLAYER.computeIfAbsent(player.getUUID(), unused -> new PlayerSlashTrail());
-        trail.record(player, bladeRootWorld, bladeTipWorld, level, partialTick);
+        BladeTrail trail = TRAILS_BY_ANCHOR.computeIfAbsent(anchor.getUUID(), unused -> new BladeTrail());
+        trail.record(sequenceIndex, bladeRootWorld, bladeTipWorld, level, bladeAgeTicks);
     }
 
     /**
@@ -107,14 +113,14 @@ public final class CarianSlicerTrail {
     public static void spawnPendingSlashParticles(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) {
-            TRAILS_BY_PLAYER.clear();
+            TRAILS_BY_ANCHOR.clear();
             return;
         }
-        if (TRAILS_BY_PLAYER.isEmpty()) {
+        if (TRAILS_BY_ANCHOR.isEmpty()) {
             return;
         }
         pruneExpiredTrails(minecraft.level.getGameTime());
-        for (PlayerSlashTrail trail : TRAILS_BY_PLAYER.values()) {
+        for (BladeTrail trail : TRAILS_BY_ANCHOR.values()) {
             trail.spawnPendingParticles(minecraft.level);
         }
     }
@@ -127,7 +133,7 @@ public final class CarianSlicerTrail {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
             return;
         }
-        if (TRAILS_BY_PLAYER.isEmpty()) {
+        if (TRAILS_BY_ANCHOR.isEmpty()) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
@@ -139,7 +145,7 @@ public final class CarianSlicerTrail {
         MultiBufferSource.BufferSource bufferSource = minecraft.renderBuffers().bufferSource();
         poseStack.pushPose();
         poseStack.translate(-cameraWorld.x, -cameraWorld.y, -cameraWorld.z);
-        for (PlayerSlashTrail trail : TRAILS_BY_PLAYER.values()) {
+        for (BladeTrail trail : TRAILS_BY_ANCHOR.values()) {
             trail.render(poseStack, bufferSource, cameraWorld);
         }
         poseStack.popPose();
@@ -147,9 +153,9 @@ public final class CarianSlicerTrail {
     }
 
     private static void pruneExpiredTrails(long gameTimeTicks) {
-        Iterator<Map.Entry<UUID, PlayerSlashTrail>> iterator = TRAILS_BY_PLAYER.entrySet().iterator();
+        Iterator<Map.Entry<UUID, BladeTrail>> iterator = TRAILS_BY_ANCHOR.entrySet().iterator();
         while (iterator.hasNext()) {
-            PlayerSlashTrail trail = iterator.next().getValue();
+            BladeTrail trail = iterator.next().getValue();
             if (gameTimeTicks - trail.lastRecordGameTimeTicks > TRAIL_LINGER_TICKS) {
                 iterator.remove();
             }
@@ -157,9 +163,9 @@ public final class CarianSlicerTrail {
     }
 
     /**
-     * 单个玩家当前挥砍留下的刃位姿历史：刃尖 ribbon + 扫面 + 星星。
+     * 单个实体当前挥砍留下的刃位姿历史：刃尖 ribbon + 扫面 + 星星。
      */
-    private static final class PlayerSlashTrail {
+    private static final class BladeTrail {
 
         private final ArrayDeque<BladeSample> bladeSamples = new ArrayDeque<>();
         private Vec3 lastTipWorld;
@@ -170,29 +176,28 @@ public final class CarianSlicerTrail {
         private boolean hasPendingParticles;
         private long lastRecordGameTimeTicks = Long.MIN_VALUE;
         private long lastParticleGameTimeTicks = Long.MIN_VALUE;
-        private float lastPartialTick = Float.NaN;
-        private int lastLocalSlashSequenceIndex = Integer.MIN_VALUE;
+        private int lastSlashSequenceIndex = Integer.MIN_VALUE;
 
         private void record(
-                AbstractClientPlayer player,
+                int sequenceIndex,
                 Vec3 bladeRootWorld,
                 Vec3 bladeTipWorld,
                 Level level,
-                float partialTick
+                float bladeAgeTicks
         ) {
             long gameTimeTicks = level.getGameTime();
-            if (gameTimeTicks == lastRecordGameTimeTicks && Mth.equal(partialTick, lastPartialTick)) {
-                return;
-            }
-
-            if (shouldResetForNewSlash(player, bladeTipWorld)) {
+            if (shouldResetForNewSlash(sequenceIndex, bladeTipWorld)) {
                 bladeSamples.clear();
                 lastTipWorld = null;
                 lastTickTipWorld = null;
+            } else if (!bladeSamples.isEmpty() && bladeAgeTicks <= bladeSamples.peekLast().ageTicks) {
+                // 同一帧多次渲染（光影阴影 pass 等）或年龄同步回跳：不重复写点。
+                return;
             }
 
-            bladeSamples.addLast(new BladeSample(bladeRootWorld, bladeTipWorld));
-            while (bladeSamples.size() > MAX_SWEEP_SAMPLE_COUNT) {
+            bladeSamples.addLast(new BladeSample(bladeRootWorld, bladeTipWorld, bladeAgeTicks));
+            while (bladeSamples.size() > MAX_SWEEP_SAMPLE_COUNT
+                    || bladeAgeTicks - bladeSamples.peekFirst().ageTicks > SWEEP_HISTORY_TICKS) {
                 bladeSamples.removeFirst();
             }
 
@@ -200,18 +205,13 @@ public final class CarianSlicerTrail {
 
             lastTipWorld = bladeTipWorld;
             lastRecordGameTimeTicks = gameTimeTicks;
-            lastPartialTick = partialTick;
         }
 
-        private boolean shouldResetForNewSlash(AbstractClientPlayer player, Vec3 bladeTipWorld) {
-            if (player instanceof LocalPlayer) {
-                int slashSequenceIndex = CarianSlicerClientHold.slashSequenceIndex();
-                boolean sequenceChanged = lastLocalSlashSequenceIndex != Integer.MIN_VALUE
-                        && slashSequenceIndex != lastLocalSlashSequenceIndex;
-                lastLocalSlashSequenceIndex = slashSequenceIndex;
-                if (sequenceChanged) {
-                    return true;
-                }
+        private boolean shouldResetForNewSlash(int sequenceIndex, Vec3 bladeTipWorld) {
+            boolean changed = sequenceIndex != lastSlashSequenceIndex;
+            lastSlashSequenceIndex = sequenceIndex;
+            if (changed) {
+                return true;
             }
             return lastTipWorld != null
                     && lastTipWorld.distanceTo(bladeTipWorld) > SLASH_RESET_DISTANCE_BLOCKS;
@@ -322,17 +322,8 @@ public final class CarianSlicerTrail {
     }
 
     /**
-     * 一帧刃根 / 刃尖世界坐标。
+     * 一个刃位姿：刃根 / 刃尖世界坐标与对应的剑视觉年龄（tick）。
      */
-    private record BladeSample(Vec3 rootWorld, Vec3 tipWorld) {
-    }
-
-    /**
-     * 生成物 0–1 立方体里的一点变到当前 PoseStack 的世界坐标。调用方必须先铺好无相机的世界姿态。
-     */
-    static Vec3 transformModelPoint(PoseStack poseStack, float localX, float localY, float localZ) {
-        Vector3f transformed = new Vector3f(localX, localY, localZ);
-        poseStack.last().pose().transformPosition(transformed);
-        return new Vec3(transformed.x, transformed.y, transformed.z);
+    private record BladeSample(Vec3 rootWorld, Vec3 tipWorld, float ageTicks) {
     }
 }
