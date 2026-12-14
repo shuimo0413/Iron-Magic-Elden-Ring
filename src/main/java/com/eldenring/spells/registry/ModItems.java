@@ -415,38 +415,28 @@ public final class ModItems {
             () -> new PhysickFlaskItem(new Item.Properties().rarity(Rarity.RARE))
     );
 
-    /**
-     * 蓝秘密露滴：饮用后 15 秒内施法不耗蓝（见 {@link BlueSecretTear}）。
-     * 也可装入圣杯瓶，由瓶子回调 {@code applyOnDrink}。
-     */
+    // 下个版本暂不更新灵药露滴；保留实现，暂时注释注册，避免物品进入注册表。
+    /*
     public static final DeferredItem<Item> BLUE_SECRET_TEAR = ITEMS.register(
             "blue_secret_tear",
             () -> new BlueSecretTear(new Item.Properties().rarity(Rarity.RARE))
     );
 
-    /**
-     * 带火刺破露滴：饮用后 30 秒内火魔法伤害 +30%（见 {@link FirePiercingTear}）。
-     */
     public static final DeferredItem<Item> FIRE_PIERCING_TEAR = ITEMS.register(
             "fire_piercing_tear",
             () -> new FirePiercingTear(new Item.Properties().rarity(Rarity.RARE))
     );
 
-    /**
-     * 带雷刺破露滴：饮用后 30 秒内雷魔法伤害 +30%（见 {@link LightningPiercingTear}）。
-     */
     public static final DeferredItem<Item> LIGHTNING_PIERCING_TEAR = ITEMS.register(
             "lightning_piercing_tear",
             () -> new LightningPiercingTear(new Item.Properties().rarity(Rarity.RARE))
     );
 
-    /**
-     * 带圣刺破露滴：饮用后 30 秒内圣魔法伤害 +30%（见 {@link HolyPiercingTear}）。
-     */
     public static final DeferredItem<Item> HOLY_PIERCING_TEAR = ITEMS.register(
             "holy_piercing_tear",
             () -> new HolyPiercingTear(new Item.Properties().rarity(Rarity.RARE))
     );
+    */
 
     /**
      * 卡利亚迅剑视觉用物品：只给挥砍时 {@code ItemRenderer} 绘制悬浮像素剑。
