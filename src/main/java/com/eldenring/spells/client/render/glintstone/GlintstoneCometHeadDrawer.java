@@ -25,6 +25,16 @@ import org.joml.Matrix4f;
  * 再调用 {@link #render(Entity, float, PoseStack, MultiBufferSource, ModelPart, EntityRenderDispatcher, GlintstoneVisualStyle)}。
  */
 public final class GlintstoneCometHeadDrawer {
+    /**
+     * 弹头亮度完成缓入所需时间，单位：tick；调大可让出射闪光更柔和但持续更久，调小则更快恢复完整亮度。
+     */
+    private static final float LAUNCH_BRIGHTNESS_RAMP_TICKS = 4.5f;
+
+    /**
+     * 出射瞬间保留的最低亮度比例；调低会减弱首帧强光，调高则让弹头更早显形。
+     */
+    private static final float LAUNCH_MINIMUM_BRIGHTNESS_FACTOR = 0.18f;
+
     private GlintstoneCometHeadDrawer() {
     }
 
@@ -37,9 +47,10 @@ public final class GlintstoneCometHeadDrawer {
             EntityRenderDispatcher entityRenderDispatcher,
             GlintstoneVisualStyle visualStyle
     ) {
-        renderCrystalBody(entity, partialTicks, poseStack, bufferSource, cometBodyRoot, visualStyle);
-        renderCameraFacingGlow(entity, partialTicks, poseStack, bufferSource, entityRenderDispatcher, visualStyle);
-        renderFlightAlignedGlow(entity, partialTicks, poseStack, bufferSource, visualStyle);
+        float brightnessFactor = launchBrightnessFactor(entity, partialTicks);
+        renderCrystalBody(entity, partialTicks, poseStack, bufferSource, cometBodyRoot, visualStyle, brightnessFactor);
+        renderCameraFacingGlow(entity, partialTicks, poseStack, bufferSource, entityRenderDispatcher, visualStyle, brightnessFactor);
+        renderFlightAlignedGlow(entity, partialTicks, poseStack, bufferSource, visualStyle, brightnessFactor);
     }
 
     /**
@@ -56,21 +67,24 @@ public final class GlintstoneCometHeadDrawer {
             GlintstoneVisualStyle visualStyle,
             Vec3 flightDirectionWorld
     ) {
+        float brightnessFactor = launchBrightnessFactor(entity, partialTicks);
         renderCrystalBodyAlongDirection(
                 poseStack,
                 bufferSource,
                 cometBodyRoot,
                 visualStyle,
                 flightDirectionWorld,
-                entity.tickCount + partialTicks
+                entity.tickCount + partialTicks,
+                brightnessFactor
         );
-        renderCameraFacingGlow(entity, partialTicks, poseStack, bufferSource, entityRenderDispatcher, visualStyle);
+        renderCameraFacingGlow(entity, partialTicks, poseStack, bufferSource, entityRenderDispatcher, visualStyle, brightnessFactor);
         renderFlightAlignedGlowAlongDirection(
                 poseStack,
                 bufferSource,
                 visualStyle,
                 flightDirectionWorld,
-                entity.tickCount + partialTicks
+                entity.tickCount + partialTicks,
+                brightnessFactor
         );
     }
 
@@ -83,12 +97,13 @@ public final class GlintstoneCometHeadDrawer {
             PoseStack poseStack,
             MultiBufferSource bufferSource,
             ModelPart cometBodyRoot,
-            GlintstoneVisualStyle visualStyle
+            GlintstoneVisualStyle visualStyle,
+            float brightnessFactor
     ) {
         poseStack.pushPose();
         ProjectileOrientation.alignPoseToDeltaMovement(poseStack, entity, partialTicks);
         applyBodyScaleAndSpin(poseStack, visualStyle, entity.tickCount + partialTicks);
-        renderCrystalMesh(poseStack, bufferSource, cometBodyRoot, visualStyle);
+        renderCrystalMesh(poseStack, bufferSource, cometBodyRoot, visualStyle, brightnessFactor);
         poseStack.popPose();
     }
 
@@ -101,12 +116,13 @@ public final class GlintstoneCometHeadDrawer {
             ModelPart cometBodyRoot,
             GlintstoneVisualStyle visualStyle,
             Vec3 flightDirectionWorld,
-            float animationTicks
+            float animationTicks,
+            float brightnessFactor
     ) {
         poseStack.pushPose();
         ProjectileOrientation.alignPoseToDirection(poseStack, flightDirectionWorld);
         applyBodyScaleAndSpin(poseStack, visualStyle, animationTicks);
-        renderCrystalMesh(poseStack, bufferSource, cometBodyRoot, visualStyle);
+        renderCrystalMesh(poseStack, bufferSource, cometBodyRoot, visualStyle, brightnessFactor);
         poseStack.popPose();
     }
 
@@ -128,7 +144,8 @@ public final class GlintstoneCometHeadDrawer {
             PoseStack poseStack,
             MultiBufferSource bufferSource,
             ModelPart cometBodyRoot,
-            GlintstoneVisualStyle visualStyle
+            GlintstoneVisualStyle visualStyle,
+            float brightnessFactor
     ) {
         VertexConsumer bodyConsumer = bufferSource.getBuffer(
                 ShaderDepthProxy.solidEmissive(visualStyle.bodyTexture())
@@ -139,14 +156,14 @@ public final class GlintstoneCometHeadDrawer {
                     bodyConsumer,
                     LightTexture.FULL_BRIGHT,
                     OverlayTexture.NO_OVERLAY,
-                    visualStyle.coreColorArgb()
+                    scaleColorAlpha(visualStyle.coreColorArgb(), brightnessFactor)
             );
             cometBodyRoot.getChild(GlintstoneCometModels.SPIKED_CLUSTER_SPIKES_PART).render(
                     poseStack,
                     bodyConsumer,
                     LightTexture.FULL_BRIGHT,
                     OverlayTexture.NO_OVERLAY,
-                    visualStyle.spikeColorArgb()
+                    scaleColorAlpha(visualStyle.spikeColorArgb(), brightnessFactor)
             );
             return;
         }
@@ -155,7 +172,7 @@ public final class GlintstoneCometHeadDrawer {
                 bodyConsumer,
                 LightTexture.FULL_BRIGHT,
                 OverlayTexture.NO_OVERLAY,
-                visualStyle.coreColorArgb()
+                scaleColorAlpha(visualStyle.coreColorArgb(), brightnessFactor)
         );
     }
 
@@ -169,30 +186,31 @@ public final class GlintstoneCometHeadDrawer {
             PoseStack poseStack,
             MultiBufferSource bufferSource,
             EntityRenderDispatcher entityRenderDispatcher,
-            GlintstoneVisualStyle visualStyle
+            GlintstoneVisualStyle visualStyle,
+            float brightnessFactor
     ) {
         float age = entity.tickCount + partialTicks;
         float alongStretch = Math.max(1.0f, visualStyle.glowAlongFlightScale());
         float sphericalScale = alongStretch > 1.05f
                 ? visualStyle.glowScale() * 0.82f
                 : visualStyle.glowScale();
-        float pulseScale = sphericalScale + Mth.sin(age * 0.45f) * visualStyle.glowPulseAmplitude();
+        float pulseScale = sphericalScale + Mth.sin(age * 0.34f) * visualStyle.glowPulseAmplitude();
 
         int glowColor = visualStyle.glowColorArgb();
         int red = (glowColor >> 16) & 0xFF;
         int green = (glowColor >> 8) & 0xFF;
         int blue = glowColor & 0xFF;
-        int alpha = (glowColor >> 24) & 0xFF;
+        int alpha = Math.round(((glowColor >> 24) & 0xFF) * brightnessFactor);
 
         renderGlowShell(
                 poseStack,
                 bufferSource,
                 entityRenderDispatcher,
                 visualStyle,
-                pulseScale * 1.55f,
-                age * visualStyle.glowSpinDegreesPerTick() * 0.55f,
+                pulseScale * 1.72f,
+                age * visualStyle.glowSpinDegreesPerTick() * 0.48f,
                 red, green, blue,
-                (int) (alpha * 0.42f)
+                (int) (alpha * 0.44f)
         );
         renderGlowShell(
                 poseStack,
@@ -212,7 +230,7 @@ public final class GlintstoneCometHeadDrawer {
         ShaderDepthProxy.putBillboard(
                 bufferSource.getBuffer(ShaderDepthProxy.depthOnly(visualStyle.glowTexture())),
                 poseStack.last().pose(),
-                1.0f
+                brightnessFactor
         );
         poseStack.popPose();
     }
@@ -225,14 +243,15 @@ public final class GlintstoneCometHeadDrawer {
             float partialTicks,
             PoseStack poseStack,
             MultiBufferSource bufferSource,
-            GlintstoneVisualStyle visualStyle
+            GlintstoneVisualStyle visualStyle,
+            float brightnessFactor
     ) {
         if (visualStyle.glowAlongFlightScale() <= 1.05f) {
             return;
         }
         poseStack.pushPose();
         ProjectileOrientation.alignPoseToDeltaMovement(poseStack, entity, partialTicks);
-        renderFlightAlignedGlowQuads(poseStack, bufferSource, visualStyle, entity.tickCount + partialTicks);
+        renderFlightAlignedGlowQuads(poseStack, bufferSource, visualStyle, entity.tickCount + partialTicks, brightnessFactor);
         poseStack.popPose();
     }
 
@@ -241,14 +260,15 @@ public final class GlintstoneCometHeadDrawer {
             MultiBufferSource bufferSource,
             GlintstoneVisualStyle visualStyle,
             Vec3 flightDirectionWorld,
-            float animationTicks
+            float animationTicks,
+            float brightnessFactor
     ) {
         if (visualStyle.glowAlongFlightScale() <= 1.05f) {
             return;
         }
         poseStack.pushPose();
         ProjectileOrientation.alignPoseToDirection(poseStack, flightDirectionWorld);
-        renderFlightAlignedGlowQuads(poseStack, bufferSource, visualStyle, animationTicks);
+        renderFlightAlignedGlowQuads(poseStack, bufferSource, visualStyle, animationTicks, brightnessFactor);
         poseStack.popPose();
     }
 
@@ -256,10 +276,11 @@ public final class GlintstoneCometHeadDrawer {
             PoseStack poseStack,
             MultiBufferSource bufferSource,
             GlintstoneVisualStyle visualStyle,
-            float animationTicks
+            float animationTicks,
+            float brightnessFactor
     ) {
         float pulse = visualStyle.glowScale()
-                + Mth.sin(animationTicks * 0.45f) * visualStyle.glowPulseAmplitude() * 0.5f;
+                + Mth.sin(animationTicks * 0.34f) * visualStyle.glowPulseAmplitude() * 0.45f;
         poseStack.scale(
                 pulse * 0.62f,
                 pulse * 0.62f,
@@ -270,7 +291,7 @@ public final class GlintstoneCometHeadDrawer {
         int red = (glowColor >> 16) & 0xFF;
         int green = (glowColor >> 8) & 0xFF;
         int blue = glowColor & 0xFF;
-        int alpha = (int) (((glowColor >> 24) & 0xFF) * 0.70f);
+        int alpha = Math.round(((glowColor >> 24) & 0xFF) * 0.78f * brightnessFactor);
 
         VertexConsumer glowConsumer = bufferSource.getBuffer(
                 RenderType.entityTranslucentEmissive(visualStyle.glowTexture())
@@ -308,9 +329,32 @@ public final class GlintstoneCometHeadDrawer {
         putGlowQuad(glowConsumer, poseMatrix, red, green, blue, alpha, 0.0f);
         poseStack.mulPose(Axis.YP.rotationDegrees(90.0f));
         Matrix4f crossedPoseMatrix = poseStack.last().pose();
-        putGlowQuad(glowConsumer, crossedPoseMatrix, red, green, blue, (int) (alpha * 0.7f), 0.0f);
+        putGlowQuad(glowConsumer, crossedPoseMatrix, red, green, blue, (int) (alpha * 0.72f), 0.0f);
 
         poseStack.popPose();
+    }
+
+    /**
+     * 计算弹头刚生成时的亮度缓入系数，避免满亮度晶核与叠加光晕在出射首帧形成过曝闪光。
+     *
+     * @param entity 正在绘制的弹道实体，不允许为 null
+     * @param partialTicks 当前帧插值进度，范围为 0 到 1
+     * @return 0 到 1 之间的亮度系数
+     */
+    private static float launchBrightnessFactor(Entity entity, float partialTicks) {
+        float ageTicks = entity.tickCount + partialTicks;
+        float rampProgress = Mth.clamp(ageTicks / LAUNCH_BRIGHTNESS_RAMP_TICKS, 0.0f, 1.0f);
+        float smoothRampProgress = rampProgress * rampProgress * (3.0f - 2.0f * rampProgress);
+        return Mth.lerp(smoothRampProgress, LAUNCH_MINIMUM_BRIGHTNESS_FACTOR, 1.0f);
+    }
+
+    /**
+     * 只缩放颜色的 alpha 通道，保留晶核与刺簇原本的 RGB 色彩。
+     */
+    private static int scaleColorAlpha(int colorArgb, float brightnessFactor) {
+        int alpha = (colorArgb >>> 24) & 0xFF;
+        int scaledAlpha = Math.round(alpha * brightnessFactor);
+        return (colorArgb & 0x00FFFFFF) | (scaledAlpha << 24);
     }
 
     private static void putGlowQuad(

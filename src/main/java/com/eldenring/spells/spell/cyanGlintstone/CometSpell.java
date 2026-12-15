@@ -57,12 +57,12 @@ public class CometSpell extends EldenRingAbstractSpell {
     public static float COMET_HEAD_BODY_SCALE = 1.80f;
 
     /** 包住刺簇的柔光晕缩放。 */
-    public static float COMET_HEAD_GLOW_SCALE = 2.05f;
+    public static float COMET_HEAD_GLOW_SCALE = 2.10f;
 
     /** 略拉长，仍以球形光晕为主，避免把刺簇重新吃成梭子。 */
     public static float COMET_HEAD_GLOW_ALONG_FLIGHT_SCALE = 1.25f;
 
-    public static float COMET_HEAD_GLOW_PULSE_AMPLITUDE = 0.16f;
+    public static float COMET_HEAD_GLOW_PULSE_AMPLITUDE = 0.12f;
     public static float COMET_HEAD_GLOW_SPIN_DEGREES_PER_TICK = 10.0f;
 
     /**
@@ -83,7 +83,7 @@ public class CometSpell extends EldenRingAbstractSpell {
     public static float COMET_HEAD_GLOW_RED = 0.22f;
     public static float COMET_HEAD_GLOW_GREEN = 0.88f;
     public static float COMET_HEAD_GLOW_BLUE = 1.0f;
-    public static float COMET_HEAD_GLOW_ALPHA = 1.0f;
+    public static float COMET_HEAD_GLOW_ALPHA = 0.92f;
 
     /**
      * 帚星扫帚彗尾：宽尾 + 外雾层 + 加法芯 + 五条螺旋细丝。

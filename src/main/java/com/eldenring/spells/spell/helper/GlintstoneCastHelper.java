@@ -116,8 +116,10 @@ public final class GlintstoneCastHelper {
         // 眼睛位置减去半高：setPos 用的是实体脚底，要让碰撞箱中心落在视线高度上，否则弹会从下巴底下飞出。
 //        计算理想出生点：眼睛前方一段距离
         Vec3 eyePosition = castingEntity.getEyePosition();
+        // 下移 0.32 格，让弹道从准星下方起步，减少首帧贴脸强光与遮挡。
+        double launchHeightOffsetBlocks = 0.32;
         Vec3 desiredSpawnPosition = eyePosition
-                .subtract(0, projectile.getBbHeight() * 0.5, 0)
+                .subtract(0, projectile.getBbHeight() * 0.5 + launchHeightOffsetBlocks, 0)
                 .add(lookDirection.scale(spawnForwardOffsetBlocks))
                 .add(lookPlaneOffset);
 //  666还在微调

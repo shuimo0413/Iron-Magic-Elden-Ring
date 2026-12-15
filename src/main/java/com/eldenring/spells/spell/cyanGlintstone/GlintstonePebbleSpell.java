@@ -101,13 +101,13 @@ public class GlintstonePebbleSpell extends EldenRingAbstractSpell {
     public static float COMET_HEAD_BODY_SCALE_ALONG = 0.42f;
 
     /** 相机朝向光晕基础缩放。调大 → 本体周围辉光更大。 */
-    public static float COMET_HEAD_GLOW_SCALE = 0.78f;
+    public static float COMET_HEAD_GLOW_SCALE = 0.76f;
 
     /** 光晕沿飞行方向的拉伸倍率。1 = 球形。 */
     public static float COMET_HEAD_GLOW_ALONG_FLIGHT_SCALE = 1.0f;
 
     /** 光晕呼吸振幅（叠加在 GLOW_SCALE 上）。 */
-    public static float COMET_HEAD_GLOW_PULSE_AMPLITUDE = 0.10f;
+    public static float COMET_HEAD_GLOW_PULSE_AMPLITUDE = 0.055f;
 
     /** 光晕绕视线旋转角速度（度 / tick）。 */
     public static float COMET_HEAD_GLOW_SPIN_DEGREES_PER_TICK = 18.0f;
@@ -121,7 +121,7 @@ public class GlintstonePebbleSpell extends EldenRingAbstractSpell {
     public static float COMET_HEAD_GLOW_RED = 0.10f;
     public static float COMET_HEAD_GLOW_GREEN = 0.82f;
     public static float COMET_HEAD_GLOW_BLUE = 1.0f;
-    public static float COMET_HEAD_GLOW_ALPHA = 1.0f;
+    public static float COMET_HEAD_GLOW_ALPHA = 0.82f;
 
     // -------------------------------------------------------------------------
     // 法术数值（GlintstonePebbleSpell — 铁魔法 DefaultConfig / AbstractSpell 字段）

@@ -55,6 +55,17 @@ public class GlintstoneProjectileRenderer<T extends AbstractGlintstoneProjectile
                 entity.trailStyle(),
                 visualStyle
         );
+        GlintstoneTrailRenderer.renderPixelTrailAccents(
+                poseStack,
+                bufferSource,
+                interpolatedHeadWorld,
+                interpolatedHeadWorld,
+                cameraWorld,
+                entity.trailHistoryWorldPositions(),
+                entity.trailStyle(),
+                visualStyle.glowColorArgb(),
+                visualStyle.coreColorArgb()
+        );
         GlintstoneTrailRenderer.renderHistoryHelixFilaments(
                 poseStack,
                 bufferSource,

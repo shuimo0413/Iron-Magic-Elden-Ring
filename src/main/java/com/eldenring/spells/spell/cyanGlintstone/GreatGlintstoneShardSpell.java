@@ -52,9 +52,9 @@ public class GreatGlintstoneShardSpell extends EldenRingAbstractSpell {
 
     public static float COMET_HEAD_BODY_SCALE_RADIAL = 1.05f;
     public static float COMET_HEAD_BODY_SCALE_ALONG = 0.85f;
-    public static float COMET_HEAD_GLOW_SCALE = 1.45f;
+    public static float COMET_HEAD_GLOW_SCALE = 1.38f;
     public static float COMET_HEAD_GLOW_ALONG_FLIGHT_SCALE = 1.0f;
-    public static float COMET_HEAD_GLOW_PULSE_AMPLITUDE = 0.14f;
+    public static float COMET_HEAD_GLOW_PULSE_AMPLITUDE = 0.10f;
     public static float COMET_HEAD_GLOW_SPIN_DEGREES_PER_TICK = 14.0f;
 
     public static float COMET_HEAD_CORE_RED = 0.08f;
@@ -64,7 +64,7 @@ public class GreatGlintstoneShardSpell extends EldenRingAbstractSpell {
     public static float COMET_HEAD_GLOW_RED = 0.06f;
     public static float COMET_HEAD_GLOW_GREEN = 0.72f;
     public static float COMET_HEAD_GLOW_BLUE = 1.0f;
-    public static float COMET_HEAD_GLOW_ALPHA = 1.0f;
+    public static float COMET_HEAD_GLOW_ALPHA = 0.88f;
 
     /**
      * 大魔砾曲线光轨：短而粗，强调块状弹头而不是彗尾。

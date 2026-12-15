@@ -50,6 +50,17 @@ public class SpiralShardRenderer extends EntityRenderer<SpiralShardProjectile> {
                     entity.trailStyle(),
                     visualStyle
             );
+            GlintstoneTrailRenderer.renderPixelTrailAccents(
+                    poseStack,
+                    bufferSource,
+                    cometHeadWorld,
+                    cometHeadWorld,
+                    Minecraft.getInstance().gameRenderer.getMainCamera().getPosition(),
+                    entity.cometTrailHistoryWorldPositions(cometIndex),
+                    entity.trailStyle(),
+                    visualStyle.glowColorArgb(),
+                    visualStyle.coreColorArgb()
+            );
             GlintstoneCometHeadDrawer.renderAlongDirection(
                     entity,
                     partialTicks,

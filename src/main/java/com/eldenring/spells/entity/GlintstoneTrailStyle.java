@@ -24,17 +24,17 @@ public record GlintstoneTrailStyle(
     /**
      * 光束外层相对内层的不透明度倍率（叠在法术颜色 alpha 上）。
      */
-    public static final float BEAM_OUTER_ALPHA_SCALE = 0.38f;
+    public static final float BEAM_OUTER_ALPHA_SCALE = 0.48f;
 
     /**
      * 帚星额外外雾带相对头部半宽的倍率。调大 → 彗尾更蓬。
      */
-    public static final float BEAM_EXTRA_VEIL_WIDTH_SCALE = 3.15f;
+    public static final float BEAM_EXTRA_VEIL_WIDTH_SCALE = 3.55f;
 
     /**
      * 额外外雾带不透明度倍率（叠在 glow alpha 上）。
      */
-    public static final float BEAM_EXTRA_VEIL_ALPHA_SCALE = 0.22f;
+    public static final float BEAM_EXTRA_VEIL_ALPHA_SCALE = 0.26f;
 
     /**
      * 粒子出生点沿飞行反方向后移的最小距离（方块）。
@@ -47,22 +47,22 @@ public record GlintstoneTrailStyle(
     public static final double PARTICLE_TRAIL_RANDOM_BACK_OFFSET_BLOCKS = 0.40;
 
     /** 光晕每 tick 的基础生成概率。体积已由几何光带承担，只作弹头点缀。 */
-    public static final float PARTICLE_GLOW_BASE_CHANCE = 0.10f;
+    public static final float PARTICLE_GLOW_BASE_CHANCE = 0.22f;
 
     /** 光晕概率随拖尾粒子强度增加的系数。 */
-    public static final float PARTICLE_GLOW_CHANCE_PER_INTENSITY = 0.06f;
+    public static final float PARTICLE_GLOW_CHANCE_PER_INTENSITY = 0.14f;
 
     /** 薄雾每 tick 的基础生成概率。必须很低，避免遮住曲线光带。 */
-    public static final float PARTICLE_MIST_BASE_CHANCE = 0.02f;
+    public static final float PARTICLE_MIST_BASE_CHANCE = 0.045f;
 
     /** 薄雾概率随拖尾粒子强度增加的系数。 */
-    public static final float PARTICLE_MIST_CHANCE_PER_INTENSITY = 0.03f;
+    public static final float PARTICLE_MIST_CHANCE_PER_INTENSITY = 0.07f;
 
     /** 碎晶每 tick 的基础生成概率。 */
-    public static final float PARTICLE_SHARD_BASE_CHANCE = 0.015f;
+    public static final float PARTICLE_SHARD_BASE_CHANCE = 0.075f;
 
     /** 碎晶概率随拖尾粒子强度增加的系数。 */
-    public static final float PARTICLE_SHARD_CHANCE_PER_INTENSITY = 0.04f;
+    public static final float PARTICLE_SHARD_CHANCE_PER_INTENSITY = 0.14f;
 
     /**
      * 旧六参构造：无螺旋细丝、半透明光芯、无额外外雾。
