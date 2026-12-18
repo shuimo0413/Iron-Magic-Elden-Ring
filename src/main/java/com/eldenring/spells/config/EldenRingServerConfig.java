@@ -927,28 +927,25 @@ public final class EldenRingServerConfig {
     public static final class FoundingRainValues {
         private final SpellBookKeys book;
         private final ModConfigSpec.DoubleValue damagePerSpellPower;
-        private final ModConfigSpec.IntValue rainDropsPerTick;
-        private final ModConfigSpec.DoubleValue rainDropFallSpeed;
+        private final ModConfigSpec.IntValue rainParticlesPerTick;
         private final ModConfigSpec.IntValue rainZoneDamageIntervalTicks;
-        private final ModConfigSpec.DoubleValue overheadCloudRadiusBlocks;
-        private final ModConfigSpec.IntValue overheadCloudLifetimeTicks;
+        private final ModConfigSpec.IntValue rainDurationTicks;
+        private final ModConfigSpec.DoubleValue zoneRadiusBlocks;
 
         private FoundingRainValues(
                 SpellBookKeys book,
                 ModConfigSpec.DoubleValue damagePerSpellPower,
-                ModConfigSpec.IntValue rainDropsPerTick,
-                ModConfigSpec.DoubleValue rainDropFallSpeed,
+                ModConfigSpec.IntValue rainParticlesPerTick,
                 ModConfigSpec.IntValue rainZoneDamageIntervalTicks,
-                ModConfigSpec.DoubleValue overheadCloudRadiusBlocks,
-                ModConfigSpec.IntValue overheadCloudLifetimeTicks
+                ModConfigSpec.IntValue rainDurationTicks,
+                ModConfigSpec.DoubleValue zoneRadiusBlocks
         ) {
             this.book = book;
             this.damagePerSpellPower = damagePerSpellPower;
-            this.rainDropsPerTick = rainDropsPerTick;
-            this.rainDropFallSpeed = rainDropFallSpeed;
+            this.rainParticlesPerTick = rainParticlesPerTick;
             this.rainZoneDamageIntervalTicks = rainZoneDamageIntervalTicks;
-            this.overheadCloudRadiusBlocks = overheadCloudRadiusBlocks;
-            this.overheadCloudLifetimeTicks = overheadCloudLifetimeTicks;
+            this.rainDurationTicks = rainDurationTicks;
+            this.zoneRadiusBlocks = zoneRadiusBlocks;
         }
 
         static FoundingRainValues create(ModConfigSpec.Builder builder) {
@@ -962,12 +959,11 @@ public final class EldenRingServerConfig {
                             FoundingRainOfStarsSpell.SPELL_SPELL_POWER_PER_LEVEL,
                             FoundingRainOfStarsSpell.SPELL_CAST_TIME_TICKS
                     ),
-                    ConfigSpecHelper.floating(builder, "spell_damage_per_spell_power", "每次雨幕结算伤害 = 法强 × 本系数。", FoundingRainOfStarsSpell.SPELL_DAMAGE_PER_SPELL_POWER, 0.0, 20.0),
-                    ConfigSpecHelper.integer(builder, "rain_drops_per_tick", "每 tick 落下的雨针数量。", FoundingRainOfStarsSpell.RAIN_DROPS_PER_TICK, 0, 64),
-                    ConfigSpecHelper.floating(builder, "rain_drop_fall_speed_blocks_per_tick", "雨针下落速度（方块/tick）。", FoundingRainOfStarsSpell.RAIN_DROP_FALL_SPEED_BLOCKS_PER_TICK, 0.05, 8.0),
-                    ConfigSpecHelper.integer(builder, "rain_zone_damage_interval_ticks", "雨幕伤害结算间隔（tick）。", FoundingRainOfStarsSpell.RAIN_ZONE_DAMAGE_INTERVAL_TICKS, 1, 200),
-                    ConfigSpecHelper.floating(builder, "overhead_cloud_radius_blocks", "头顶雨云水平半径（方块）。", FoundingRainOfStarsSpell.OVERHEAD_CLOUD_RADIUS_BLOCKS, 0.5, 32.0),
-                    ConfigSpecHelper.integer(builder, "overhead_cloud_lifetime_ticks", "雨云寿命（tick）。", FoundingRainOfStarsSpell.OVERHEAD_CLOUD_LIFETIME_TICKS, 1, 2000)
+                    ConfigSpecHelper.floating(builder, "spell_damage_per_spell_power", "每次落区脉冲伤害 = 法强 × 本系数。", FoundingRainOfStarsSpell.SPELL_DAMAGE_PER_SPELL_POWER, 0.0, 20.0),
+                    ConfigSpecHelper.integer(builder, "rain_particles_per_tick", "每个服务端 tick 刷出的下落粒子针数（不用实体）。", FoundingRainOfStarsSpell.RAIN_PARTICLES_PER_TICK, 0, 64),
+                    ConfigSpecHelper.integer(builder, "rain_zone_damage_interval_ticks", "落区伤害结算间隔（tick）。", FoundingRainOfStarsSpell.RAIN_ZONE_DAMAGE_INTERVAL_TICKS, 1, 200),
+                    ConfigSpecHelper.integer(builder, "rain_duration_ticks", "落雨阶段时长（tick），不含约 1 秒的聚云预警。", FoundingRainOfStarsSpell.RAIN_DURATION_TICKS, 1, 1200),
+                    ConfigSpecHelper.floating(builder, "zone_radius_blocks", "落区半径（方块）。", FoundingRainOfStarsSpell.ZONE_RADIUS_BLOCKS, 0.5, 32.0)
             );
             builder.pop();
             return values;
@@ -980,11 +976,10 @@ public final class EldenRingServerConfig {
             FoundingRainOfStarsSpell.SPELL_SPELL_POWER_PER_LEVEL = read(book.spellPowerPerLevel).floatValue();
             FoundingRainOfStarsSpell.SPELL_CAST_TIME_TICKS = read(book.castTimeTicks);
             FoundingRainOfStarsSpell.SPELL_DAMAGE_PER_SPELL_POWER = read(damagePerSpellPower).floatValue();
-            FoundingRainOfStarsSpell.RAIN_DROPS_PER_TICK = read(rainDropsPerTick);
-            FoundingRainOfStarsSpell.RAIN_DROP_FALL_SPEED_BLOCKS_PER_TICK = read(rainDropFallSpeed).floatValue();
+            FoundingRainOfStarsSpell.RAIN_PARTICLES_PER_TICK = read(rainParticlesPerTick);
             FoundingRainOfStarsSpell.RAIN_ZONE_DAMAGE_INTERVAL_TICKS = read(rainZoneDamageIntervalTicks);
-            FoundingRainOfStarsSpell.OVERHEAD_CLOUD_RADIUS_BLOCKS = read(overheadCloudRadiusBlocks);
-            FoundingRainOfStarsSpell.OVERHEAD_CLOUD_LIFETIME_TICKS = read(overheadCloudLifetimeTicks);
+            FoundingRainOfStarsSpell.RAIN_DURATION_TICKS = read(rainDurationTicks);
+            FoundingRainOfStarsSpell.ZONE_RADIUS_BLOCKS = read(zoneRadiusBlocks);
         }
     }
 
@@ -1664,7 +1659,7 @@ public final class EldenRingServerConfig {
                             "一直没有敌人时跟手多久后消失（tick）。20 tick = 1 秒。",
                             seed.hoverLifetimeTicks,
                             20,
-                            2400
+                            600
                     ),
                     HomingFlightKeys.define(builder, new HomingSeed(
                             seed.baseMana,

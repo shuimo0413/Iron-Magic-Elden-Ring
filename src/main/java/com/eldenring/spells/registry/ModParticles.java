@@ -230,6 +230,10 @@ public final class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> STAR_STREAK =
             PARTICLE_TYPES.register("star_streak", () -> new SimpleParticleType(false));
 
+    /** 创星雨垂直下落的短线雨针。 */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> FOUNDING_RAIN_NEEDLE =
+            PARTICLE_TYPES.register("founding_rain_needle", () -> new SimpleParticleType(true));
+
     /** 微星团。 */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> STAR_CLUSTER =
             PARTICLE_TYPES.register("star_cluster", () -> new SimpleParticleType(false));

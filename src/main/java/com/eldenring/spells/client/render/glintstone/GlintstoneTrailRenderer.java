@@ -157,6 +157,25 @@ public final class GlintstoneTrailRenderer {
                 255
         );
 
+        // 叠一条更窄的冷白中心脊；它不改变外轮廓，只在高速飞行时提供“切开的晶体”高光。
+        putRibbonLayer(
+                coreConsumer,
+                poseMatrix,
+                renderOriginWorld,
+                renderPoints,
+                sideDirections,
+                cumulativeDistances,
+                totalLengthBlocks,
+                trailStyle.tailHalfWidthBlocks() * 0.13f,
+                trailStyle.headHalfWidthBlocks() * 0.18f,
+                1.0f,
+                0.0f,
+                Math.min(255, unpackRed(coreColorArgb) + 38),
+                Math.min(255, unpackGreen(coreColorArgb) + 34),
+                Math.min(255, unpackBlue(coreColorArgb) + 20),
+                185
+        );
+
         // 第二道纤细亮线嵌在光带中心，形成宝石折射般的高光，不扩大外轮廓。
         putRibbonLayer(
                 translucentConsumer,
@@ -200,8 +219,9 @@ public final class GlintstoneTrailRenderer {
     }
 
     /**
-     * 在辉石飞弹连续光轨上叠加稀疏的方形像素碎光，让柔和拖尾保留 Minecraft 像素材质感。
-     * 像素块沿真实曲线等距采样，不改变轨迹、历史点或弹头运动。
+     * 在连续光轨外缘构造阶梯式晶体切面，并叠加少量方形与菱形碎晶。
+     * <p>
+     * 采样严格受顶点预算限制；不生成粒子，连续 ribbon 仍负责主体发光与深度表现。
      *
      * @param poseStack 当前弹道渲染姿态，不允许为 null
      * @param bufferSource 当前帧顶点缓冲，不允许为 null
@@ -210,8 +230,8 @@ public final class GlintstoneTrailRenderer {
      * @param cameraWorld 当前相机世界坐标，不允许为 null
      * @param historyWorldPositions 最旧到最新的历史轨迹点，不允许为 null
      * @param trailStyle 当前辉石光轨宽度样式，不允许为 null
-     * @param glowColorArgb 像素碎光主色
-     * @param coreColorArgb 像素碎光交替色
+     * @param glowColorArgb 晶体主色
+     * @param coreColorArgb 晶体交替色
      */
     public static void renderPixelTrailAccents(
             PoseStack poseStack,
@@ -240,21 +260,22 @@ public final class GlintstoneTrailRenderer {
         List<Vec3> sideDirections = buildStableSideDirections(renderPoints, cameraWorld);
         VertexConsumer pixelConsumer = bufferSource.getBuffer(GlintstoneTrailRenderTypes.TRANSLUCENT);
         Matrix4f poseMatrix = poseStack.last().pose();
-        float pixelHalfLength = 0.040f;
-        float pixelHalfWidth = Math.max(0.012f, trailStyle.headHalfWidthBlocks() * 0.26f);
-        double pixelSpacingBlocks = 0.34;
-        int pixelCount = Math.min(56, (int) (totalLengthBlocks / pixelSpacingBlocks));
+        float baseHalfWidth = Math.max(0.018f, trailStyle.headHalfWidthBlocks() * 0.34f);
+        double cellSpacingBlocks = 0.19;
+        int cellCount = Math.min(96, Math.max(2, (int) Math.ceil(totalLengthBlocks / cellSpacingBlocks)));
 
-        // 从旧尾向弹头排布短方片，限定数量以避免长距离弹道额外增加过多顶点。
-        for (int pixelIndex = 0; pixelIndex < pixelCount; pixelIndex++) {
-            double distanceAlongTrail = (pixelIndex + 0.5) * totalLengthBlocks / pixelCount;
-            int segmentIndex = findSegmentAtDistance(cumulativeDistances, distanceAlongTrail);
+        // 每格由中心脊与交错侧翼构成，形成沿曲线推进的像素阶梯轮廓。
+        for (int cellIndex = 0; cellIndex < cellCount; cellIndex++) {
+            double startDistance = totalLengthBlocks * cellIndex / cellCount;
+            double endDistance = totalLengthBlocks * (cellIndex + 1) / cellCount;
+            double centerDistance = (startDistance + endDistance) * 0.5;
+            int segmentIndex = findSegmentAtDistance(cumulativeDistances, centerDistance);
             Vec3 segmentStart = renderPoints.get(segmentIndex);
             Vec3 segmentEnd = renderPoints.get(segmentIndex + 1);
             double segmentLength = cumulativeDistances[segmentIndex + 1] - cumulativeDistances[segmentIndex];
             float segmentProgress = segmentLength <= 1.0e-8
                     ? 0.0f
-                    : (float) ((distanceAlongTrail - cumulativeDistances[segmentIndex]) / segmentLength);
+                    : (float) ((centerDistance - cumulativeDistances[segmentIndex]) / segmentLength);
             Vec3 center = segmentStart.lerp(segmentEnd, Mth.clamp(segmentProgress, 0.0f, 1.0f))
                     .subtract(renderOriginWorld);
             Vec3 tangent = segmentEnd.subtract(segmentStart);
@@ -262,18 +283,28 @@ public final class GlintstoneTrailRenderer {
                 continue;
             }
             tangent = tangent.normalize();
-            Vec3 side = sideDirections.get(segmentIndex).scale(pixelHalfWidth);
-            Vec3 along = tangent.scale(pixelHalfLength);
-            int color = (pixelIndex & 1) == 0 ? glowColorArgb : coreColorArgb;
-            float tailFade = Mth.clamp((float) (distanceAlongTrail / totalLengthBlocks) * 1.30f, 0.20f, 0.82f);
-            int alpha = Math.round(unpackAlpha(color) * tailFade);
-            int red = unpackRed(color);
-            int green = unpackGreen(color);
-            int blue = unpackBlue(color);
-
+            Vec3 sideDirection = sideDirections.get(segmentIndex);
+            float progress = (float) (centerDistance / totalLengthBlocks);
+            float taper = Mth.lerp(progress, 0.58f, 1.0f);
+            float halfLength = (float) Math.max(0.025, (endDistance - startDistance) * 0.48);
+            float halfWidth = baseHalfWidth * taper * ((cellIndex % 4 == 0) ? 1.32f : 1.0f);
+            Vec3 along = tangent.scale(halfLength);
+            Vec3 side = sideDirection.scale(halfWidth);
+            int color = (cellIndex % 3 == 1) ? coreColorArgb : glowColorArgb;
+            float fade = Mth.clamp(progress * 1.25f, 0.16f, 0.92f);
+            int alpha = Math.round(unpackAlpha(color) * fade);
             putPixelQuad(pixelConsumer, poseMatrix, center.subtract(along).subtract(side),
                     center.add(along).subtract(side), center.add(along).add(side), center.subtract(along).add(side),
-                    red, green, blue, alpha);
+                    unpackRed(color), unpackGreen(color), unpackBlue(color), alpha);
+
+            // 交替侧翼切成亮暗面，保持有限色板而不增加额外绘制批次。
+            Vec3 shardCenter = center.add(sideDirection.scale((cellIndex % 2 == 0 ? 1.0 : -1.0) * halfWidth * 1.45f));
+            Vec3 diamondAlong = tangent.scale(halfLength * 0.52f);
+            Vec3 diamondSide = sideDirection.scale(halfWidth * 0.72f);
+            int facetColor = (cellIndex % 2 == 0) ? coreColorArgb : glowColorArgb;
+            putPixelQuad(pixelConsumer, poseMatrix, shardCenter.subtract(diamondAlong),
+                    shardCenter.subtract(diamondSide), shardCenter.add(diamondAlong), shardCenter.add(diamondSide),
+                    unpackRed(facetColor), unpackGreen(facetColor), unpackBlue(facetColor), Math.round(alpha * 0.78f));
         }
     }
 

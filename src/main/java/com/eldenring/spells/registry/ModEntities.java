@@ -175,7 +175,7 @@ public final class ModEntities {
             );
 
     /**
-     * 创星雨时序实体：不可见，升空节拍 + 钉雨云 + 从云层抽雨针。
+     * 创星雨时序实体：不可见，位置即云心；驱动聚云预警、地面光圈与落星批次。
      */
     public static final DeferredHolder<EntityType<?>, EntityType<FoundingRainOfStarsEntity>> FOUNDING_RAIN_OF_STARS =
             ENTITIES.register("founding_rain_of_stars", () ->
@@ -187,7 +187,7 @@ public final class ModEntities {
             );
 
     /**
-     * 创星雨雨针：细碰撞箱，视觉完全靠曲线光带。
+     * 创星雨落星：细碰撞箱，视觉完全靠曲线光带；撞敌或落地时爆开一小圈。
      */
     public static final DeferredHolder<EntityType<?>, EntityType<FoundingRainDropEntity>> FOUNDING_RAIN_DROP =
             ENTITIES.register("founding_rain_drop", () ->

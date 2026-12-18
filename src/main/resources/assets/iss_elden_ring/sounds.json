@@ -4,7 +4,7 @@
     "sounds": [
       {
         "name": "iss_elden_ring:spell_cast",
-        "volume": 1.0,
+        "volume": 0.85,
         "pitch": 1.0,
         "attenuation_distance": 16
       }
@@ -15,7 +15,7 @@
     "sounds": [
       {
         "name": "iss_elden_ring:spell_cast_start",
-        "volume": 1.0,
+        "volume": 0.85,
         "pitch": 1.0,
         "attenuation_distance": 16
       }

@@ -328,6 +328,11 @@ public class SpiralShardProjectile extends AbstractGlintstoneProjectile {
                 && nearestBlockHit.getType() != HitResult.Type.MISS
                 && !NeoForge.EVENT_BUS.post(new ProjectileImpactEvent(this, nearestBlockHit)).isCanceled()) {
             onHit(nearestBlockHit);
+            // 本弹体关闭基类方块碰撞分发；接受命中后以真实碰撞点补发一次特效。
+            if (!level().isClientSide) {
+                Vec3 impactLocation = nearestBlockHit.getLocation();
+                impactParticles(impactLocation.x, impactLocation.y, impactLocation.z);
+            }
         }
     }
 

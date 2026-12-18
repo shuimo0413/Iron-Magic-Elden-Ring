@@ -19,17 +19,17 @@ public record GlintstoneTrailStyle(
     /**
      * 光束外层相对内层光芯的半宽倍率。调大 → 外辉光更胖。
      */
-    public static final float BEAM_OUTER_WIDTH_SCALE = 1.85f;
+    public static final float BEAM_OUTER_WIDTH_SCALE = 2.05f;
 
     /**
      * 光束外层相对内层的不透明度倍率（叠在法术颜色 alpha 上）。
      */
-    public static final float BEAM_OUTER_ALPHA_SCALE = 0.48f;
+    public static final float BEAM_OUTER_ALPHA_SCALE = 0.42f;
 
     /**
      * 帚星额外外雾带相对头部半宽的倍率。调大 → 彗尾更蓬。
      */
-    public static final float BEAM_EXTRA_VEIL_WIDTH_SCALE = 3.55f;
+    public static final float BEAM_EXTRA_VEIL_WIDTH_SCALE = 3.90f;
 
     /**
      * 额外外雾带不透明度倍率（叠在 glow alpha 上）。

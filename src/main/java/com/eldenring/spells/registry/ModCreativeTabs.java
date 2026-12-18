@@ -80,10 +80,9 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.GLINTSTONE_UPGRADE_ORB.get());
                         output.accept(ModItems.ORIGIN_CRYSTAL.get());
                         output.accept(ModItems.ORIGIN_POTION.get());
-                        // 灵药圣杯瓶与露滴
-                        output.accept(ModItems.PHYSICK_FLASK.get());
-                        // 下个版本暂不更新露滴；注册与创造栏入口均暂时注释保留。
+                        // 灵药圣杯瓶与露滴未完成：注册与创造栏入口均暂时注释保留。
                         /*
+                        output.accept(ModItems.PHYSICK_FLASK.get());
                         output.accept(ModItems.BLUE_SECRET_TEAR.get());
                         output.accept(ModItems.FIRE_PIERCING_TEAR.get());
                         output.accept(ModItems.LIGHTNING_PIERCING_TEAR.get());

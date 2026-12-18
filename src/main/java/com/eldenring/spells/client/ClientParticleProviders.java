@@ -8,6 +8,7 @@ import com.eldenring.spells.particle.cometazur.CometAzurJetEmitterParticle;
 import com.eldenring.spells.particle.cometazur.CometAzurShockwaveAccentParticle;
 import com.eldenring.spells.particle.cometazur.CometAzurShockwaveDiscParticle;
 import com.eldenring.spells.particle.cometazur.CometAzurVortexParticle;
+import com.eldenring.spells.particle.foundingrain.FoundingRainNeedleParticle;
 import com.eldenring.spells.particle.foundingrain.NebulaCloudParticle;
 import com.eldenring.spells.particle.foundingrain.OverheadNebulaAccentParticle;
 import com.eldenring.spells.particle.foundingrain.StarAscentParticle;
@@ -82,6 +83,7 @@ public final class ClientParticleProviders {
         event.registerSpriteSet(ModParticles.VIOLET_SHARD.get(), sprites -> new StarRiverParticle.Provider(sprites, StarRiverParticle.Kind.SHARD));
         event.registerSpriteSet(ModParticles.ABYSS_FLARE.get(), sprites -> new StarRiverParticle.Provider(sprites, StarRiverParticle.Kind.FLARE));
         event.registerSpriteSet(ModParticles.STAR_STREAK.get(), sprites -> new StarRiverParticle.Provider(sprites, StarRiverParticle.Kind.STREAK));
+        event.registerSpriteSet(ModParticles.FOUNDING_RAIN_NEEDLE.get(), FoundingRainNeedleParticle.Provider::new);
         event.registerSpriteSet(ModParticles.STAR_CLUSTER.get(), sprites -> new StarRiverParticle.Provider(sprites, StarRiverParticle.Kind.CLUSTER));
         event.registerSpriteSet(ModParticles.ECLIPSE_RING.get(), sprites -> new StarRiverParticle.Provider(sprites, StarRiverParticle.Kind.RING));
         event.registerSpriteSet(ModParticles.TWIN_DUST.get(), sprites -> new StarRiverParticle.Provider(sprites, StarRiverParticle.Kind.DUST));

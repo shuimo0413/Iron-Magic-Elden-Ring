@@ -1,7 +1,5 @@
 package com.eldenring.spells.client.render;
 
-import com.eldenring.spells.spell.originGlintstone.FoundingRainOfStarsSpell;
-
 import com.eldenring.spells.entity.FoundingRainOfStarsEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -20,14 +18,20 @@ import org.joml.Matrix4f;
 import com.eldenring.spells.particle.foundingrain.FoundingRainFx;
 
 /**
- * 创星雨身前星云：水平贴天的一层软光面片（对照法环创星雨，不是一团球）。
+ * 创星雨落区上空的星云：水平贴天的一层软光面片（对照法环创星雨，不是一团球）。
  * <p>
- * 面片躺在 XZ 上朝下看，深紫/深蓝打底，亮丝加法叠在同一层；白色小星星仍走粒子。
+ * 实体位置就是云心。面片躺在 XZ 上朝下看，深紫/深蓝打底，亮丝加法叠在同一层；白色小星星仍走粒子。
+ * 布局按基准半径 {@link #REFERENCE_CLOUD_RADIUS_BLOCKS} 设计，实际按落区半径等比缩放。
  */
 public class FoundingRainNebulaRenderer extends EntityRenderer<FoundingRainOfStarsEntity> {
 
     /**
-     * 本地坐标：X 沿施法者右方，Z 沿水平前方，Y 向上。单位方块。
+     * {@link #BLOBS} 布局所对应的落区半径（方块）。实际半径与它的比值就是整片云的缩放。
+     */
+    private static final float REFERENCE_CLOUD_RADIUS_BLOCKS = 5.0f;
+
+    /**
+     * 本地坐标：X 向东，Z 向南，Y 向上，原点是云心。单位方块（缩放前）。
      */
     private record Blob(
             float localRightBlocks,
@@ -73,11 +77,9 @@ public class FoundingRainNebulaRenderer extends EntityRenderer<FoundingRainOfSta
             double cameraY,
             double cameraZ
     ) {
-        if (!entity.isOverheadCloudActive()) {
-            return super.shouldRender(entity, frustum, cameraX, cameraY, cameraZ);
-        }
-        Vec3 cloudCenter = entity.overheadCloudCenter();
-        double pad = FoundingRainOfStarsSpell.OVERHEAD_CLOUD_RADIUS_BLOCKS + 3.0;
+        Vec3 cloudCenter = entity.position();
+        // 云面片比落区半径大一圈（软边 + 旋转），剔除盒要留足余量。
+        double pad = entity.zoneRadiusBlocks() * 1.5 + 3.0;
         double sheetPad = FoundingRainFx.OVERHEAD_CLOUD_SHEET_THICKNESS_BLOCKS + 1.2;
         AABB cloudBox = new AABB(
                 cloudCenter.x - pad,
@@ -99,52 +101,26 @@ public class FoundingRainNebulaRenderer extends EntityRenderer<FoundingRainOfSta
             MultiBufferSource bufferSource,
             int packedLight
     ) {
-        if (!entity.isOverheadCloudActive()) {
-            return;
-        }
         float envelope = cloudFadeEnvelope(entity, partialTick);
         if (envelope <= 0.01f) {
             return;
         }
 
-        Vec3 entityPosition = entity.getPosition(partialTick);
-        Vec3 cloudCenter = entity.overheadCloudCenter();
-        float yawRadians = entity.overheadCloudYawRadians();
-        float cosYaw = Mth.cos(yawRadians);
-        float sinYaw = Mth.sin(yawRadians);
+        // 渲染原点就是实体位置 = 云心，所以每片面片只需要相对云心的偏移。
+        float cloudScale = entity.zoneRadiusBlocks() / REFERENCE_CLOUD_RADIUS_BLOCKS;
         float ageTicks = entity.tickCount + partialTick;
 
         VertexConsumer bodyConsumer = bufferSource.getBuffer(FoundingRainNebulaRenderTypes.BODY);
         for (Blob blob : BLOBS) {
             if (!blob.filament) {
-                renderBlob(
-                        poseStack,
-                        bodyConsumer,
-                        entityPosition,
-                        cloudCenter,
-                        cosYaw,
-                        sinYaw,
-                        ageTicks,
-                        envelope,
-                        blob
-                );
+                renderBlob(poseStack, bodyConsumer, cloudScale, ageTicks, envelope, blob);
             }
         }
 
         VertexConsumer filamentConsumer = bufferSource.getBuffer(FoundingRainNebulaRenderTypes.FILAMENT);
         for (Blob blob : BLOBS) {
             if (blob.filament) {
-                renderBlob(
-                        poseStack,
-                        filamentConsumer,
-                        entityPosition,
-                        cloudCenter,
-                        cosYaw,
-                        sinYaw,
-                        ageTicks,
-                        envelope,
-                        blob
-                );
+                renderBlob(poseStack, filamentConsumer, cloudScale, ageTicks, envelope, blob);
             }
         }
 
@@ -154,33 +130,22 @@ public class FoundingRainNebulaRenderer extends EntityRenderer<FoundingRainOfSta
     private void renderBlob(
             PoseStack poseStack,
             VertexConsumer consumer,
-            Vec3 entityPosition,
-            Vec3 cloudCenter,
-            float cosYaw,
-            float sinYaw,
+            float cloudScale,
             float ageTicks,
             float envelope,
             Blob blob
     ) {
-        // 水平前方 = (-sin, 0, cos)，右方 = (cos, 0, sin)
-        double worldX = cloudCenter.x
-                + blob.localRightBlocks * cosYaw
-                + blob.localForwardBlocks * -sinYaw;
-        double worldY = cloudCenter.y + blob.localUpBlocks;
-        double worldZ = cloudCenter.z
-                + blob.localRightBlocks * sinYaw
-                + blob.localForwardBlocks * cosYaw;
-
         poseStack.pushPose();
         poseStack.translate(
-                worldX - entityPosition.x,
-                worldY - entityPosition.y,
-                worldZ - entityPosition.z
+                blob.localRightBlocks * cloudScale,
+                blob.localUpBlocks,
+                blob.localForwardBlocks * cloudScale
         );
         // 先绕世界 Y 慢旋，再把默认 XY 四边形拍到 XZ，成为贴天的一层。
         poseStack.mulPose(Axis.YP.rotationDegrees(ageTicks * blob.spinDegreesPerTick));
         poseStack.mulPose(Axis.XP.rotationDegrees(90.0f));
-        poseStack.scale(blob.halfSizeBlocks, blob.halfSizeBlocks, blob.halfSizeBlocks);
+        float halfSizeBlocks = blob.halfSizeBlocks * cloudScale;
+        poseStack.scale(halfSizeBlocks, halfSizeBlocks, halfSizeBlocks);
 
         int alpha = Mth.clamp(Math.round(blob.peakAlpha * envelope), 0, 255);
         Matrix4f poseMatrix = poseStack.last().pose();
@@ -241,11 +206,12 @@ public class FoundingRainNebulaRenderer extends EntityRenderer<FoundingRainOfSta
     }
 
     /**
-     * 雨云从出现到消失的透明度包络。单位：相对 {@link FoundingRainFx#overheadCloudSpawnTick()}。
+     * 雨云从出现到消失的透明度包络：出生起淡入，寿命最后一段淡出。
+     * 寿命由服务端同步，客户端不依赖本地 toml。
      */
     private static float cloudFadeEnvelope(FoundingRainOfStarsEntity entity, float partialTick) {
-        float cloudAgeTicks = entity.tickCount + partialTick - FoundingRainFx.overheadCloudSpawnTick();
-        float lifetimeTicks = FoundingRainOfStarsSpell.OVERHEAD_CLOUD_LIFETIME_TICKS;
+        float cloudAgeTicks = entity.tickCount + partialTick;
+        float lifetimeTicks = entity.lifetimeTicks();
         if (cloudAgeTicks < 0.0f || cloudAgeTicks > lifetimeTicks) {
             return 0.0f;
         }

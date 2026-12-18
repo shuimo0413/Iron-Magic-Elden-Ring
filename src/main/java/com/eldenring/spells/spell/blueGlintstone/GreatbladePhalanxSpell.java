@@ -73,7 +73,7 @@ public class GreatbladePhalanxSpell extends EldenRingAbstractSpell {
     /**
      * 一直没有敌人时跟手多久后自行消失（tick）。20 tick = 1 秒。
      */
-    public static int HOVER_LIFETIME_TICKS = 200;
+    public static int HOVER_LIFETIME_TICKS = 600;
 
     /**
      * 射出后飞行速度（方块/tick）。大剑略慢于辉剑，更容易看见飞过去。
@@ -87,8 +87,7 @@ public class GreatbladePhalanxSpell extends EldenRingAbstractSpell {
 
     /**
      * 射出后最大射程（方块，按飞行路径长度；跟手阶段不计）。飞满后消失。
-     * 铁魔法 300 tick 硬寿命从生成起算：跟手最久 {@link #HOVER_LIFETIME_TICKS} 后才射时
-     * 只剩约 (300 − 200) × 0.70 ≈ 70 格，射程不要超过这个值。
+     * 射出后沿用铁魔法原生 300 tick 寿命；悬停阶段不消耗飞行寿命。
      */
     public static double PROJECTILE_MAX_RANGE_BLOCKS = 50.0;
 

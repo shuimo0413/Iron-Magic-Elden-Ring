@@ -3,11 +3,12 @@ package com.eldenring.spells.registry;
 import com.eldenring.spells.EldenRingSpellsMod;
 import com.eldenring.spells.item.*;
 import com.eldenring.spells.config.EldenRingServerConfig;
-import com.eldenring.spells.item.physick.PhysickFlaskItem;
-import com.eldenring.spells.item.physick.tears.BlueSecretTear;
-import com.eldenring.spells.item.physick.tears.FirePiercingTear;
-import com.eldenring.spells.item.physick.tears.HolyPiercingTear;
-import com.eldenring.spells.item.physick.tears.LightningPiercingTear;
+// 灵药圣杯瓶 / 露滴暂未注册；恢复注册时取消注释下列 import。
+// import com.eldenring.spells.item.physick.PhysickFlaskItem;
+// import com.eldenring.spells.item.physick.tears.BlueSecretTear;
+// import com.eldenring.spells.item.physick.tears.FirePiercingTear;
+// import com.eldenring.spells.item.physick.tears.HolyPiercingTear;
+// import com.eldenring.spells.item.physick.tears.LightningPiercingTear;
 import com.eldenring.spells.item.talisman.MageSphereItem;
 import com.eldenring.spells.item.talisman.PrimalGlintstoneBladeItem;
 import io.redspace.ironsspellbooks.api.registry.AttributeRegistry;
@@ -407,13 +408,13 @@ public final class ModItems {
             () -> new OriginPotionItem(new Item.Properties().stacksTo(16))
     );
 
-    /**
-     * 灵药圣杯瓶：Shift+右键装填最多两颗露滴，普通右键饮用。
-     */
+    // 灵药圣杯瓶未完成：保留实现，暂时注释注册，避免物品进入注册表 / 创造栏。
+    /*
     public static final DeferredItem<Item> PHYSICK_FLASK = ITEMS.register(
             "physick_flask",
             () -> new PhysickFlaskItem(new Item.Properties().rarity(Rarity.RARE))
     );
+    */
 
     // 下个版本暂不更新灵药露滴；保留实现，暂时注释注册，避免物品进入注册表。
     /*

@@ -340,12 +340,19 @@ public class MagicGlintbladeEntity extends AbstractMagicProjectile {
         }
         setDeltaMovement(Vec3.ZERO);
         this.noPhysics = true;
-        super.tick();
+        tickHoverProjectileBase();
         snapHoverFollowPose();
         applyLockedHoverRotation();
         if (!level().isClientSide && shouldLaunchNow()) {
             launchTowardTargetOrLook();
         }
+    }
+
+    /**
+     * 悬停阶段执行父弹道 tick。普通魔法辉剑保留原始 tickCount 语义。
+     */
+    protected void tickHoverProjectileBase() {
+        super.tick();
     }
 
     /**
@@ -453,6 +460,7 @@ public class MagicGlintbladeEntity extends AbstractMagicProjectile {
         }
         this.noPhysics = false;
         this.launchedAtTick = tickCount;
+        tickCount = 0;
         entityData.set(DATA_LAUNCHED, true);
         shoot(shootDirection);
         float yawDegrees = (float) (Mth.atan2(shootDirection.x, shootDirection.z) * Mth.RAD_TO_DEG);

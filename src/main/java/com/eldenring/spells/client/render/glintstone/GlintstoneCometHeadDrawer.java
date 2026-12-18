@@ -223,6 +223,21 @@ public final class GlintstoneCometHeadDrawer {
                 alpha
         );
 
+        // 细小的中心辉光把弹头从“有颜色的贴图”提升为有能量密度的晶核。
+        // 该层只占主光晕约 60%，避免普通魔砾在白天场景中糊成一团。
+        renderGlowShell(
+                poseStack,
+                bufferSource,
+                entityRenderDispatcher,
+                visualStyle,
+                pulseScale * 0.58f + Mth.sin(age * 0.72f) * 0.025f,
+                -age * visualStyle.glowSpinDegreesPerTick() * 1.65f,
+                Math.min(255, red + 24),
+                Math.min(255, green + 22),
+                Math.min(255, blue + 12),
+                Math.min(255, Math.round(alpha * 1.18f))
+        );
+
         // 内层光晕的深度代理：只留贴图中心够实的一团，光影下弹头不会只剩一粒晶核。
         poseStack.pushPose();
         poseStack.scale(pulseScale, pulseScale, pulseScale);
@@ -299,6 +314,12 @@ public final class GlintstoneCometHeadDrawer {
         putGlowQuad(glowConsumer, poseStack.last().pose(), red, green, blue, alpha, 0.0f);
         poseStack.mulPose(Axis.YP.rotationDegrees(90.0f));
         putGlowQuad(glowConsumer, poseStack.last().pose(), red, green, blue, (int) (alpha * 0.75f), 0.0f);
+        // 第三张窄面片强化飞行方向上的“切面高光”，比继续放大球形光晕更有晶体感。
+        poseStack.scale(0.42f, 0.42f, 1.0f);
+        poseStack.mulPose(Axis.ZP.rotationDegrees(35.0f));
+        putGlowQuad(glowConsumer, poseStack.last().pose(),
+                Math.min(255, red + 18), Math.min(255, green + 18), Math.min(255, blue + 18),
+                (int) (alpha * 0.54f), 0.002f);
     }
 
     /**
