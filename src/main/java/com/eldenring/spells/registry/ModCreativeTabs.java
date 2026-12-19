@@ -75,6 +75,15 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.GLINTSTONE_UPGRADE_ORB.get());
                         output.accept(ModItems.ORIGIN_CRYSTAL.get());
                         output.accept(ModItems.ORIGIN_POTION.get());
+                        // 灵药圣杯瓶与露滴未完成：注册与创造栏入口均暂时注释保留。
+                        /*
+                        output.accept(ModItems.PHYSICK_FLASK.get());
+                        output.accept(ModItems.BLUE_SECRET_TEAR.get());
+                        output.accept(ModItems.FIRE_PIERCING_TEAR.get());
+                        output.accept(ModItems.LIGHTNING_PIERCING_TEAR.get());
+                        output.accept(ModItems.HOLY_PIERCING_TEAR.get());
+                        */
+
                         output.accept(ModItems.ORIGIN_GLINTSTONE.get());
                         output.accept(ModItems.PRIMAL_GLINTSTONE_BLADE.get());
                         output.accept(ModItems.MAGE_SPHERE.get());
@@ -82,6 +91,9 @@ public final class ModCreativeTabs {
                             output.accept(set.crystalBlock.get());
                             output.accept(set.cluster.get());
                         }
+                        // 黄金树树叶
+                        output.accept(ModItems.GOLDEN_TREE_LEAVES.get());
+                        // 魔法之境生成器
                         output.accept(ModItems.TERRA_MAGICA_GENERATOR.get());
                         acceptAllScrollLevels(output, ModSpells.GLINTSTONE_PEBBLE);
                         acceptAllScrollLevels(output, ModSpells.SWIFT_GLINTSTONE_SHARD);
@@ -98,6 +110,7 @@ public final class ModCreativeTabs {
                         acceptAllScrollLevels(output, ModSpells.COMET);
                         acceptAllScrollLevels(output, ModSpells.SPIRAL_SHARD);
                         acceptAllScrollLevels(output, ModSpells.STARLIGHT);
+                        acceptAllScrollLevels(output, ModSpells.MAGIC_SHIELD);
                         acceptAllScrollLevels(output, ModSpells.TERRA_MAGICA);
                         acceptAllScrollLevels(output, ModSpells.COMET_AZUR);
                         acceptAllScrollLevels(output, ModSpells.GAVEL_OF_HAIMA);

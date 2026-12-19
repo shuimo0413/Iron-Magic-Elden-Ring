@@ -7,11 +7,8 @@ import com.eldenring.spells.client.render.FoundingRainDropRenderer;
 import com.eldenring.spells.client.render.FoundingRainNebulaRenderer;
 import com.eldenring.spells.client.render.StarlightRenderer;
 import com.eldenring.spells.client.render.TerraMagicaZoneRenderer;
-import com.eldenring.spells.client.render.carian.CarianGreatswordHandLayer;
-import com.eldenring.spells.client.render.moonblade.AdulasMoonbladeHandLayer;
+import com.eldenring.spells.client.render.carian.FloatingCarianSwordRenderer;
 import com.eldenring.spells.client.render.moonblade.AdulasMoonbladeWaveRenderer;
-import com.eldenring.spells.client.render.carian.CarianPiercerHandLayer;
-import com.eldenring.spells.client.render.carian.CarianSlicerHandLayer;
 import com.eldenring.spells.client.render.carian.MagicGlintbladeModels;
 import com.eldenring.spells.client.render.carian.MagicGlintbladeRenderer;
 import com.eldenring.spells.client.render.glintstone.GlintstoneArcRenderer;
@@ -27,10 +24,7 @@ import com.eldenring.spells.client.render.haima.HaimaCannonRenderer;
 import com.eldenring.spells.client.render.haima.HaimaGavelModels;
 import com.eldenring.spells.client.render.haima.HaimaGavelRenderer;
 import com.eldenring.spells.registry.ModEntities;
-import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.NoopRenderer;
-import net.minecraft.client.renderer.entity.player.PlayerRenderer;
-import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 /**
  * 实体 Renderer 与模型层注册。由 {@code EldenRingSpellsClient} 转发。
@@ -82,14 +76,20 @@ public final class ClientEntityRenderers {
         event.registerEntityRenderer(ModEntities.COMET.get(), GlintstoneProjectileRenderer::new);
         event.registerEntityRenderer(ModEntities.SPIRAL_SHARD.get(), SpiralShardRenderer::new);
         event.registerEntityRenderer(ModEntities.STARLIGHT.get(), StarlightRenderer::new);
+        event.registerEntityRenderer(ModEntities.MAGIC_SHIELD.get(),
+                com.eldenring.spells.client.render.MagicShieldRenderer::new);
         event.registerEntityRenderer(ModEntities.TERRA_MAGICA_ZONE.get(), TerraMagicaZoneRenderer::new);
         event.registerEntityRenderer(ModEntities.COMET_AZUR_JET.get(), CometAzurJetRenderer::new);
         event.registerEntityRenderer(ModEntities.GAVEL_OF_HAIMA.get(), HaimaGavelRenderer::new);
-        event.registerEntityRenderer(ModEntities.CARIAN_SLICER.get(), NoopRenderer::new);
-        event.registerEntityRenderer(ModEntities.CARIAN_GREATSWORD.get(), NoopRenderer::new);
-        event.registerEntityRenderer(ModEntities.ADULAS_MOONBLADE.get(), NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.CARIAN_SLICER.get(), context ->
+                new FloatingCarianSwordRenderer<>(context, FloatingCarianSwordRenderer.Style.CARIAN_SLICER));
+        event.registerEntityRenderer(ModEntities.CARIAN_GREATSWORD.get(), context ->
+                new FloatingCarianSwordRenderer<>(context, FloatingCarianSwordRenderer.Style.CARIAN_GREATSWORD));
+        event.registerEntityRenderer(ModEntities.ADULAS_MOONBLADE.get(), context ->
+                new FloatingCarianSwordRenderer<>(context, FloatingCarianSwordRenderer.Style.ADULAS_MOONBLADE));
         event.registerEntityRenderer(ModEntities.ADULAS_MOONBLADE_WAVE.get(), AdulasMoonbladeWaveRenderer::new);
-        event.registerEntityRenderer(ModEntities.CARIAN_PIERCER.get(), NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.CARIAN_PIERCER.get(), context ->
+                new FloatingCarianSwordRenderer<>(context, FloatingCarianSwordRenderer.Style.CARIAN_PIERCER));
         event.registerEntityRenderer(ModEntities.CANNON_OF_HAIMA.get(), HaimaCannonRenderer::new);
         event.registerEntityRenderer(ModEntities.MAGIC_GLINTBLADE.get(), MagicGlintbladeRenderer::new);
         event.registerEntityRenderer(ModEntities.PHALANX_GLINTBLADE.get(), MagicGlintbladeRenderer::new);
@@ -102,35 +102,5 @@ public final class ClientEntityRenderers {
         event.registerEntityRenderer(ModEntities.TWINSAGE_SCHOLAR.get(), AcademyScholarRenderer::new);
         event.registerEntityRenderer(ModEntities.LAZULI_SCHOLAR.get(), AcademyScholarRenderer::new);
         event.registerEntityRenderer(ModEntities.OLIVINUS_SCHOLAR.get(), AcademyScholarRenderer::new);
-    }
-
-    /**
-     * 宽/细手臂都挂迅剑层、大剑层和贯刺层。三层都继承 {@code PlayerItemInHandLayer}，
-     * PlayerAnimator 第一人称 pass 才不会把它滤掉。握点各自独立。
-     */
-    public static void addPlayerLayers(EntityRenderersEvent.AddLayers event) {
-        // 1.20.1 Forge 的 AddLayers 用 "default" / "slim" 字面量区分胳膊粗细；
-        // 1.21 才有的 PlayerSkin.Model 枚举在这里不存在，1.20.1 直接遍历 String。
-        for (String skinModel : event.getSkins()) {
-            EntityRenderer<? extends Player> renderer = event.getSkin(skinModel);
-            if (renderer instanceof PlayerRenderer playerRenderer) {
-                playerRenderer.addLayer(new CarianSlicerHandLayer(
-                        playerRenderer,
-                        event.getContext().getItemInHandRenderer()
-                ));
-                playerRenderer.addLayer(new CarianGreatswordHandLayer(
-                        playerRenderer,
-                        event.getContext().getItemInHandRenderer()
-                ));
-                playerRenderer.addLayer(new AdulasMoonbladeHandLayer(
-                        playerRenderer,
-                        event.getContext().getItemInHandRenderer()
-                ));
-                playerRenderer.addLayer(new CarianPiercerHandLayer(
-                        playerRenderer,
-                        event.getContext().getItemInHandRenderer()
-                ));
-            }
-        }
     }
 }

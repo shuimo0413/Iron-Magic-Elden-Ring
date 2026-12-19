@@ -1,60 +1,50 @@
 package com.eldenring.spells.entity;
 
-import com.eldenring.spells.spell.originGlintstone.FoundingRainOfStarsSpell;
-
 import com.eldenring.spells.particle.foundingrain.FoundingRainFx;
 import com.eldenring.spells.registry.ModEntities;
-import com.eldenring.spells.registry.ModSpells;
-import io.redspace.ironsspellbooks.damage.DamageSources;
-import net.minecraft.nbt.CompoundTag;
+import com.eldenring.spells.spell.combat.FoundingRainCombat;
+import com.eldenring.spells.spell.originGlintstone.FoundingRainOfStarsSpell;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
-
 /**
- * 创星雨时序实体：自身碰撞箱不可见，负责升空节拍、在出手瞬间钉死雨云圆心，并抽白紫雨针。
- * <p>
- * 圆心在构造时按施法者当时的头前偏移写入，之后玩家走动也不改。实体钉在圆心，不跟随施法者。
- * 雨针只负责画面；站在椭圆雨柱里的敌人由本实体按间隔结算伤害。
+ * 创星雨时序实体：整场星雨只有这一个实体，位置就是云心，驱动「聚云 → 粒子雨 → 散云」。
+ * <ol>
+ *   <li><b>聚云</b>（{@link FoundingRainFx#GATHER_TICKS}）：手边星云抽出光点升到云心；云淡入</li>
+ *   <li><b>落雨</b>（{@link FoundingRainOfStarsSpell#RAIN_DURATION_TICKS}）：每 tick 刷下落粒子针；
+ *       按间隔对落区圆柱内敌人脉冲结算</li>
+ *   <li><b>散云</b>（{@link FoundingRainFx#OVERHEAD_CLOUD_FADE_OUT_TICKS}）：不再出雨，云慢慢淡掉</li>
+ * </ol>
+ * 雨针<strong>不用</strong> {@link FoundingRainDropEntity}，避免密雨卡顿；视觉走粒子，伤害走
+ * {@link FoundingRainCombat#applyZonePulse}。云外观由 {@code FoundingRainNebulaRenderer} 绘制。
  */
 public class FoundingRainOfStarsEntity extends Projectile {
 
-    private static final EntityDataAccessor<Boolean> DATA_CLOUD_ACTIVE =
-            SynchedEntityData.defineId(FoundingRainOfStarsEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Float> DATA_CLOUD_X =
+    /** 落区半径（方块），同步给客户端画云。 */
+    private static final EntityDataAccessor<Float> DATA_ZONE_RADIUS_BLOCKS =
             SynchedEntityData.defineId(FoundingRainOfStarsEntity.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Float> DATA_CLOUD_Y =
-            SynchedEntityData.defineId(FoundingRainOfStarsEntity.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Float> DATA_CLOUD_Z =
-            SynchedEntityData.defineId(FoundingRainOfStarsEntity.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Float> DATA_CLOUD_YAW_DEGREES =
-            SynchedEntityData.defineId(FoundingRainOfStarsEntity.class, EntityDataSerializers.FLOAT);
+
+    /** 整场星雨寿命（tick），同步给客户端算云的淡入淡出。 */
+    private static final EntityDataAccessor<Integer> DATA_LIFETIME_TICKS =
+            SynchedEntityData.defineId(FoundingRainOfStarsEntity.class, EntityDataSerializers.INT);
+
+    /** 云心正下方的地面点，落区圆盘圆心。仅服务端用。 */
+    private Vec3 groundCenter = Vec3.ZERO;
+
+    /** 云层离地高度（方块）。仅服务端用。 */
+    private double cloudHeightBlocks;
+
+    /** 每次落区脉冲伤害。仅服务端用。 */
+    private float damagePerPulse;
 
     private int spawnedAscentMoteCount;
-    private boolean spawnedOverheadCloud;
-    /**
-     * 雨幕每次结算的伤害。由法术在生成本实体时写入，雨针不再各自判伤。
-     */
-    private float rainZoneDamagePerPulse;
-
-    /**
-     * 每个目标上次被这朵雨云打中的 tick。用来挡住同一红闪窗口里的第二次结算。
-     */
-    private final Map<UUID, Integer> lastRainDamageTickByTargetId = new HashMap<>();
+    private boolean spawnedCloudStars;
 
     public FoundingRainOfStarsEntity(
             EntityType<? extends FoundingRainOfStarsEntity> entityType,
@@ -66,73 +56,89 @@ public class FoundingRainOfStarsEntity extends Projectile {
         this.setInvisible(true);
     }
 
-    public FoundingRainOfStarsEntity(Level level, LivingEntity caster, float rainZoneDamagePerPulse) {
+    /**
+     * @param level             世界，不允许为 null
+     * @param caster            施法者，不允许为 null
+     * @param damagePerPulse    每次脉冲伤害
+     * @param groundCenter      落区圆心（地面点），不允许为 null
+     * @param cloudHeightBlocks 云层相对地面的高度；实体本身就放在云心
+     * @param zoneRadiusBlocks  落区半径
+     */
+    public FoundingRainOfStarsEntity(
+            Level level,
+            LivingEntity caster,
+            float damagePerPulse,
+            Vec3 groundCenter,
+            double cloudHeightBlocks,
+            double zoneRadiusBlocks
+    ) {
         this(ModEntities.FOUNDING_RAIN_OF_STARS.get(), level);
         setOwner(caster);
-        this.rainZoneDamagePerPulse = rainZoneDamagePerPulse;
-        // 出手瞬间就算死圆心：水平前方 + 眼上高度。后续 tick 不再用玩家当前位置重算。
-        Vec3 cloudCenter = FoundingRainFx.cloudCenterInFrontOf(caster);
-        setPos(cloudCenter);
-        this.entityData.set(DATA_CLOUD_X, (float) cloudCenter.x);
-        this.entityData.set(DATA_CLOUD_Y, (float) cloudCenter.y);
-        this.entityData.set(DATA_CLOUD_Z, (float) cloudCenter.z);
-        this.entityData.set(DATA_CLOUD_YAW_DEGREES, caster.getYRot());
+        this.damagePerPulse = damagePerPulse;
+        this.groundCenter = groundCenter;
+        this.cloudHeightBlocks = cloudHeightBlocks;
+        this.entityData.set(DATA_ZONE_RADIUS_BLOCKS, (float) zoneRadiusBlocks);
+        this.entityData.set(DATA_LIFETIME_TICKS, FoundingRainFx.zoneLifetimeTicks());
+        this.setPos(groundCenter.x, groundCenter.y + cloudHeightBlocks, groundCenter.z);
     }
 
-    public boolean isOverheadCloudActive() {
-        return this.entityData.get(DATA_CLOUD_ACTIVE);
+    /** 落区半径（方块），客户端画云用。 */
+    public float zoneRadiusBlocks() {
+        return this.entityData.get(DATA_ZONE_RADIUS_BLOCKS);
     }
 
-    public Vec3 overheadCloudCenter() {
-        return new Vec3(
-                this.entityData.get(DATA_CLOUD_X),
-                this.entityData.get(DATA_CLOUD_Y),
-                this.entityData.get(DATA_CLOUD_Z)
-        );
-    }
-
-    /**
-     * 星云横向铺开用的偏航（度 → 弧度）。取施法瞬间的水平朝向。
-     */
-    public float overheadCloudYawRadians() {
-        return this.entityData.get(DATA_CLOUD_YAW_DEGREES) * Mth.DEG_TO_RAD;
+    /** 整场星雨寿命（tick），客户端算云淡入淡出用。 */
+    public int lifetimeTicks() {
+        return this.entityData.get(DATA_LIFETIME_TICKS);
     }
 
     @Override
     public void tick() {
         baseTick();
-
-        Entity owner = getOwner();
-        if (!(owner instanceof LivingEntity caster) || !caster.isAlive() || caster.isRemoved()) {
-            discard();
-            return;
-        }
-
+        // 客户端只负责让 tickCount 走起来给 Renderer 用；逻辑与粒子全部在服务端。
         if (level().isClientSide) {
             return;
         }
 
-        maybeLaunchAscentMotes(caster);
-        maybeSpawnOverheadCloud();
-        maybeSpawnRainDrops(caster);
-        maybeApplyRainZoneDamage(caster);
-
-        if (tickCount >= FoundingRainFx.sequenceLifetimeTicks()) {
+        if (!(getOwner() instanceof LivingEntity caster) || !caster.isAlive() || caster.isRemoved()) {
             discard();
+            return;
         }
+        if (tickCount >= lifetimeTicks()) {
+            discard();
+            return;
+        }
+
+        tickGatherEffects(caster);
+        tickRain();
     }
 
     /**
-     * 等待结束后，在错峰窗口内把 {@link FoundingRainFx#ASCENT_MOTE_COUNT} 颗光点分批抽走。
+     * 聚云：云里撒星、手边光点升空。不再刷地面预警涟漪圈。
+     *
+     * @param caster 施法者，不允许为 null
+     */
+    private void tickGatherEffects(LivingEntity caster) {
+        if (!spawnedCloudStars) {
+            spawnedCloudStars = true;
+            FoundingRainFx.spawnOverheadStars(level(), position(), zoneRadiusBlocks());
+        }
+        maybeLaunchAscentMotes(caster);
+    }
+
+    /**
+     * 从手边星云里把光点错峰射向云心。
+     *
+     * @param caster 施法者，不允许为 null
      */
     private void maybeLaunchAscentMotes(LivingEntity caster) {
-        int launchDelayTicks = FoundingRainFx.ASCENT_LAUNCH_DELAY_TICKS;
+        int launchStartTick = FoundingRainFx.ASCENT_LAUNCH_DELAY_TICKS;
         int staggerWindowTicks = Math.max(1, FoundingRainFx.ASCENT_STAGGER_WINDOW_TICKS);
         int totalMoteCount = FoundingRainFx.ASCENT_MOTE_COUNT;
-        if (tickCount < launchDelayTicks || spawnedAscentMoteCount >= totalMoteCount) {
+        if (tickCount < launchStartTick || spawnedAscentMoteCount >= totalMoteCount) {
             return;
         }
-        int tickInWindow = tickCount - launchDelayTicks;
+        int tickInWindow = tickCount - launchStartTick;
         if (tickInWindow >= staggerWindowTicks) {
             return;
         }
@@ -141,241 +147,56 @@ public class FoundingRainOfStarsEntity extends Projectile {
         int remainingMoteCount = totalMoteCount - spawnedAscentMoteCount;
         int motesThisTick = Math.max(1, (remainingMoteCount + remainingWindowTicks - 1) / remainingWindowTicks);
         motesThisTick = Math.min(motesThisTick, remainingMoteCount);
-        FoundingRainFx.starRiverAscent(level(), caster, motesThisTick, overheadCloudCenter());
+        FoundingRainFx.starRiverAscent(level(), caster, motesThisTick, position());
         spawnedAscentMoteCount += motesThisTick;
     }
 
     /**
-     * 第一批光点到达汇聚点时点亮雨云。圆心在构造时已经写好，这里只把 {@code CLOUD_ACTIVE} 打开。
+     * 落雨：每 tick 刷粒子针；按间隔对落区脉冲结算。不播射出音、不生成雨针实体。
      */
-    private void maybeSpawnOverheadCloud() {
-        if (spawnedOverheadCloud || tickCount < FoundingRainFx.overheadCloudSpawnTick()) {
-            return;
-        }
-        spawnedOverheadCloud = true;
-        this.entityData.set(DATA_CLOUD_ACTIVE, true);
-        Vec3 cloudCenter = overheadCloudCenter();
-        FoundingRainFx.spawnOverheadStars(
-                level(),
-                cloudCenter,
-                this.entityData.get(DATA_CLOUD_YAW_DEGREES)
-        );
-        level().playSound(
-                null,
-                cloudCenter.x,
-                cloudCenter.y,
-                cloudCenter.z,
-                SoundEvents.AMETHYST_BLOCK_CHIME,
-                SoundSource.PLAYERS,
-                0.85f,
-                0.72f
-        );
-    }
-
-    /**
-     * 雨云钉住之后，在椭圆盘里错峰抽雨针往下掉。
-     * 雨点是独立实体：本实体结束后，已经落下的针仍会飞完或撞地。
-     */
-    private void maybeSpawnRainDrops(LivingEntity caster) {
-        if (!isOverheadCloudActive()) {
-            return;
-        }
-        if (tickCount < FoundingRainFx.rainStartTick()
-                || tickCount >= FoundingRainFx.rainEndTick()) {
+    private void tickRain() {
+        int rainAgeTicks = tickCount - FoundingRainFx.GATHER_TICKS;
+        if (rainAgeTicks < 0 || rainAgeTicks >= FoundingRainOfStarsSpell.RAIN_DURATION_TICKS) {
             return;
         }
 
-        Vec3 cloudCenter = overheadCloudCenter();
-        float yawRadians = overheadCloudYawRadians();
-        Vec3 right = new Vec3(Math.cos(yawRadians), 0.0, Math.sin(yawRadians));
-        Vec3 forward = new Vec3(-Math.sin(yawRadians), 0.0, Math.cos(yawRadians));
-        int dropsThisTick = FoundingRainOfStarsSpell.RAIN_DROPS_PER_TICK;
-        for (int dropIndex = 0; dropIndex < dropsThisTick; dropIndex++) {
-            Vec3 spawnPosition = sampleRainDropSpawnPosition(cloudCenter, right, forward);
-            if (spawnPosition == null) {
-                continue;
+        int needlesThisTick = Math.max(0, FoundingRainOfStarsSpell.RAIN_PARTICLES_PER_TICK);
+        if (rainAgeTicks % FoundingRainFx.FALLING_NEEDLE_SPAWN_INTERVAL_TICKS == 0) {
+            // 本 tick 刷出配置数量的下落粒子针
+            for (int needleIndex = 0; needleIndex < needlesThisTick; needleIndex++) {
+                FoundingRainFx.spawnFallingRainNeedle(level(), position(), groundCenter.y, zoneRadiusBlocks());
             }
-            spawnRainDrop(caster, spawnPosition);
         }
-    }
-
-    /**
-     * 在雨云椭圆盘内拒绝采样一个点；多次都落在盘外就放弃这一针，避免边角挤成方块雨。
-     */
-    private Vec3 sampleRainDropSpawnPosition(Vec3 cloudCenter, Vec3 right, Vec3 forward) {
-        double halfWidthBlocks = FoundingRainOfStarsSpell.OVERHEAD_CLOUD_RADIUS_BLOCKS;
-        double halfDepthBlocks = FoundingRainFx.OVERHEAD_CLOUD_FORWARD_HALF_BLOCKS;
-        for (int attemptIndex = 0; attemptIndex < 6; attemptIndex++) {
-            double alongRight = (random.nextDouble() * 2.0 - 1.0) * halfWidthBlocks;
-            double alongForward = (random.nextDouble() * 2.0 - 1.0) * halfDepthBlocks;
-            double radial01 = Math.sqrt(
-                    (alongRight / halfWidthBlocks) * (alongRight / halfWidthBlocks)
-                            + (alongForward / Math.max(0.2, halfDepthBlocks))
-                            * (alongForward / Math.max(0.2, halfDepthBlocks))
-            );
-            if (radial01 > 1.0) {
-                continue;
-            }
-            return cloudCenter
-                    .add(right.scale(alongRight))
-                    .add(forward.scale(alongForward))
-                    .add(0.0, -FoundingRainFx.RAIN_DROP_SPAWN_BELOW_CLOUD_BLOCKS, 0.0);
-        }
-        return null;
-    }
-
-    private void spawnRainDrop(LivingEntity caster, Vec3 spawnPosition) {
-        FoundingRainDropEntity rainDrop = new FoundingRainDropEntity(level(), caster);
-        double tiltSpread = FoundingRainFx.RAIN_DROP_TILT_HORIZONTAL_SPREAD;
-        Vec3 fallDirection = new Vec3(
-                (random.nextDouble() - 0.5) * 2.0 * tiltSpread,
-                -1.0,
-                (random.nextDouble() - 0.5) * 2.0 * tiltSpread
-        ).normalize();
-        rainDrop.setPos(
-                spawnPosition.x,
-                spawnPosition.y - rainDrop.getBbHeight() * 0.5,
-                spawnPosition.z
-        );
-        rainDrop.shoot(fallDirection);
-        float yawDegrees = (float) (Mth.atan2(fallDirection.x, fallDirection.z) * Mth.RAD_TO_DEG);
-        float pitchDegrees = (float) (Mth.atan2(fallDirection.y, fallDirection.horizontalDistance()) * Mth.RAD_TO_DEG);
-        rainDrop.setYRot(yawDegrees);
-        rainDrop.setXRot(pitchDegrees);
-        rainDrop.setDamage(0.0f);
-        level().addFreshEntity(rainDrop);
-    }
-
-    /**
-     * 椭圆雨柱内按目标分别结算。同一目标在无敌窗口内只打一次，避免红闪一次叠两下。
-     */
-    private void maybeApplyRainZoneDamage(LivingEntity caster) {
-        if (!isOverheadCloudActive()) {
-            return;
-        }
-        int rainStartTick = FoundingRainFx.rainStartTick();
-        if (tickCount < rainStartTick || tickCount >= FoundingRainFx.rainEndTick()) {
-            return;
-        }
+        // 雨幕期间在圆形落区内随机出现涟漪，不沿边缘排成固定警示环。
+        FoundingRainFx.spawnRandomGroundRipples(level(), groundCenter, zoneRadiusBlocks());
 
         int damageIntervalTicks = Math.max(1, FoundingRainOfStarsSpell.RAIN_ZONE_DAMAGE_INTERVAL_TICKS);
-        Vec3 cloudCenter = overheadCloudCenter();
-        double horizontalPadBlocks = Math.max(
-                FoundingRainOfStarsSpell.OVERHEAD_CLOUD_RADIUS_BLOCKS,
-                FoundingRainFx.OVERHEAD_CLOUD_FORWARD_HALF_BLOCKS
-        ) + 0.5;
-        AABB searchBox = new AABB(
-                cloudCenter.x - horizontalPadBlocks,
-                cloudCenter.y - FoundingRainFx.RAIN_DROP_MAXIMUM_TRAVEL_BLOCKS,
-                cloudCenter.z - horizontalPadBlocks,
-                cloudCenter.x + horizontalPadBlocks,
-                cloudCenter.y + 1.0,
-                cloudCenter.z + horizontalPadBlocks
-        );
-        var damageSource = ModSpells.FOUNDING_RAIN_OF_STARS.get().getDamageSource(this, caster);
-        for (LivingEntity target : level().getEntitiesOfClass(
-                LivingEntity.class,
-                searchBox,
-                candidate -> canRainDamageTarget(candidate, caster)
-        )) {
-            if (!isInsideRainColumn(target, cloudCenter)) {
-                continue;
-            }
-            if (!canApplyRainDamageThisTick(target, damageIntervalTicks)) {
-                continue;
-            }
-            DamageSources.applyDamage(target, rainZoneDamagePerPulse, damageSource);
-            lastRainDamageTickByTargetId.put(target.getUUID(), tickCount);
+        // 雨刚开始立刻结算一次，之后按间隔；避免站桩的人前半秒白站。
+        if (rainAgeTicks % damageIntervalTicks == 0) {
+            FoundingRainCombat.applyZonePulse(
+                    this,
+                    groundCenter,
+                    cloudHeightBlocks,
+                    zoneRadiusBlocks(),
+                    damagePerPulse
+            );
         }
-    }
-
-    /**
-     * 原版受伤后 {@code invulnerableTime} 约 20，前 10 tick 完全免伤。
-     * 雨幕自己也记一份间隔，两道门都过才结算。
-     */
-    private boolean canApplyRainDamageThisTick(LivingEntity target, int damageIntervalTicks) {
-        if (target.invulnerableTime > 10) {
-            return false;
-        }
-        Integer lastDamageTick = lastRainDamageTickByTargetId.get(target.getUUID());
-        return lastDamageTick == null || tickCount - lastDamageTick >= damageIntervalTicks;
-    }
-
-    private boolean canRainDamageTarget(LivingEntity target, LivingEntity caster) {
-        if (!target.isAlive() || target.isSpectator() || target == caster) {
-            return false;
-        }
-        return !caster.isAlliedTo(target) && !target.isAlliedTo(caster);
-    }
-
-    /**
-     * 水平落在雨云椭圆盘内，竖直夹在云层到下方 {@link FoundingRainFx#RAIN_DROP_MAXIMUM_TRAVEL_BLOCKS} 格之间。
-     */
-    private boolean isInsideRainColumn(LivingEntity target, Vec3 cloudCenter) {
-        AABB targetBox = target.getBoundingBox();
-        double rainBottomY = cloudCenter.y - FoundingRainFx.RAIN_DROP_MAXIMUM_TRAVEL_BLOCKS;
-        if (targetBox.maxY < rainBottomY || targetBox.minY > cloudCenter.y) {
-            return false;
-        }
-        double relativeX = targetBox.getCenter().x - cloudCenter.x;
-        double relativeZ = targetBox.getCenter().z - cloudCenter.z;
-        float yawRadians = overheadCloudYawRadians();
-        double alongRight = relativeX * Math.cos(yawRadians) + relativeZ * Math.sin(yawRadians);
-        double alongForward = relativeX * -Math.sin(yawRadians) + relativeZ * Math.cos(yawRadians);
-        double halfWidthBlocks = FoundingRainOfStarsSpell.OVERHEAD_CLOUD_RADIUS_BLOCKS;
-        double halfDepthBlocks = Math.max(0.2, FoundingRainFx.OVERHEAD_CLOUD_FORWARD_HALF_BLOCKS);
-        double normalizedRight = alongRight / halfWidthBlocks;
-        double normalizedForward = alongForward / halfDepthBlocks;
-        return (normalizedRight * normalizedRight) + (normalizedForward * normalizedForward) <= 1.0;
     }
 
     @Override
     protected void defineSynchedData() {
-        this.entityData.define(DATA_CLOUD_ACTIVE, false);
-        this.entityData.define(DATA_CLOUD_X, 0.0f);
-        this.entityData.define(DATA_CLOUD_Y, 0.0f);
-        this.entityData.define(DATA_CLOUD_Z, 0.0f);
-        this.entityData.define(DATA_CLOUD_YAW_DEGREES, 0.0f);
+        this.entityData.define(DATA_ZONE_RADIUS_BLOCKS, 4.0f);
+        this.entityData.define(DATA_LIFETIME_TICKS, 100);
     }
 
+    /** 一次性时序实体，不进存档。 */
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putInt("SpawnedAscentMoteCount", spawnedAscentMoteCount);
-        tag.putBoolean("SpawnedOverheadCloud", spawnedOverheadCloud);
-        tag.putBoolean("CloudActive", isOverheadCloudActive());
-        Vec3 cloudCenter = overheadCloudCenter();
-        tag.putFloat("CloudX", (float) cloudCenter.x);
-        tag.putFloat("CloudY", (float) cloudCenter.y);
-        tag.putFloat("CloudZ", (float) cloudCenter.z);
-        tag.putFloat("CloudYawDegrees", this.entityData.get(DATA_CLOUD_YAW_DEGREES));
-        tag.putFloat("RainZoneDamagePerPulse", rainZoneDamagePerPulse);
-    }
-
-    @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        this.spawnedAscentMoteCount = tag.getInt("SpawnedAscentMoteCount");
-        this.spawnedOverheadCloud = tag.getBoolean("SpawnedOverheadCloud");
-        this.entityData.set(DATA_CLOUD_ACTIVE, tag.getBoolean("CloudActive"));
-        this.entityData.set(DATA_CLOUD_X, tag.getFloat("CloudX"));
-        this.entityData.set(DATA_CLOUD_Y, tag.getFloat("CloudY"));
-        this.entityData.set(DATA_CLOUD_Z, tag.getFloat("CloudZ"));
-        this.entityData.set(DATA_CLOUD_YAW_DEGREES, tag.getFloat("CloudYawDegrees"));
-        if (tag.contains("RainZoneDamagePerPulse")) {
-            this.rainZoneDamagePerPulse = tag.getFloat("RainZoneDamagePerPulse");
-        } else {
-            this.rainZoneDamagePerPulse = tag.getFloat("DamagePerRainDrop");
-        }
-    }
-
-    @Override
-    public boolean isPickable() {
+    public boolean shouldBeSaved() {
         return false;
     }
 
     @Override
-    public boolean shouldBeSaved() {
+    public boolean isPickable() {
         return false;
     }
 }

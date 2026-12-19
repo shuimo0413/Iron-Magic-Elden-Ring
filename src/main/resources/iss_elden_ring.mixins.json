@@ -13,7 +13,6 @@
   ],
   "client": [
     "ScrollModelMixin",
-    "HideHeldItemDuringCarianSlicerMixin",
     "ScrollForgeScreenMixin",
     "ScrollForgeSpellCardAccessor",
     "ScreenRemoveWidgetInvoker",

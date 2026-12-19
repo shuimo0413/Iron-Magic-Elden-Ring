@@ -21,6 +21,7 @@ import com.eldenring.spells.entity.GlintstoneArcProjectile;
 import com.eldenring.spells.entity.GlintstoneCometProjectile;
 import com.eldenring.spells.entity.LorettaGreatbowProjectile;
 import com.eldenring.spells.entity.MagicGlintbladeEntity;
+import com.eldenring.spells.entity.MagicShieldEntity;
 import com.eldenring.spells.entity.PhalanxGlintbladeEntity;
 import com.eldenring.spells.entity.GlintstonePebbleProjectile;
 import com.eldenring.spells.entity.GlintstoneStarProjectile;
@@ -47,6 +48,19 @@ import net.minecraftforge.registries.DeferredRegister;
 public final class ModEntities {
     public static final DeferredRegister<EntityType<?>> ENTITIES =
             DeferredRegister.create(Registries.ENTITY_TYPE, EldenRingSpellsMod.MOD_ID);
+
+    /**
+     * 魔力护盾跟随实体：不写存档，客户端宽追踪以便盾片不断档。
+     */
+    public static final RegistryObject<EntityType<MagicShieldEntity>> MAGIC_SHIELD =
+            ENTITIES.register("magic_shield", () ->
+                    EntityType.Builder.<MagicShieldEntity>of(MagicShieldEntity::new, MobCategory.MISC)
+                            .sized(2.8f, 2.5f)
+                            .clientTrackingRange(64)
+                            .updateInterval(1)
+                            .noSave()
+                            .build(id("magic_shield"))
+            );
 
     /** 碰撞箱与铁魔法 Magic Missile（0.5×0.5）对齐，命中搜索盒不再偏小。 */
     public static final RegistryObject<EntityType<GlintstonePebbleProjectile>> GLINTSTONE_PEBBLE =
@@ -250,11 +264,12 @@ public final class ModEntities {
             );
 
     /**
-     * 彗星亚兹勒星河喷流：钉在施法者面前，视觉靠多层 ribbon，碰撞箱仅作追踪占位。
+     * 彗星亚兹勒星河喷流：每股从固定原点独立推进，不跨存档恢复。
      */
     public static final RegistryObject<EntityType<CometAzurJetEntity>> COMET_AZUR_JET =
             ENTITIES.register("comet_azur_jet", () ->
                     EntityType.Builder.<CometAzurJetEntity>of(CometAzurJetEntity::new, MobCategory.MISC)
+                            .noSave()
                             .sized(0.6f, 0.6f)
                             .clientTrackingRange(96)
                             .updateInterval(1)
@@ -286,7 +301,7 @@ public final class ModEntities {
             );
 
     /**
-     * 卡利亚迅剑：服务端斩击锚点，无渲染；跟施法者结算扇形伤害。
+     * 卡利亚迅剑：服务端斩击锚点，客户端绘制悬浮剑；跟施法者结算扇形伤害。
      */
     public static final RegistryObject<EntityType<CarianSlicerEntity>> CARIAN_SLICER =
             ENTITIES.register("carian_slicer", () ->
@@ -298,7 +313,7 @@ public final class ModEntities {
             );
 
     /**
-     * 卡利亚大剑：服务端斩击锚点，无渲染；跟施法者结算扇形伤害。
+     * 卡利亚大剑：服务端斩击锚点，客户端绘制悬浮剑；跟施法者结算扇形伤害。
      */
     public static final RegistryObject<EntityType<CarianGreatswordEntity>> CARIAN_GREATSWORD =
             ENTITIES.register("carian_greatsword", () ->
@@ -310,12 +325,7 @@ public final class ModEntities {
             );
 
     /**
-     * 卡利亚贯刺：服务端突刺锚点，无渲染；跟施法者结算扇形伤害。
-                                 .build(id("carian_greatsword"))
-            );
-
-    /**
-     * 亚杜拉的月光剑：服务端斩击锚点，无渲染；跟施法者结算扇形伤害并每刀射出剑气。
+     * 亚杜拉的月光剑：服务端斩击锚点，客户端绘制悬浮剑；跟施法者结算扇形伤害并每刀射出剑气。
      */
     public static final RegistryObject<EntityType<AdulasMoonbladeEntity>> ADULAS_MOONBLADE =
             ENTITIES.register("adulas_moonblade", () ->
@@ -339,7 +349,7 @@ public final class ModEntities {
             );
 
     /**
-     * 卡利亚贯刺：服务端突刺锚点，无渲染；跟施法者结算扇形伤害。
+     * 卡利亚贯刺：服务端突刺锚点，客户端绘制悬浮剑；跟施法者结算扇形伤害。
      */
     public static final RegistryObject<EntityType<CarianPiercerEntity>> CARIAN_PIERCER =
             ENTITIES.register("carian_piercer", () ->

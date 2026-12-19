@@ -57,9 +57,9 @@ public class GlintstoneCometSpell extends EldenRingAbstractSpell {
         public static float COMET_HEAD_BODY_SCALE_RADIAL = 0.70f;
         public static float COMET_HEAD_BODY_SCALE_ALONG = 1.70f;
         public static float COMET_HEAD_BODY_SCALE = COMET_HEAD_BODY_SCALE_RADIAL;
-        public static float COMET_HEAD_GLOW_SCALE = 1.35f;
+        public static float COMET_HEAD_GLOW_SCALE = 1.72f;
         public static float COMET_HEAD_GLOW_ALONG_FLIGHT_SCALE = 2.05f;
-        public static float COMET_HEAD_GLOW_PULSE_AMPLITUDE = 0.16f;
+        public static float COMET_HEAD_GLOW_PULSE_AMPLITUDE = 0.10f;
         public static float COMET_HEAD_GLOW_SPIN_DEGREES_PER_TICK = 13.0f;
 
         public static float COMET_HEAD_CORE_RED = 0.06f;
@@ -69,7 +69,7 @@ public class GlintstoneCometSpell extends EldenRingAbstractSpell {
         public static float COMET_HEAD_GLOW_RED = 0.05f;
         public static float COMET_HEAD_GLOW_GREEN = 0.70f;
         public static float COMET_HEAD_GLOW_BLUE = 1.0f;
-        public static float COMET_HEAD_GLOW_ALPHA = 1.0f;
+        public static float COMET_HEAD_GLOW_ALPHA = 0.90f;
 
         /**
          * 辉石彗星：中等尾 + 加法亮芯 + 两条螺旋细丝，读成彗星而不是大号魔砾。

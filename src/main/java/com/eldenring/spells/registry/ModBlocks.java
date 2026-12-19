@@ -1,11 +1,13 @@
 package com.eldenring.spells.registry;
 
 import com.eldenring.spells.EldenRingSpellsMod;
+import com.eldenring.spells.block.GoldenTreeLeavesBlock;
 import com.eldenring.spells.block.TerraMagicaGeneratorBlock;
 import com.eldenring.spells.world.GlintstoneColor;
 import net.minecraft.world.level.block.AmethystBlock;
 import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -18,7 +20,7 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * 方块注册：每色一套辉石水晶簇 / 水晶块，外加魔法之境生成器。
+ * 方块注册：每色一套辉石水晶簇 / 水晶块，外加魔法之境生成器与黄金树树叶。
  * <p>
  * 逻辑类不按颜色复制；颜色数据在 {@link GlintstoneColor}。
  * 墙上水晶只保留最大簇一档（无小/中/大芽）。不生长、无建材、无矿石。
@@ -50,6 +52,26 @@ public final class ModBlocks {
                     .lightLevel(state -> 7)
                     .requiresCorrectToolForDrops()
                     .pushReaction(PushReaction.BLOCK)
+            )
+    );
+
+    /**
+     * 黄金树树叶：原版腐烂逻辑 + 完全透光；贴图自带金色，不做生物群系染色。
+     * 仅供黄金树结构用叶，不附带原木 / 树苗 / 木制品套装。
+     */
+    public static final RegistryObject<LeavesBlock> GOLDEN_TREE_LEAVES = BLOCKS.register(
+            "golden_tree_leaves",
+            () -> new GoldenTreeLeavesBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.GOLD)
+                    .strength(0.2F)
+                    .randomTicks()
+                    .sound(SoundType.GRASS)
+                    .noOcclusion()
+                    .isValidSpawn((state, level, pos, type) -> false)
+                    .isSuffocating((state, level, pos) -> false)
+                    .isViewBlocking((state, level, pos) -> false)
+                    .pushReaction(PushReaction.DESTROY)
+                    .isRedstoneConductor((state, level, pos) -> false)
             )
     );
 

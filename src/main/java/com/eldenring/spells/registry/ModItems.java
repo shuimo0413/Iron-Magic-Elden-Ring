@@ -387,8 +387,39 @@ public final class ModItems {
             () -> new OriginPotionItem(new Item.Properties().stacksTo(16))
     );
 
+    // 灵药圣杯瓶未完成：保留实现，暂时注释注册，避免物品进入注册表 / 创造栏。
+    /*
+    public static final RegistryObject<Item> PHYSICK_FLASK = ITEMS.register(
+            "physick_flask",
+            () -> new PhysickFlaskItem(new Item.Properties().rarity(Rarity.RARE))
+    );
+    */
+
+    // 下个版本暂不更新灵药露滴；保留实现，暂时注释注册，避免物品进入注册表。
+    /*
+    public static final RegistryObject<Item> BLUE_SECRET_TEAR = ITEMS.register(
+            "blue_secret_tear",
+            () -> new BlueSecretTear(new Item.Properties().rarity(Rarity.RARE))
+    );
+
+    public static final RegistryObject<Item> FIRE_PIERCING_TEAR = ITEMS.register(
+            "fire_piercing_tear",
+            () -> new FirePiercingTear(new Item.Properties().rarity(Rarity.RARE))
+    );
+
+    public static final RegistryObject<Item> LIGHTNING_PIERCING_TEAR = ITEMS.register(
+            "lightning_piercing_tear",
+            () -> new LightningPiercingTear(new Item.Properties().rarity(Rarity.RARE))
+    );
+
+    public static final RegistryObject<Item> HOLY_PIERCING_TEAR = ITEMS.register(
+            "holy_piercing_tear",
+            () -> new HolyPiercingTear(new Item.Properties().rarity(Rarity.RARE))
+    );
+    */
+
     /**
-     * 卡利亚迅剑视觉用物品：只给挥砍时 {@code ItemRenderer} 画手里那把像素剑。
+     * 卡利亚迅剑视觉用物品：只给挥砍时 {@code ItemRenderer} 绘制悬浮像素剑。
      * 不进创造栏，玩家不会当武器用。
      */
     public static final RegistryObject<Item> CARIAN_SLICER_SWORD = ITEMS.register(
@@ -397,7 +428,7 @@ public final class ModItems {
     );
 
     /**
-     * 卡利亚大剑视觉用物品：只给挥砍时画手里那把像素剑。
+     * 卡利亚大剑视觉用物品：只给挥砍时绘制悬浮像素剑。
      * 贴图像素与迅剑相同，模型 JSON / display 是大剑自己的，改 JSON 不会动迅剑。
      * 不进创造栏。
      */
@@ -407,7 +438,7 @@ public final class ModItems {
     );
 
     /**
-     * 亚杜拉的月光剑视觉用物品：挥砍时画在手里的冰蓝白像素剑。
+     * 亚杜拉的月光剑视觉用物品：挥砍时悬浮的冰蓝白像素剑。
      * 像素形状与卡利亚大剑相同（工具链脚本重染），模型 JSON / display 是自己的。不进创造栏。
      */
     public static final RegistryObject<Item> ADULAS_MOONBLADE_SWORD = ITEMS.register(
@@ -492,6 +523,12 @@ public final class ModItems {
                     () -> new BlockItem(set.cluster.get(), new Item.Properties()));
         }
     }
+
+    /** 黄金树树叶方块物品。 */
+    public static final RegistryObject<Item> GOLDEN_TREE_LEAVES = ITEMS.register(
+            "golden_tree_leaves",
+            () -> new BlockItem(ModBlocks.GOLDEN_TREE_LEAVES.get(), new Item.Properties())
+    );
 
     /** 魔法之境生成器物品。 */
     public static final RegistryObject<Item> TERRA_MAGICA_GENERATOR = ITEMS.register("terra_magica_generator",

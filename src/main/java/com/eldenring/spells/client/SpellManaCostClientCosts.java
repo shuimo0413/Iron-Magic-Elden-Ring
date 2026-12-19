@@ -21,6 +21,9 @@ public final class SpellManaCostClientCosts {
         if (player == null) {
             return originalCost;
         }
+        if (SpellManaCostCalculator.grantsFreeMana(player)) {
+            return 0;
+        }
         boolean chargesMana = SpellManaCostPolicy.chargesMana(
                 source.consumesMana(),
                 ClientMagicData.getRecasts().hasRecastForSpell(spell.getSpellId()),

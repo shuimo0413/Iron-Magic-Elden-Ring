@@ -80,7 +80,7 @@ public class GlintbladePhalanxSpell extends EldenRingAbstractSpell {
      * 一直没有敌人时跟手多久后自行消失（tick）。20 tick = 1 秒。
      * 调大 → 阵留得更久；调小 → 更像短促护体。
      */
-    public static int HOVER_LIFETIME_TICKS = 200;
+    public static int HOVER_LIFETIME_TICKS = 600;
 
     // —— 飞行 / 追踪（射出之后，与魔法辉剑同一套手感）——
 
@@ -96,8 +96,8 @@ public class GlintbladePhalanxSpell extends EldenRingAbstractSpell {
     public static double PROJECTILE_TRACKING_RANGE_BLOCKS = 28.0;
 
     /**
-     * 最大射程（方块，按飞行路径长度）。飞满后直接消失。
-     * 须 ≤ 300 tick × 弹速（铁魔法硬寿命）。调小 → 落空弹道更早消失。
+     * 射出后最大射程（方块，按飞行路径长度；跟手阶段不计）。飞满后消失。
+     * 射出后沿用铁魔法原生 300 tick 寿命；悬停阶段不消耗飞行寿命。
      */
     public static double PROJECTILE_MAX_RANGE_BLOCKS = 50.0;
 

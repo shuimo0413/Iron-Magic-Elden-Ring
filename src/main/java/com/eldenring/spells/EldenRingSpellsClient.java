@@ -1,18 +1,15 @@
 package com.eldenring.spells;
 
-import com.eldenring.spells.client.CarianGreatswordClientHold;
-import com.eldenring.spells.client.AdulasMoonbladeClientHold;
-import com.eldenring.spells.client.CarianPiercerClientHold;
-import com.eldenring.spells.client.CarianSlicerClientHold;
 import com.eldenring.spells.client.ClientEntityRenderers;
 import com.eldenring.spells.client.ClientItemModels;
 import com.eldenring.spells.client.ClientParticleProviders;
+import com.eldenring.spells.client.physick.PhysickFlaskScreen;
 import com.eldenring.spells.registry.ModBlocks;
 import com.eldenring.spells.registry.ModItems;
-import dev.kosmx.playerAnim.api.layered.ModifierLayer;
-import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationFactory;
+import com.eldenring.spells.registry.ModMenus;
 import io.redspace.ironsspellbooks.render.SpellBookCurioRenderer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraftforge.api.distmarker.Dist;
@@ -55,30 +52,13 @@ public class EldenRingSpellsClient {
             for (ModBlocks.ColorSet set : ModBlocks.BY_COLOR.values()) {
                 ItemBlockRenderTypes.setRenderLayer(set.cluster.get(), RenderType.cutout());
             }
+            // 树叶透明空洞必须走 cutoutMipped，否则 alpha 会糊成黑块
+            ItemBlockRenderTypes.setRenderLayer(ModBlocks.GOLDEN_TREE_LEAVES.get(), RenderType.cutoutMipped());
+            // 灵药菜单：物品虽未注册，屏幕仍挂好，解开注释即可联调
+            MenuScreens.register(ModMenus.PHYSICK_FLASK.get(), PhysickFlaskScreen::new);
             // 星星法典 / 起源秘典：复用铁魔法 SpellBookCurioRenderer，腰侧显示立体书模型
             CuriosRendererRegistry.register(ModItems.STAR_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.ORIGIN_CODEX.get(), SpellBookCurioRenderer::new);
-            // 迅剑 / 大剑专用层：无 MirrorModifier / 准星跟臂，避免右→左被翻成左→右。
-            PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(
-                    CarianSlicerClientHold.CARIAN_SLICER_ANIMATION_LAYER,
-                    60,
-                    player -> new ModifierLayer<>()
-            );
-            PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(
-                    CarianGreatswordClientHold.CARIAN_GREATSWORD_ANIMATION_LAYER,
-                    60,
-                    player -> new ModifierLayer<>()
-            );
-            PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(
-                    CarianPiercerClientHold.CARIAN_PIERCER_ANIMATION_LAYER,
-                    60,
-                    player -> new ModifierLayer<>()
-            );
-            PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(
-                    AdulasMoonbladeClientHold.ADULAS_MOONBLADE_ANIMATION_LAYER,
-                    60,
-                    player -> new ModifierLayer<>()
-            );
         });
     }
 
@@ -110,10 +90,5 @@ public class EldenRingSpellsClient {
     @SubscribeEvent
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         ClientEntityRenderers.registerRenderers(event);
-    }
-
-    @SubscribeEvent
-    static void addPlayerLayers(EntityRenderersEvent.AddLayers event) {
-        ClientEntityRenderers.addPlayerLayers(event);
     }
 }

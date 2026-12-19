@@ -234,6 +234,10 @@ public final class ModParticles {
     public static final RegistryObject<SimpleParticleType> STAR_STREAK =
             PARTICLE_TYPES.register("star_streak", () -> new SimpleParticleType(false));
 
+    /** 创星雨垂直下落的短线雨针。 */
+    public static final RegistryObject<SimpleParticleType> FOUNDING_RAIN_NEEDLE =
+            PARTICLE_TYPES.register("founding_rain_needle", () -> new SimpleParticleType(true));
+
     /** 微星团。 */
     public static final RegistryObject<SimpleParticleType> STAR_CLUSTER =
             PARTICLE_TYPES.register("star_cluster", () -> new SimpleParticleType(false));
@@ -353,6 +357,7 @@ public final class ModParticles {
      * 寿命 3 秒，和云朵主体一起淡入淡出。
      */
     public static final RegistryObject<ParticleType<OverheadNebulaAccentOptions>> OVERHEAD_NEBULA_ACCENT =
+            // 匿名类不要写 <>：IDE 菱形推断常假红，Gradle/javac 却能过；显式泛型与 NeoForge 侧一致。
             PARTICLE_TYPES.register("overhead_nebula_accent", () -> new ParticleType<OverheadNebulaAccentOptions>(
                     true,
                     new NetworkParticleDeserializer<>(OverheadNebulaAccentOptions::read)

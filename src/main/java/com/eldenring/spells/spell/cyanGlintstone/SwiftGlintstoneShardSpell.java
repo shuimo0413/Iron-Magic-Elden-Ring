@@ -76,9 +76,9 @@ public class SwiftGlintstoneShardSpell extends EldenRingAbstractSpell {
         public static float COMET_HEAD_BODY_SCALE_ALONG = 0.70f;
 
         public static float COMET_HEAD_BODY_SCALE = COMET_HEAD_BODY_SCALE_RADIAL;
-        public static float COMET_HEAD_GLOW_SCALE = 0.42f;
+        public static float COMET_HEAD_GLOW_SCALE = 0.43f;
         public static float COMET_HEAD_GLOW_ALONG_FLIGHT_SCALE = 1.85f;
-        public static float COMET_HEAD_GLOW_PULSE_AMPLITUDE = 0.06f;
+        public static float COMET_HEAD_GLOW_PULSE_AMPLITUDE = 0.07f;
         public static float COMET_HEAD_GLOW_SPIN_DEGREES_PER_TICK = 26.0f;
 
         public static float COMET_HEAD_CORE_RED = 0.20f;
@@ -88,7 +88,7 @@ public class SwiftGlintstoneShardSpell extends EldenRingAbstractSpell {
         public static float COMET_HEAD_GLOW_RED = 0.18f;
         public static float COMET_HEAD_GLOW_GREEN = 0.95f;
         public static float COMET_HEAD_GLOW_BLUE = 1.0f;
-        public static float COMET_HEAD_GLOW_ALPHA = 1.0f;
+        public static float COMET_HEAD_GLOW_ALPHA = 0.92f;
 
         /**
          * 迅魔砾曲线光轨：高速细亮示踪线，无螺旋细丝。

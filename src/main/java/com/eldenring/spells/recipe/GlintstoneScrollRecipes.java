@@ -2,7 +2,9 @@ package com.eldenring.spells.recipe;
 
 import com.eldenring.spells.EldenRingSpellsMod;
 import com.eldenring.spells.registry.ModItems;
+import com.eldenring.spells.spell.cyanGlintstone.MagicShieldSpell;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
+import io.redspace.ironsspellbooks.item.InkItem;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -46,6 +48,7 @@ public final class GlintstoneScrollRecipes {
         putCyan(map, "comet");
         putCyan(map, "spiral_shard");
         putCyan(map, "starlight");
+        putCyan(map, "magic_shield");
         putCyan(map, "terra_magica");
         putCyan(map, "gavel_of_haima");
         putCyan(map, "cannon_of_haima");
@@ -106,6 +109,20 @@ public final class GlintstoneScrollRecipes {
             return false;
         }
         return !focusStack.isEmpty() && focusStack.is(requiredFocus.get());
+    }
+
+    /**
+     * 焦点匹配之外，魔力盾牌还要求墨水稀有度能抄出对应等级。
+     * 其它法术仍只看焦点。
+     */
+    public static boolean matchesCrafting(AbstractSpell spell, ItemStack focusStack, ItemStack inkStack) {
+        if (!matchesFocus(spell, focusStack)) {
+            return false;
+        }
+        if (!(spell instanceof MagicShieldSpell)) {
+            return true;
+        }
+        return inkStack.getItem() instanceof InkItem ink && spell.getMinLevelForRarity(ink.getRarity()) > 0;
     }
 
     /**

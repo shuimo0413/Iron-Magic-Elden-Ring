@@ -1,7 +1,5 @@
 package com.eldenring.spells.particle.foundingrain;
 
-import com.eldenring.spells.spell.originGlintstone.FoundingRainOfStarsSpell;
-
 import com.eldenring.spells.client.render.AdditiveParticleRenderType;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
@@ -101,7 +99,7 @@ public class NebulaCloudParticle extends TextureSheetParticle {
         this.hasPhysics = false;
         this.gravity = 0.0f;
         this.friction = 0.985f;
-        this.lifetime = FoundingRainOfStarsSpell.OVERHEAD_CLOUD_LIFETIME_TICKS
+        this.lifetime = FoundingRainFx.zoneLifetimeTicks()
                 + level.random.nextInt(FoundingRainFx.OVERHEAD_CLOUD_LIFETIME_RANDOM_TICKS + 1);
         this.birthQuadSize = kind.quadSizeMinBlocks + level.random.nextFloat() * kind.quadSizeRandomBlocks;
         this.quadSize = this.birthQuadSize * 0.82f;

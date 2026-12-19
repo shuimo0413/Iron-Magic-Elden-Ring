@@ -67,6 +67,18 @@ public class MagicGlintbladeRenderer<T extends MagicGlintbladeEntity> extends En
                     MagicGlintbladeSpell.TRAIL_GLOW_COLOR_ARGB,
                     MagicGlintbladeSpell.TRAIL_CORE_COLOR_ARGB
             );
+            // 已射出的辉剑沿用辉石弹道的像素晶体切面与有限色板，悬停阶段不显示尾迹装饰。
+            GlintstoneTrailRenderer.renderPixelTrailAccents(
+                    poseStack,
+                    bufferSource,
+                    interpolatedHeadWorld,
+                    interpolatedHeadWorld,
+                    cameraWorld,
+                    entity.trailHistoryWorldPositions(),
+                    entity.trailStyle(),
+                    MagicGlintbladeSpell.TRAIL_GLOW_COLOR_ARGB,
+                    MagicGlintbladeSpell.TRAIL_CORE_COLOR_ARGB
+            );
         }
 
         float hoverAgeTicks = entity.tickCount + partialTicks;

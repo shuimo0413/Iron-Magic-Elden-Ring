@@ -145,9 +145,37 @@ public final class AcademyTemplateEdgeProfile {
 
     private static StructureTemplate firstTemplate(PiecesContainer pieces) {
         for (StructurePiece piece : pieces.pieces()) {
-            if (piece instanceof AcademyPiece academyPiece) {
-                return academyPiece.template();
+            StructureTemplate template = templateOf(piece);
+            if (template != null) {
+                return template;
             }
+        }
+        return null;
+    }
+
+    /**
+     * 取出学院 / 黄金树模板片的 StructureTemplate；其它 Piece 返回 null。
+     * 1.20.1 无公开访问器，故走各 Piece 自带的 {@code template()}。
+     */
+    private static StructureTemplate templateOf(StructurePiece piece) {
+        if (piece instanceof AcademyPiece academyPiece) {
+            return academyPiece.template();
+        }
+        if (piece instanceof GoldTreePiece goldTreePiece) {
+            return goldTreePiece.template();
+        }
+        return null;
+    }
+
+    /**
+     * 取出学院 / 黄金树模板片的放置原点；其它 Piece 返回 null。
+     */
+    private static BlockPos templateOriginOf(StructurePiece piece) {
+        if (piece instanceof AcademyPiece academyPiece) {
+            return academyPiece.templatePosition();
+        }
+        if (piece instanceof GoldTreePiece goldTreePiece) {
+            return goldTreePiece.templatePosition();
         }
         return null;
     }
@@ -163,17 +191,18 @@ public final class AcademyTemplateEdgeProfile {
             palettesField = StructureTemplate.class.getDeclaredField("palettes");
             palettesField.setAccessible(true);
         } catch (ReflectiveOperationException | RuntimeException exception) {
-            EldenRingSpellsMod.LOGGER.warn("学院边缘剖面：无法读取模板调色板，内侧垫高将关闭", exception);
+            EldenRingSpellsMod.LOGGER.warn("结构边缘剖面：无法读取模板调色板，内侧垫高将关闭", exception);
             return null;
         }
         int sizeX = footprint.getXSpan();
         int sizeZ = footprint.getZSpan();
         byte[] cells = new byte[sizeX * sizeZ * SCAN_HEIGHT_BLOCKS];
         for (StructurePiece piece : pieces.pieces()) {
-            if (!(piece instanceof AcademyPiece academyPiece)) {
+            StructureTemplate pieceTemplate = templateOf(piece);
+            BlockPos pieceOrigin = templateOriginOf(piece);
+            if (pieceTemplate == null || pieceOrigin == null) {
                 continue;
             }
-            BlockPos pieceOrigin = academyPiece.templatePosition();
             int offsetY = pieceOrigin.getY() - footprint.minY();
             if (offsetY >= SCAN_HEIGHT_BLOCKS) {
                 continue;
@@ -182,13 +211,13 @@ public final class AcademyTemplateEdgeProfile {
             try {
                 @SuppressWarnings("unchecked")
                 List<StructureTemplate.Palette> palettes =
-                        (List<StructureTemplate.Palette>) palettesField.get(academyPiece.template());
+                        (List<StructureTemplate.Palette>) palettesField.get(pieceTemplate);
                 if (palettes.isEmpty()) {
                     continue;
                 }
                 blockInfos = palettes.get(0).blocks();
             } catch (ReflectiveOperationException | RuntimeException exception) {
-                EldenRingSpellsMod.LOGGER.warn("学院边缘剖面：读取模板失败，内侧垫高将关闭", exception);
+                EldenRingSpellsMod.LOGGER.warn("结构边缘剖面：读取模板失败，内侧垫高将关闭", exception);
                 return null;
             }
             int offsetX = pieceOrigin.getX() - footprint.minX();

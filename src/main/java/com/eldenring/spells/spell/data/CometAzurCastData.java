@@ -1,16 +1,12 @@
 package com.eldenring.spells.spell.data;
 
-import com.eldenring.spells.entity.CometAzurJetEntity;
 import io.redspace.ironsspellbooks.api.spells.ICastData;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * 彗星亚兹勒一次吟唱的附加状态。
  * <p>
- * 蓄力漩涡中心、喷流口与朝向会在每个施法 tick 按施法者当前位置和视线更新，
- * 喷流、周围粒子及伤害判定共用这套实时状态。
- * 喷流口在玩家面前，与蓄力漩涡可以不在同一点。
+ * 每次发射都按施法者当前视线瞄准；已发出的实体自带发射瞬间的朝向，不受后续转头影响。
  */
 public final class CometAzurCastData implements ICastData {
 
@@ -19,8 +15,7 @@ public final class CometAzurCastData implements ICastData {
     private float yawDegrees;
     private float pitchDegrees;
     private boolean chargeShockwaveSpawned;
-    @Nullable
-    private CometAzurJetEntity jetEntity;
+    private long lastLaunchTick = Long.MIN_VALUE;
 
     public CometAzurCastData(
             Vec3 vortexCenter,
@@ -65,13 +60,13 @@ public final class CometAzurCastData implements ICastData {
         return Vec3.directionFromRotation(this.pitchDegrees, this.yawDegrees);
     }
 
-    @Nullable
-    public CometAzurJetEntity jetEntity() {
-        return jetEntity;
-    }
-
-    public void bindJetEntity(CometAzurJetEntity jetEntity) {
-        this.jetEntity = jetEntity;
+    /** 两个施法回调可能在同一游戏刻触发，按世界时间只消费一次发射机会。 */
+    public boolean tryLaunch(long gameTick, int intervalTicks) {
+        if (lastLaunchTick != Long.MIN_VALUE && gameTick - lastLaunchTick < intervalTicks) {
+            return false;
+        }
+        lastLaunchTick = gameTick;
+        return true;
     }
 
     /**
@@ -85,22 +80,9 @@ public final class CometAzurCastData implements ICastData {
         return true;
     }
 
-    /**
-     * 强制记为「冲击波已刷过」。
-     * <p>
-     * 万法皆通会周期性把 {@code additionalCastData} 盖成 {@code TargetEntityCastData}，
-     * 本类重建后不能再放一次蓄力冲击波 / 射出音。
-     */
-    public void forceMarkChargeShockwaveSpawned() {
-        this.chargeShockwaveSpawned = true;
-    }
-
     @Override
     public void reset() {
-        this.chargeShockwaveSpawned = false;
-        if (this.jetEntity != null && !this.jetEntity.isRemoved()) {
-            this.jetEntity.discard();
-        }
-        this.jetEntity = null;
+        chargeShockwaveSpawned = false;
+        lastLaunchTick = Long.MIN_VALUE;
     }
 }

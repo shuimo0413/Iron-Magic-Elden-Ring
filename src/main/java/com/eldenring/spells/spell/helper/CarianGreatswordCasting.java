@@ -28,6 +28,11 @@ public final class CarianGreatswordCasting {
             existing.setSlashDamage(slashDamage);
             return;
         }
+        // 本轮剑已经收掉。同一次施法里不再补一把，否则刀数用尽后会立刻再凝结。
+        if (existing != null) {
+            return;
+        }
+        FloatingSwordCastGuard.discardOwnedBlades(level, caster, CarianGreatswordEntity.class);
         CarianGreatswordEntity greatswordEntity = new CarianGreatswordEntity(level, caster, slashDamage);
         level.addFreshEntity(greatswordEntity);
         castData.bindGreatswordEntity(greatswordEntity);

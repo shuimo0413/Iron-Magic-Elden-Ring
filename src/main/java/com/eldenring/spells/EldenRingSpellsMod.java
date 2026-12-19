@@ -13,6 +13,7 @@ import com.eldenring.spells.registry.ModEntities;
 import com.eldenring.spells.registry.ModFeatures;
 import com.eldenring.spells.registry.ModFluids;
 import com.eldenring.spells.registry.ModItems;
+import com.eldenring.spells.registry.ModMenus;
 import com.eldenring.spells.registry.ModParticles;
 import com.eldenring.spells.registry.ModSchools;
 import com.eldenring.spells.registry.ModSounds;
@@ -52,6 +53,7 @@ public class EldenRingSpellsMod {
         ModBlockEntities.register(modEventBus);
         ModFluids.register(modEventBus);
         ModItems.register(modEventBus);
+        ModMenus.register(modEventBus);
         ModRecipes.register(modEventBus);
         ModFeatures.register(modEventBus);
         ModStructures.register(modEventBus);
@@ -71,5 +73,7 @@ public class EldenRingSpellsMod {
         // FMLCommonSetupEvent 是多线程触发的，SimpleChannel 登记放到主线程执行更稳妥。
         event.enqueueWork(TrackingIgnorePrefsPayload::register);
         LOGGER.info("Iron's Spells 'n Spellbooks: Elden Ring loaded (Iron's Spells dependency OK).");
+        // 黄金树叶可燃性在 GoldenTreeLeavesBlock 上重写 getFlammability / getFireSpreadSpeed；
+        // Forge 1.20.1 的 FireBlock#setFlammable 仍是 private，不能像 Neo 1.21 那样直接登记。
     }
 }

@@ -114,8 +114,8 @@ public class SpiralShardSpell extends EldenRingAbstractSpell {
         // -------------------------------------------------------------------------
 
         public static float COMET_HEAD_BODY_SCALE = 0.34f;
-        public static float COMET_HEAD_GLOW_SCALE = 0.68f;
-        public static float COMET_HEAD_GLOW_PULSE_AMPLITUDE = 0.09f;
+        public static float COMET_HEAD_GLOW_SCALE = 0.78f;
+        public static float COMET_HEAD_GLOW_PULSE_AMPLITUDE = 0.075f;
         public static float COMET_HEAD_GLOW_SPIN_DEGREES_PER_TICK = 24.0f;
 
         public static float COMET_HEAD_CORE_RED = 0.18f;
@@ -125,7 +125,7 @@ public class SpiralShardSpell extends EldenRingAbstractSpell {
         public static float COMET_HEAD_GLOW_RED = 0.14f;
         public static float COMET_HEAD_GLOW_GREEN = 0.92f;
         public static float COMET_HEAD_GLOW_BLUE = 1.0f;
-        public static float COMET_HEAD_GLOW_ALPHA = 1.0f;
+        public static float COMET_HEAD_GLOW_ALPHA = 0.86f;
 
         /**
          * 旋飞魔砾单颗曲线光轨：每条最多保留约 32 方块 / 64 点，完整展现双螺旋。

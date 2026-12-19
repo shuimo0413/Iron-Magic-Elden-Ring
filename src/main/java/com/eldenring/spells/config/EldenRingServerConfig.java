@@ -41,6 +41,13 @@ public final class EldenRingServerConfig {
 
     public static final ForgeConfigSpec SPEC;
 
+    /** 魔力盾牌各档持续时间（tick）。 */
+    public static final ForgeConfigSpec.IntValue[] MAGIC_SHIELD_DURATION = new ForgeConfigSpec.IntValue[5];
+    /** 魔力盾牌各档吸收容量（护甲后伤害点数）。 */
+    public static final ForgeConfigSpec.DoubleValue[] MAGIC_SHIELD_CAPACITY = new ForgeConfigSpec.DoubleValue[5];
+    /** 魔力盾牌各档蓝耗。 */
+    public static final ForgeConfigSpec.IntValue[] MAGIC_SHIELD_MANA = new ForgeConfigSpec.IntValue[5];
+
     // Book defaults are fixed at item registration; changing these requires a restart.
     public static final int STAR_CODEX_BASE_SLOTS = 10;
     public static final int ORIGIN_CODEX_BASE_SLOTS = 12;
@@ -96,6 +103,25 @@ public final class EldenRingServerConfig {
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
+        builder.push("magic_shield").push("tiers");
+        // 键按法术等级命名：初始稀有度已是稀有，等级不再一一对应普通～传说品质。
+        String[] shieldTiers = {"level1", "level2", "level3", "level4", "level5"};
+        int[] shieldMana = {25, 28, 31, 34, 37};
+        for (int i = 0; i < shieldTiers.length; i++) {
+            builder.push(shieldTiers[i]);
+            MAGIC_SHIELD_DURATION[i] = builder
+                    .comment("Shield lifetime in ticks; recasting refreshes rather than stacks.")
+                    .defineInRange("durationTicks", 400 + i * 100, 20, 72000);
+            MAGIC_SHIELD_CAPACITY[i] = builder
+                    .comment(
+                            "Shared absorb pool in damage points after armor/resistance, before absorption hearts. "
+                                    + "Breaks when that much damage has been received in total.")
+                    .defineInRange("capacity", 5.0D + i, 1.0D, 1000.0D);
+            MAGIC_SHIELD_MANA[i] = builder.defineInRange("manaCost", shieldMana[i], 0, 10000);
+            builder.pop();
+        }
+        builder.pop();
+        builder.pop();
         builder.comment(
                 "Iron's Spells 'n Spellbooks: Elden Ring 玩法数值。进世界后由服务端同步。",
                 "冷却 / 最大等级 / 启用 / 蓝耗倍率 / 法强倍率请改铁魔法 JSON：",
@@ -375,6 +401,11 @@ public final class EldenRingServerConfig {
                 ACADEMY_SCHOLAR_ATTACK_INTERVAL_MIN_TICKS.get(),
                 ACADEMY_SCHOLAR_ATTACK_INTERVAL_MAX_TICKS.get()
         );
+        for (int i = 0; i < 5; i++) {
+            MagicShieldSpell.DURATION_TICKS[i] = MAGIC_SHIELD_DURATION[i].get();
+            MagicShieldSpell.CAPACITY[i] = MAGIC_SHIELD_CAPACITY[i].get().floatValue();
+            MagicShieldSpell.MANA_COST[i] = MAGIC_SHIELD_MANA[i].get();
+        }
         applyHoming(GLINTSTONE_PEBBLE, (mana, manaPer, power, powerPer, castTime, speed, range, turn, damage, explosion, maxRange) -> {
             GlintstonePebbleSpell.SPELL_BASE_MANA_COST = mana;
             GlintstonePebbleSpell.SPELL_MANA_COST_PER_LEVEL = manaPer;
@@ -870,28 +901,25 @@ public final class EldenRingServerConfig {
     public static final class FoundingRainValues {
         private final SpellBookKeys book;
         private final ForgeConfigSpec.DoubleValue damagePerSpellPower;
-        private final ForgeConfigSpec.IntValue rainDropsPerTick;
-        private final ForgeConfigSpec.DoubleValue rainDropFallSpeed;
+        private final ForgeConfigSpec.IntValue rainParticlesPerTick;
         private final ForgeConfigSpec.IntValue rainZoneDamageIntervalTicks;
-        private final ForgeConfigSpec.DoubleValue overheadCloudRadiusBlocks;
-        private final ForgeConfigSpec.IntValue overheadCloudLifetimeTicks;
+        private final ForgeConfigSpec.IntValue rainDurationTicks;
+        private final ForgeConfigSpec.DoubleValue zoneRadiusBlocks;
 
         private FoundingRainValues(
                 SpellBookKeys book,
                 ForgeConfigSpec.DoubleValue damagePerSpellPower,
-                ForgeConfigSpec.IntValue rainDropsPerTick,
-                ForgeConfigSpec.DoubleValue rainDropFallSpeed,
+                ForgeConfigSpec.IntValue rainParticlesPerTick,
                 ForgeConfigSpec.IntValue rainZoneDamageIntervalTicks,
-                ForgeConfigSpec.DoubleValue overheadCloudRadiusBlocks,
-                ForgeConfigSpec.IntValue overheadCloudLifetimeTicks
+                ForgeConfigSpec.IntValue rainDurationTicks,
+                ForgeConfigSpec.DoubleValue zoneRadiusBlocks
         ) {
             this.book = book;
             this.damagePerSpellPower = damagePerSpellPower;
-            this.rainDropsPerTick = rainDropsPerTick;
-            this.rainDropFallSpeed = rainDropFallSpeed;
+            this.rainParticlesPerTick = rainParticlesPerTick;
             this.rainZoneDamageIntervalTicks = rainZoneDamageIntervalTicks;
-            this.overheadCloudRadiusBlocks = overheadCloudRadiusBlocks;
-            this.overheadCloudLifetimeTicks = overheadCloudLifetimeTicks;
+            this.rainDurationTicks = rainDurationTicks;
+            this.zoneRadiusBlocks = zoneRadiusBlocks;
         }
 
         static FoundingRainValues create(ForgeConfigSpec.Builder builder) {
@@ -905,12 +933,11 @@ public final class EldenRingServerConfig {
                             FoundingRainOfStarsSpell.SPELL_SPELL_POWER_PER_LEVEL,
                             FoundingRainOfStarsSpell.SPELL_CAST_TIME_TICKS
                     ),
-                    ConfigSpecHelper.floating(builder, "spell_damage_per_spell_power", "每次雨幕结算伤害 = 法强 × 本系数。", FoundingRainOfStarsSpell.SPELL_DAMAGE_PER_SPELL_POWER, 0.0, 20.0),
-                    ConfigSpecHelper.integer(builder, "rain_drops_per_tick", "每 tick 落下的雨针数量。", FoundingRainOfStarsSpell.RAIN_DROPS_PER_TICK, 0, 64),
-                    ConfigSpecHelper.floating(builder, "rain_drop_fall_speed_blocks_per_tick", "雨针下落速度（方块/tick）。", FoundingRainOfStarsSpell.RAIN_DROP_FALL_SPEED_BLOCKS_PER_TICK, 0.05, 8.0),
-                    ConfigSpecHelper.integer(builder, "rain_zone_damage_interval_ticks", "雨幕伤害结算间隔（tick）。", FoundingRainOfStarsSpell.RAIN_ZONE_DAMAGE_INTERVAL_TICKS, 1, 200),
-                    ConfigSpecHelper.floating(builder, "overhead_cloud_radius_blocks", "头顶雨云水平半径（方块）。", FoundingRainOfStarsSpell.OVERHEAD_CLOUD_RADIUS_BLOCKS, 0.5, 32.0),
-                    ConfigSpecHelper.integer(builder, "overhead_cloud_lifetime_ticks", "雨云寿命（tick）。", FoundingRainOfStarsSpell.OVERHEAD_CLOUD_LIFETIME_TICKS, 1, 2000)
+                    ConfigSpecHelper.floating(builder, "spell_damage_per_spell_power", "每次落区脉冲伤害 = 法强 × 本系数。", FoundingRainOfStarsSpell.SPELL_DAMAGE_PER_SPELL_POWER, 0.0, 20.0),
+                    ConfigSpecHelper.integer(builder, "rain_particles_per_tick", "每个服务端 tick 刷出的下落粒子针数（不用实体）。", FoundingRainOfStarsSpell.RAIN_PARTICLES_PER_TICK, 0, 64),
+                    ConfigSpecHelper.integer(builder, "rain_zone_damage_interval_ticks", "落区伤害结算间隔（tick）。", FoundingRainOfStarsSpell.RAIN_ZONE_DAMAGE_INTERVAL_TICKS, 1, 200),
+                    ConfigSpecHelper.integer(builder, "rain_duration_ticks", "落雨阶段时长（tick），不含约 1 秒的聚云预警。", FoundingRainOfStarsSpell.RAIN_DURATION_TICKS, 1, 1200),
+                    ConfigSpecHelper.floating(builder, "zone_radius_blocks", "落区半径（方块）。", FoundingRainOfStarsSpell.ZONE_RADIUS_BLOCKS, 0.5, 32.0)
             );
             builder.pop();
             return values;
@@ -923,11 +950,10 @@ public final class EldenRingServerConfig {
             FoundingRainOfStarsSpell.SPELL_SPELL_POWER_PER_LEVEL = book.spellPowerPerLevel.get().floatValue();
             FoundingRainOfStarsSpell.SPELL_CAST_TIME_TICKS = book.castTimeTicks.get();
             FoundingRainOfStarsSpell.SPELL_DAMAGE_PER_SPELL_POWER = damagePerSpellPower.get().floatValue();
-            FoundingRainOfStarsSpell.RAIN_DROPS_PER_TICK = rainDropsPerTick.get();
-            FoundingRainOfStarsSpell.RAIN_DROP_FALL_SPEED_BLOCKS_PER_TICK = rainDropFallSpeed.get().floatValue();
+            FoundingRainOfStarsSpell.RAIN_PARTICLES_PER_TICK = rainParticlesPerTick.get();
             FoundingRainOfStarsSpell.RAIN_ZONE_DAMAGE_INTERVAL_TICKS = rainZoneDamageIntervalTicks.get();
-            FoundingRainOfStarsSpell.OVERHEAD_CLOUD_RADIUS_BLOCKS = overheadCloudRadiusBlocks.get();
-            FoundingRainOfStarsSpell.OVERHEAD_CLOUD_LIFETIME_TICKS = overheadCloudLifetimeTicks.get();
+            FoundingRainOfStarsSpell.RAIN_DURATION_TICKS = rainDurationTicks.get();
+            FoundingRainOfStarsSpell.ZONE_RADIUS_BLOCKS = zoneRadiusBlocks.get();
         }
     }
 
@@ -1049,6 +1075,7 @@ public final class EldenRingServerConfig {
     public static final class CometAzurValues {
         private final SpellBookKeys book;
         private final ForgeConfigSpec.IntValue startupDurationTicks;
+        private final ForgeConfigSpec.DoubleValue jetSpeedBlocksPerTick;
         private final ForgeConfigSpec.DoubleValue jetBeamMaxRangeBlocks;
         private final ForgeConfigSpec.DoubleValue jetBeamDamageRadiusBlocks;
         private final ForgeConfigSpec.IntValue jetBeamDamageIntervalTicks;
@@ -1057,6 +1084,7 @@ public final class EldenRingServerConfig {
         private CometAzurValues(
                 SpellBookKeys book,
                 ForgeConfigSpec.IntValue startupDurationTicks,
+                ForgeConfigSpec.DoubleValue jetSpeedBlocksPerTick,
                 ForgeConfigSpec.DoubleValue jetBeamMaxRangeBlocks,
                 ForgeConfigSpec.DoubleValue jetBeamDamageRadiusBlocks,
                 ForgeConfigSpec.IntValue jetBeamDamageIntervalTicks,
@@ -1064,6 +1092,7 @@ public final class EldenRingServerConfig {
         ) {
             this.book = book;
             this.startupDurationTicks = startupDurationTicks;
+            this.jetSpeedBlocksPerTick = jetSpeedBlocksPerTick;
             this.jetBeamMaxRangeBlocks = jetBeamMaxRangeBlocks;
             this.jetBeamDamageRadiusBlocks = jetBeamDamageRadiusBlocks;
             this.jetBeamDamageIntervalTicks = jetBeamDamageIntervalTicks;
@@ -1082,9 +1111,10 @@ public final class EldenRingServerConfig {
                             CometAzurSpell.SPELL_CAST_TIME_TICKS
                     ),
                     ConfigSpecHelper.integer(builder, "startup_duration_ticks", "蓄力漩涡时长（tick）。40=2 秒。", CometAzurSpell.STARTUP_DURATION_TICKS, 0, 200),
+                    ConfigSpecHelper.floating(builder, "jet_speed_blocks_per_tick", "每股前锋速度（方块/tick），越大越快抵达。", CometAzurSpell.JET_SPEED_BLOCKS_PER_TICK, 1.0, 12.0),
                     ConfigSpecHelper.floating(builder, "jet_beam_max_range_blocks", "喷流最大射程（方块）。", CometAzurSpell.JET_BEAM_MAX_RANGE_BLOCKS, 4.0, 128.0),
                     ConfigSpecHelper.floating(builder, "jet_beam_damage_radius_blocks", "喷流伤害圆柱半径（方块）。", CometAzurSpell.JET_BEAM_DAMAGE_RADIUS_BLOCKS, 0.1, 8.0),
-                    ConfigSpecHelper.integer(builder, "jet_beam_damage_interval_ticks", "喷流伤害结算间隔（tick）。", CometAzurSpell.JET_BEAM_DAMAGE_INTERVAL_TICKS, 1, 40),
+                    ConfigSpecHelper.integer(builder, "jet_beam_damage_interval_ticks", "相邻两股喷流的发射间隔（tick），越小越密集。", CometAzurSpell.JET_BEAM_DAMAGE_INTERVAL_TICKS, 1, 40),
                     ConfigSpecHelper.floating(builder, "jet_beam_damage_per_spell_power", "每次喷流结算伤害 = 法强 × 本系数。", CometAzurSpell.JET_BEAM_DAMAGE_PER_SPELL_POWER, 0.0, 20.0)
             );
             builder.pop();
@@ -1098,6 +1128,7 @@ public final class EldenRingServerConfig {
             CometAzurSpell.SPELL_SPELL_POWER_PER_LEVEL = book.spellPowerPerLevel.get().floatValue();
             CometAzurSpell.SPELL_CAST_TIME_TICKS = book.castTimeTicks.get();
             CometAzurSpell.STARTUP_DURATION_TICKS = startupDurationTicks.get();
+            CometAzurSpell.JET_SPEED_BLOCKS_PER_TICK = jetSpeedBlocksPerTick.get().floatValue();
             CometAzurSpell.JET_BEAM_MAX_RANGE_BLOCKS = jetBeamMaxRangeBlocks.get();
             CometAzurSpell.JET_BEAM_DAMAGE_RADIUS_BLOCKS = jetBeamDamageRadiusBlocks.get().floatValue();
             CometAzurSpell.JET_BEAM_DAMAGE_INTERVAL_TICKS = jetBeamDamageIntervalTicks.get();
@@ -1694,7 +1725,7 @@ public final class EldenRingServerConfig {
                             "一直没有敌人时跟手多久后消失（tick）。20 tick = 1 秒。",
                             seed.hoverLifetimeTicks,
                             20,
-                            2400
+                            600
                     ),
                     HomingFlightKeys.define(builder, new HomingSeed(
                             seed.baseMana,

@@ -94,8 +94,8 @@ public class GlintstoneStarsSpell extends EldenRingAbstractSpell {
         public static double PROJECTILE_DIRECTION_ALIGN_EPSILON_RADIANS = 1.0e-5;
 
         public static float COMET_HEAD_BODY_SCALE = 0.26f;
-        public static float COMET_HEAD_GLOW_SCALE = 0.55f;
-        public static float COMET_HEAD_GLOW_PULSE_AMPLITUDE = 0.09f;
+        public static float COMET_HEAD_GLOW_SCALE = 0.68f;
+        public static float COMET_HEAD_GLOW_PULSE_AMPLITUDE = 0.065f;
         public static float COMET_HEAD_GLOW_SPIN_DEGREES_PER_TICK = 22.0f;
 
         public static float COMET_HEAD_CORE_RED = 0.28f;
@@ -105,7 +105,7 @@ public class GlintstoneStarsSpell extends EldenRingAbstractSpell {
         public static float COMET_HEAD_GLOW_RED = 0.24f;
         public static float COMET_HEAD_GLOW_GREEN = 0.90f;
         public static float COMET_HEAD_GLOW_BLUE = 1.0f;
-        public static float COMET_HEAD_GLOW_ALPHA = 1.0f;
+        public static float COMET_HEAD_GLOW_ALPHA = 0.84f;
 
         /**
          * 辉石流星曲线光轨：最多保留约 20 方块 / 40 点，突出强追踪弧线。

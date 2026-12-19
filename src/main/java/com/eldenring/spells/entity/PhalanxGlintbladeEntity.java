@@ -199,6 +199,24 @@ public class PhalanxGlintbladeEntity extends MagicGlintbladeEntity {
         return !hasLaunched() && tickCount >= hoverLifetimeTicks;
     }
 
+    /**
+     * 悬停 tick 临时使用初始实体年龄，绕过铁魔法 300 tick 硬寿命；恢复圆阵实际年龄后，
+     * tickCount 驱动的槽位就绪与 600 tick 悬停期限仍按真实时间推进。
+     * <p>
+     * 注意：关卡在调用 {@code tick()} 前已经把 tickCount 加过 1，这里原样还原即可，
+     * 不能再 +1，否则每 tick 涨 2，悬停寿命会只剩一半。
+     */
+    @Override
+    protected void tickHoverProjectileBase() {
+        int accumulatedHoverTicks = tickCount;
+        tickCount = 0;
+        try {
+            super.tickHoverProjectileBase();
+        } finally {
+            tickCount = accumulatedHoverTicks;
+        }
+    }
+
     @Override
     protected double maxRangeBlocks() {
         return projectileMaxRangeBlocks;

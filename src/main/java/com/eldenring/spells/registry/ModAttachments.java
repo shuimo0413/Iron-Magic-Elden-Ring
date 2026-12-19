@@ -1,16 +1,19 @@
 package com.eldenring.spells.registry;
 
 import com.eldenring.spells.EldenRingSpellsMod;
+import com.eldenring.spells.spell.data.MagicShieldData;
 import com.eldenring.spells.tracking.TrackingIgnorePrefs;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.CapabilityManager;
 import net.minecraftforge.common.capabilities.CapabilityToken;
+import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.common.capabilities.ICapabilitySerializable;
 import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.common.util.LazyOptional;
@@ -19,14 +22,12 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * 玩家辉石追踪「排除」偏好的持久存储。
- * <p>
- * NeoForge 1.21.1 用 {@code AttachmentType} 表达这份数据；Forge 1.20.1 没有 attachment，
- * 等价物是实体 Capability。能力值随玩家存档持久化，死亡后由
- * {@code event/TrackingIgnoreSyncEvents#onPlayerClone} 手动搬运（对应旧 {@code copyOnDeath()}）。
- * <p>
- * 对外只暴露 {@link #getPrefs(Player)} / {@link #setPrefs(Player, TrackingIgnorePrefs)} 两个方法，
- * 业务代码（索敌过滤、网络包）不需要感知 Capability 细节。
+ * 本模组实体 Capability 入口（Forge 1.20.1 对 NeoForge AttachmentType 的等价物）。
+ * <ul>
+ *   <li>追踪排除偏好：持久化到玩家 NBT，死亡后由 {@code TrackingIgnoreSyncEvents} 搬运；</li>
+ *   <li>魔力护盾引用：挂在 {@link LivingEntity} 上的临时指针，不写存档。</li>
+ * </ul>
+ * 业务代码只走 {@link #getPrefs} / {@link #setPrefs} / {@link #getMagicShield}，不必感知 Capability。
  */
 public final class ModAttachments {
 
@@ -37,12 +38,21 @@ public final class ModAttachments {
     private static final ResourceLocation TRACKING_IGNORE_PREFS_ID =
             new ResourceLocation(EldenRingSpellsMod.MOD_ID, "tracking_ignore_prefs");
 
+    /** 魔力护盾临时引用的 capability id。 */
+    private static final ResourceLocation MAGIC_SHIELD_ID =
+            new ResourceLocation(EldenRingSpellsMod.MOD_ID, "magic_shield");
+
     /**
      * 玩家追踪排除偏好的 capability 句柄。
      * {@link CapabilityManager#get} 在类加载期即可安全调用（惰性解析），实际校验发生在
      * {@link RegisterCapabilitiesEvent}。
      */
     public static final Capability<PrefsHolder> TRACKING_IGNORE_PREFS =
+            CapabilityManager.get(new CapabilityToken<>() {
+            });
+
+    /** 魔力护盾实体引用；不序列化。 */
+    public static final Capability<MagicShieldData> MAGIC_SHIELD =
             CapabilityManager.get(new CapabilityToken<>() {
             });
 
@@ -67,6 +77,15 @@ public final class ModAttachments {
     }
 
     /**
+     * 读取实体上的魔力护盾引用；未 attach 时返回空实例（不抛异常）。
+     * <p>
+     * 正常路径下 {@link LivingEntity} 都会挂上 capability，空实例只防极端上下文。
+     */
+    public static MagicShieldData getMagicShield(LivingEntity entity) {
+        return entity.getCapability(MAGIC_SHIELD).orElseGet(MagicShieldData::new);
+    }
+
+    /**
      * 注册 capability：
      * <ul>
      *   <li>{@link RegisterCapabilitiesEvent} 走 mod 事件总线；</li>
@@ -75,18 +94,36 @@ public final class ModAttachments {
      */
     public static void register(IEventBus modEventBus) {
         modEventBus.addListener(ModAttachments::registerCapabilities);
-        MinecraftForge.EVENT_BUS.addGenericListener(Entity.class, ModAttachments::attachTrackingPrefs);
+        MinecraftForge.EVENT_BUS.addGenericListener(Entity.class, ModAttachments::attachCapabilities);
     }
 
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.register(PrefsHolder.class);
+        event.register(MagicShieldData.class);
     }
 
-    private static void attachTrackingPrefs(AttachCapabilitiesEvent<Entity> event) {
+    private static void attachCapabilities(AttachCapabilitiesEvent<Entity> event) {
         if (event.getObject() instanceof Player) {
             event.addCapability(TRACKING_IGNORE_PREFS_ID, new PrefsProvider());
         }
+        if (event.getObject() instanceof LivingEntity) {
+            event.addCapability(MAGIC_SHIELD_ID, new MagicShieldProvider());
+        }
     }
+
+    /**
+     * 魔力护盾 capability 提供者：只暴露内存引用，不写 NBT。
+     */
+    private static final class MagicShieldProvider implements ICapabilityProvider {
+        private final MagicShieldData data = new MagicShieldData();
+        private final LazyOptional<MagicShieldData> optional = LazyOptional.of(() -> data);
+
+        @Override
+        public <T> LazyOptional<T> getCapability(Capability<T> capability, @Nullable Direction side) {
+            return MAGIC_SHIELD.orEmpty(capability, optional);
+        }
+    }
+
 
     /**
      * capability 值容器。{@link TrackingIgnorePrefs} 是 record（不可变），

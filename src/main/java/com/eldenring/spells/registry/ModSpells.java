@@ -96,6 +96,10 @@ public final class ModSpells {
     public static final Supplier<AbstractSpell> STARLIGHT =
             registerSpell(new StarlightSpell());
 
+    /** 魔力盾牌：有限吸收护盾，五档容量与时长。 */
+    public static final Supplier<AbstractSpell> MAGIC_SHIELD =
+            registerSpell(new MagicShieldSpell());
+
     /** 魔法之境：脚下法阵，站内全局法术强度 +30%。 */
     public static final Supplier<AbstractSpell> TERRA_MAGICA =
             registerSpell(new TerraMagicaSpell());

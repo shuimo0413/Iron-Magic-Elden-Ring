@@ -28,7 +28,6 @@ import java.util.List;
 public final class GlintstoneTrailRenderer {
     /** 相邻历史点距离小于此值时合并，避免最后插值点制造零长度四边形。 */
     private static final double MIN_RENDER_SEGMENT_LENGTH_BLOCKS = 0.025;
-
     private GlintstoneTrailRenderer() {
     }
 
@@ -148,14 +147,52 @@ public final class GlintstoneTrailRenderer {
                 sideDirections,
                 cumulativeDistances,
                 totalLengthBlocks,
-                trailStyle.tailHalfWidthBlocks() * 0.48f,
-                trailStyle.headHalfWidthBlocks() * 0.48f,
+                trailStyle.tailHalfWidthBlocks() * 0.62f,
+                trailStyle.headHalfWidthBlocks() * 0.62f,
                 1.0f,
                 0.0f,
                 unpackRed(coreColorArgb),
                 unpackGreen(coreColorArgb),
                 unpackBlue(coreColorArgb),
-                235
+                255
+        );
+
+        // 叠一条更窄的冷白中心脊；它不改变外轮廓，只在高速飞行时提供“切开的晶体”高光。
+        putRibbonLayer(
+                coreConsumer,
+                poseMatrix,
+                renderOriginWorld,
+                renderPoints,
+                sideDirections,
+                cumulativeDistances,
+                totalLengthBlocks,
+                trailStyle.tailHalfWidthBlocks() * 0.13f,
+                trailStyle.headHalfWidthBlocks() * 0.18f,
+                1.0f,
+                0.0f,
+                Math.min(255, unpackRed(coreColorArgb) + 38),
+                Math.min(255, unpackGreen(coreColorArgb) + 34),
+                Math.min(255, unpackBlue(coreColorArgb) + 20),
+                185
+        );
+
+        // 第二道纤细亮线嵌在光带中心，形成宝石折射般的高光，不扩大外轮廓。
+        putRibbonLayer(
+                translucentConsumer,
+                poseMatrix,
+                renderOriginWorld,
+                renderPoints,
+                sideDirections,
+                cumulativeDistances,
+                totalLengthBlocks,
+                trailStyle.tailHalfWidthBlocks() * 0.20f,
+                trailStyle.headHalfWidthBlocks() * 0.24f,
+                1.0f,
+                0.0f,
+                Math.min(255, unpackRed(coreColorArgb) + 24),
+                Math.min(255, unpackGreen(coreColorArgb) + 18),
+                Math.min(255, unpackBlue(coreColorArgb) + 8),
+                190
         );
 
         // 外层几何的深度代理，必须在所有颜色层之后提交；alpha 裁切只留下贴图中心够实的一条带。
@@ -179,6 +216,144 @@ public final class GlintstoneTrailRenderer {
                 unpackBlue(glowColorArgb),
                 ShaderDepthProxy.PROXY_VERTEX_ALPHA
         );
+    }
+
+    /**
+     * 在连续光轨外缘构造阶梯式晶体切面，并叠加少量方形与菱形碎晶。
+     * <p>
+     * 采样严格受顶点预算限制；不生成粒子，连续 ribbon 仍负责主体发光与深度表现。
+     *
+     * @param poseStack 当前弹道渲染姿态，不允许为 null
+     * @param bufferSource 当前帧顶点缓冲，不允许为 null
+     * @param renderOriginWorld 当前姿态原点对应的世界坐标，不允许为 null
+     * @param currentHeadWorld 当前帧弹头世界坐标，不允许为 null
+     * @param cameraWorld 当前相机世界坐标，不允许为 null
+     * @param historyWorldPositions 最旧到最新的历史轨迹点，不允许为 null
+     * @param trailStyle 当前辉石光轨宽度样式，不允许为 null
+     * @param glowColorArgb 晶体主色
+     * @param coreColorArgb 晶体交替色
+     */
+    public static void renderPixelTrailAccents(
+            PoseStack poseStack,
+            MultiBufferSource bufferSource,
+            Vec3 renderOriginWorld,
+            Vec3 currentHeadWorld,
+            Vec3 cameraWorld,
+            List<Vec3> historyWorldPositions,
+            GlintstoneTrailStyle trailStyle,
+            int glowColorArgb,
+            int coreColorArgb
+    ) {
+        List<Vec3> renderPoints = smoothPolylineOnce(
+                buildRenderPoints(historyWorldPositions, currentHeadWorld)
+        );
+        if (renderPoints.size() < 2) {
+            return;
+        }
+
+        double[] cumulativeDistances = cumulativeDistances(renderPoints);
+        double totalLengthBlocks = cumulativeDistances[cumulativeDistances.length - 1];
+        if (totalLengthBlocks < 0.12) {
+            return;
+        }
+
+        List<Vec3> sideDirections = buildStableSideDirections(renderPoints, cameraWorld);
+        VertexConsumer pixelConsumer = bufferSource.getBuffer(GlintstoneTrailRenderTypes.TRANSLUCENT);
+        Matrix4f poseMatrix = poseStack.last().pose();
+        float baseHalfWidth = Math.max(0.018f, trailStyle.headHalfWidthBlocks() * 0.34f);
+        double cellSpacingBlocks = 0.19;
+        int cellCount = Math.min(96, Math.max(2, (int) Math.ceil(totalLengthBlocks / cellSpacingBlocks)));
+
+        // 每格由中心脊与交错侧翼构成，形成沿曲线推进的像素阶梯轮廓。
+        for (int cellIndex = 0; cellIndex < cellCount; cellIndex++) {
+            double startDistance = totalLengthBlocks * cellIndex / cellCount;
+            double endDistance = totalLengthBlocks * (cellIndex + 1) / cellCount;
+            double centerDistance = (startDistance + endDistance) * 0.5;
+            int segmentIndex = findSegmentAtDistance(cumulativeDistances, centerDistance);
+            Vec3 segmentStart = renderPoints.get(segmentIndex);
+            Vec3 segmentEnd = renderPoints.get(segmentIndex + 1);
+            double segmentLength = cumulativeDistances[segmentIndex + 1] - cumulativeDistances[segmentIndex];
+            float segmentProgress = segmentLength <= 1.0e-8
+                    ? 0.0f
+                    : (float) ((centerDistance - cumulativeDistances[segmentIndex]) / segmentLength);
+            Vec3 center = segmentStart.lerp(segmentEnd, Mth.clamp(segmentProgress, 0.0f, 1.0f))
+                    .subtract(renderOriginWorld);
+            Vec3 tangent = segmentEnd.subtract(segmentStart);
+            if (tangent.lengthSqr() <= 1.0e-8) {
+                continue;
+            }
+            tangent = tangent.normalize();
+            Vec3 sideDirection = sideDirections.get(segmentIndex);
+            float progress = (float) (centerDistance / totalLengthBlocks);
+            float taper = Mth.lerp(progress, 0.58f, 1.0f);
+            float halfLength = (float) Math.max(0.025, (endDistance - startDistance) * 0.48);
+            float halfWidth = baseHalfWidth * taper * ((cellIndex % 4 == 0) ? 1.32f : 1.0f);
+            Vec3 along = tangent.scale(halfLength);
+            Vec3 side = sideDirection.scale(halfWidth);
+            int color = (cellIndex % 3 == 1) ? coreColorArgb : glowColorArgb;
+            float fade = Mth.clamp(progress * 1.25f, 0.16f, 0.92f);
+            int alpha = Math.round(unpackAlpha(color) * fade);
+            putPixelQuad(pixelConsumer, poseMatrix, center.subtract(along).subtract(side),
+                    center.add(along).subtract(side), center.add(along).add(side), center.subtract(along).add(side),
+                    unpackRed(color), unpackGreen(color), unpackBlue(color), alpha);
+
+            // 交替侧翼切成亮暗面，保持有限色板而不增加额外绘制批次。
+            Vec3 shardCenter = center.add(sideDirection.scale((cellIndex % 2 == 0 ? 1.0 : -1.0) * halfWidth * 1.45f));
+            Vec3 diamondAlong = tangent.scale(halfLength * 0.52f);
+            Vec3 diamondSide = sideDirection.scale(halfWidth * 0.72f);
+            int facetColor = (cellIndex % 2 == 0) ? coreColorArgb : glowColorArgb;
+            putPixelQuad(pixelConsumer, poseMatrix, shardCenter.subtract(diamondAlong),
+                    shardCenter.subtract(diamondSide), shardCenter.add(diamondAlong), shardCenter.add(diamondSide),
+                    unpackRed(facetColor), unpackGreen(facetColor), unpackBlue(facetColor), Math.round(alpha * 0.78f));
+        }
+    }
+
+    /** 在累计距离数组中定位指定轨迹距离所属的线段。 */
+    private static int findSegmentAtDistance(double[] cumulativeDistances, double distanceAlongTrail) {
+        for (int segmentIndex = 0; segmentIndex < cumulativeDistances.length - 1; segmentIndex++) {
+            if (distanceAlongTrail <= cumulativeDistances[segmentIndex + 1]) {
+                return segmentIndex;
+            }
+        }
+        return cumulativeDistances.length - 2;
+    }
+
+    /** 提交一个保持方形轮廓的自发光像素块。 */
+    private static void putPixelQuad(
+            VertexConsumer consumer,
+            Matrix4f poseMatrix,
+            Vec3 firstCorner,
+            Vec3 secondCorner,
+            Vec3 thirdCorner,
+            Vec3 fourthCorner,
+            int red,
+            int green,
+            int blue,
+            int alpha
+    ) {
+        putPixelVertex(consumer, poseMatrix, firstCorner, red, green, blue, alpha);
+        putPixelVertex(consumer, poseMatrix, secondCorner, red, green, blue, alpha);
+        putPixelVertex(consumer, poseMatrix, thirdCorner, red, green, blue, alpha);
+        putPixelVertex(consumer, poseMatrix, fourthCorner, red, green, blue, alpha);
+    }
+
+    /** 提交单个像素块顶点，使用整张光轨贴图的中心采样色。 */
+    private static void putPixelVertex(
+            VertexConsumer consumer,
+            Matrix4f poseMatrix,
+            Vec3 position,
+            int red,
+            int green,
+            int blue,
+            int alpha
+    ) {
+        consumer.vertex(poseMatrix, (float) position.x, (float) position.y, (float) position.z)
+                .color(red, green, blue, alpha)
+                .uv(0.5f, 0.5f)
+                .overlayCoords(OverlayTexture.NO_OVERLAY)
+                .uv2(LightTexture.FULL_BRIGHT)
+                .normal(0.0f, 1.0f, 0.0f)
+                .endVertex();
     }
 
     /**
@@ -440,6 +615,8 @@ public final class GlintstoneTrailRenderer {
      * 每个路径点按“轨迹切线 × 视线”计算横向方向，并在相邻点间保持符号一致，
      * 防止急转弯时 ribbon 突然翻面。
      */
+    // 妈的这个算法放到洛谷能有绿题水平（review）
+    // 如果说光轨是一条纸带，那么这段代码决定纸带在每个位置往哪个方向展开
     private static List<Vec3> buildStableSideDirections(List<Vec3> points, Vec3 cameraWorld) {
         List<Vec3> sideDirections = new ArrayList<>(points.size());
         Vec3 previousSideDirection = null;
@@ -473,6 +650,9 @@ public final class GlintstoneTrailRenderer {
         }
         return sideDirections;
     }
+
+
+    // ==========================================================
 
     private static void putRibbonLayer(
             VertexConsumer consumer,

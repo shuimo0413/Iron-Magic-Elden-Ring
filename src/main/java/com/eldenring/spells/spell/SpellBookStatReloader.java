@@ -153,6 +153,14 @@ public final class SpellBookStatReloader {
                 StarlightSpell.SPELL_CAST_TIME_TICKS
         );
         apply(
+                ModSpells.MAGIC_SHIELD.get(),
+                MagicShieldSpell.MANA_COST[0],
+                MagicShieldSpell.MANA_COST_PER_LEVEL,
+                0,
+                0,
+                0
+        );
+        apply(
                 ModSpells.TERRA_MAGICA.get(),
                 TerraMagicaSpell.SPELL_BASE_MANA_COST,
                 TerraMagicaSpell.SPELL_MANA_COST_PER_LEVEL,
