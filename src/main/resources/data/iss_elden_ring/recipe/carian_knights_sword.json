@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " B ",
+    "ABA",
+    " S "
+  ],
+  "key": {
+    "B": {
+      "item": "iss_elden_ring:blue_glintstone_shard"
+    },
+    "A": {
+      "item": "irons_spellbooks:arcane_ingot"
+    },
+    "S": {
+      "item": "minecraft:diamond_sword"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "iss_elden_ring:carian_knights_sword"
+  }
+}

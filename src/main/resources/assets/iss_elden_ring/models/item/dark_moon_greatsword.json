@@ -1,0 +1,107 @@
+{
+  "parent": "builtin/entity",
+  "textures": {
+    "particle": "iss_elden_ring:item/dark_moon_greatsword"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        -18,
+        72,
+        9
+      ],
+      "translation": [
+        -0.864,
+        15.608,
+        -0.926
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        -18,
+        72,
+        9
+      ],
+      "translation": [
+        -0.864,
+        15.608,
+        -0.926
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        -22,
+        136,
+        17
+      ],
+      "translation": [
+        0,
+        8,
+        -5.5
+      ],
+      "scale": [
+        0.72,
+        0.72,
+        0.72
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        -22,
+        136,
+        17
+      ],
+      "translation": [
+        0,
+        8,
+        -5.5
+      ],
+      "scale": [
+        0.72,
+        0.72,
+        0.72
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        -180
+      ],
+      "translation": [
+        0,
+        22,
+        0
+      ]
+    },
+    "gui": {
+      "rotation": [
+        0,
+        0,
+        -45
+      ],
+      "translation": [
+        0.25,
+        0,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        -133
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    }
+  }
+}
