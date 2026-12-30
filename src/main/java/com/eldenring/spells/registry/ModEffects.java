@@ -28,6 +28,9 @@ public final class ModEffects {
 
     // —— 法术效果 ——
 
+    public static final DeferredHolder<MobEffect, MobEffect> MOONLIGHT_GREATSWORD =
+            MOB_EFFECTS.register("moonlight_greatsword", () -> new MagicMobEffect(MobEffectCategory.BENEFICIAL, 0x83CCFF));
+
     public static final DeferredHolder<MobEffect, MobEffect> MAGIC_SHIELD =
             MOB_EFFECTS.register("magic_shield", () -> new MagicMobEffect(MobEffectCategory.BENEFICIAL, 0x39DDEB));
 

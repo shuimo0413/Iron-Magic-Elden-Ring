@@ -1,6 +1,7 @@
 package com.eldenring.spells.registry;
 
 import com.eldenring.spells.EldenRingSpellsMod;
+import com.eldenring.spells.item.CarianKnightsSwordItem;
 import com.eldenring.spells.item.*;
 import com.eldenring.spells.config.EldenRingServerConfig;
 // 灵药圣杯瓶 / 露滴暂未注册；恢复注册时取消注释下列 import。
@@ -108,6 +109,12 @@ public final class ModItems {
                     )
             )
     );
+
+    public static final DeferredItem<DarkMoonGreatswordItem> DARK_MOON_GREATSWORD =
+            ITEMS.register("dark_moon_greatsword", DarkMoonGreatswordItem::new);
+
+    public static final DeferredItem<CarianKnightsSwordItem> CARIAN_KNIGHTS_SWORD =
+            ITEMS.register("carian_knights_sword", CarianKnightsSwordItem::new);
 
     /**
      * 观星杖：铁魔法 {@link io.redspace.ironsspellbooks.item.weapons.StaffItem} 触媒。

@@ -9,6 +9,7 @@ import com.eldenring.spells.client.render.StarlightRenderer;
 import com.eldenring.spells.client.render.TerraMagicaZoneRenderer;
 import com.eldenring.spells.client.render.carian.FloatingCarianSwordRenderer;
 import com.eldenring.spells.client.render.moonblade.AdulasMoonbladeWaveRenderer;
+import com.eldenring.spells.client.render.moonblade.MoonlightWaveRenderer;
 import com.eldenring.spells.client.render.carian.MagicGlintbladeModels;
 import com.eldenring.spells.client.render.carian.MagicGlintbladeRenderer;
 import com.eldenring.spells.client.render.glintstone.GlintstoneArcRenderer;
@@ -87,6 +88,7 @@ public final class ClientEntityRenderers {
                 new FloatingCarianSwordRenderer<>(context, FloatingCarianSwordRenderer.Style.CARIAN_GREATSWORD));
         event.registerEntityRenderer(ModEntities.ADULAS_MOONBLADE.get(), context ->
                 new FloatingCarianSwordRenderer<>(context, FloatingCarianSwordRenderer.Style.ADULAS_MOONBLADE));
+        event.registerEntityRenderer(ModEntities.MOONLIGHT_WAVE.get(), MoonlightWaveRenderer::new);
         event.registerEntityRenderer(ModEntities.ADULAS_MOONBLADE_WAVE.get(), AdulasMoonbladeWaveRenderer::new);
         event.registerEntityRenderer(ModEntities.CARIAN_PIERCER.get(), context ->
                 new FloatingCarianSwordRenderer<>(context, FloatingCarianSwordRenderer.Style.CARIAN_PIERCER));

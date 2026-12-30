@@ -3,6 +3,8 @@ package com.eldenring.spells.registry;
 import com.eldenring.spells.EldenRingSpellsMod;
 import com.eldenring.spells.spell.cyanGlintstone.*;
 import com.eldenring.spells.spell.frostGlintstone.AdulasMoonbladeSpell;
+import com.eldenring.spells.spell.frostGlintstone.MoonlightGreatswordSpell;
+import com.eldenring.spells.spell.blueGlintstone.CarianGrandeurSpell;
 import com.eldenring.spells.spell.blueGlintstone.CarianGreatswordSpell;
 import com.eldenring.spells.spell.blueGlintstone.CarianPiercerSpell;
 import com.eldenring.spells.spell.blueGlintstone.CarianPhalanxSpell;
@@ -121,9 +123,16 @@ public final class ModSpells {
     public static final Supplier<AbstractSpell> CARIAN_GREATSWORD =
             registerSpell(new CarianGreatswordSpell());
 
+    /** 伟哉卡利亚：卡利亚骑士剑固有战技，不进入卷轴池。 */
+    public static final Supplier<AbstractSpell> CARIAN_GRANDEUR =
+            registerSpell(new CarianGrandeurSpell());
+
     /** 亚杜拉的月光剑：施法同卡利亚大剑，每刀额外射出一道冰月牙剑气，命中附带冰冻。 */
     public static final Supplier<AbstractSpell> ADULAS_MOONBLADE =
             registerSpell(new AdulasMoonbladeSpell());
+
+    public static final Supplier<AbstractSpell> MOONLIGHT_GREATSWORD =
+            registerSpell(new MoonlightGreatswordSpell());
 
     /** 卡利亚贯刺：点按突刺一次；剑握点/贴图从大剑拷出。 */
     public static final Supplier<AbstractSpell> CARIAN_PIERCER =

@@ -2,6 +2,8 @@ package com.eldenring.spells;
 
 import com.eldenring.spells.client.ClientEntityRenderers;
 import com.eldenring.spells.client.ClientItemModels;
+import com.eldenring.spells.client.render.carian.CarianKnightsSwordRenderer;
+import com.eldenring.spells.client.render.moonblade.DarkMoonGreatswordRenderer;
 import com.eldenring.spells.client.ClientParticleProviders;
 import com.eldenring.spells.client.physick.PhysickFlaskScreen;
 import com.eldenring.spells.registry.ModBlocks;
@@ -14,6 +16,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
@@ -65,6 +69,9 @@ public class EldenRingSpellsClient {
      */
     @SubscribeEvent
     static void registerClientExtensions(RegisterClientExtensionsEvent event) {
+        event.registerItem(new DarkMoonGreatswordRenderer(), ModItems.DARK_MOON_GREATSWORD.get());
+        event.registerItem(new CarianKnightsSwordRenderer(),
+                ModItems.CARIAN_KNIGHTS_SWORD.get());
         event.registerItem(new ClientStaffItemExtensions(), ModItems.ASTROLOGER_STAFF.get());
         event.registerItem(new ClientStaffItemExtensions(), ModItems.AZUR_GLINTSTONE_STAFF.get());
         event.registerItem(new ClientStaffItemExtensions(), ModItems.LUSAT_GLINTSTONE_STAFF.get());
@@ -99,6 +106,12 @@ public class EldenRingSpellsClient {
     @SubscribeEvent
     static void registerParticleProviders(RegisterParticleProvidersEvent event) {
         ClientParticleProviders.register(event);
+    }
+
+    @SubscribeEvent
+    static void registerSwordModel(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener((ResourceManagerReloadListener) DarkMoonGreatswordRenderer::bake);
+        event.registerReloadListener((ResourceManagerReloadListener) CarianKnightsSwordRenderer::bake);
     }
 
     @SubscribeEvent

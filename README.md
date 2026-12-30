@@ -73,6 +73,20 @@ Minecraft **1.21.1** / **NeoForge** 扩展模组。依赖 [Iron's Spells 'n Spel
 
 三色碎片 ↔ 同色水晶块：`*_glintstone_block.json` / `*_glintstone_shard_from_block.json`（9 碎 ↔ 1 块）。
 
+### 卡利亚骑士剑
+
+主手持剑，点按右键直接劈斩，按住右键举剑蓄力，松开后向前下劈。每次升段时剑身变大并发出共鸣。战技 **伟哉卡利亚** 仅随剑获得，没有卷轴。
+
+| 默认蓄力 | 基础伤害 | 前方距离 | 总宽度 |
+|---|---:|---:|---:|
+| 不足 0.8 秒 | 12 | 4 格 | 1.6 格 |
+| 0.8 秒起 | 18 | 6 格 | 2.4 格 |
+| 1.6 秒起 | 24 | 8 格 | 3.2 格 |
+
+在工作台中列从上到下放蓝色辉石碎片、蓝色辉石碎片、钻石剑，再在中排左右各放一个奥术锭（`irons_spellbooks:arcane_ingot`）。也可使用 `/give @s iss_elden_ring:carian_knights_sword`。
+
+服务器可在 `iss_elden_ring-server.toml` 的 `carian_grandeur` 段调节蓄力、伤害和范围。法力与冷却受铁魔法的武器施法设置影响。
+
 ### 法杖与魔法书
 
 | 产物 | 图标 | 效果 | 配方文件 | 材料 |

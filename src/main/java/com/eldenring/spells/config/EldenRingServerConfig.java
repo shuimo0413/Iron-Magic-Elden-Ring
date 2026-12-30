@@ -7,6 +7,7 @@ import com.eldenring.spells.item.talisman.PrimalGlintstoneBladeEffect;
 import com.eldenring.spells.particle.cometazur.CometAzurFx;
 import com.eldenring.spells.spell.cyanGlintstone.*;
 import com.eldenring.spells.spell.frostGlintstone.AdulasMoonbladeSpell;
+import com.eldenring.spells.spell.blueGlintstone.CarianGrandeurSpell;
 import com.eldenring.spells.spell.blueGlintstone.CarianGreatswordSpell;
 import com.eldenring.spells.spell.blueGlintstone.CarianPiercerSpell;
 import com.eldenring.spells.spell.blueGlintstone.CarianPhalanxSpell;
@@ -83,6 +84,11 @@ public final class EldenRingServerConfig {
     public static final CannonValues CANNON_OF_HAIMA;
     public static final CarianSlicerValues CARIAN_SLICER;
     public static final CarianSlicerValues CARIAN_GREATSWORD;
+    /** 伟哉卡利亚：每段按相同时间和增量提升，距离与半宽单位为格。 */
+    public static final int GRANDEUR_MANA = 35, GRANDEUR_STAGE_TICKS = 16, GRANDEUR_DAMAGE = 12;
+    public static final double GRANDEUR_REACH = 4, GRANDEUR_HALF_WIDTH = 0.8, GRANDEUR_GROWTH = 0.5;
+    private static final ModConfigSpec.IntValue grandeurMana, grandeurStageTicks, grandeurDamage;
+    private static final ModConfigSpec.DoubleValue grandeurReach, grandeurHalfWidth, grandeurGrowth;
     public static final CarianSlicerValues CARIAN_PIERCER;
     public static final AdulasMoonbladeValues ADULAS_MOONBLADE;
     public static final MagicGlintbladeValues MAGIC_GLINTBLADE;
@@ -283,6 +289,15 @@ public final class EldenRingServerConfig {
                 carianSlicerSlashSeed(),
                 CarianSlicerValues::applySlicer
         );
+        builder.push("carian_grandeur");
+        grandeurMana = builder.defineInRange("manaCost", GRANDEUR_MANA, 0, 10000);
+        grandeurStageTicks = builder.defineInRange("ticksPerStage", GRANDEUR_STAGE_TICKS, 12, 200);
+        grandeurDamage = builder.defineInRange("baseDamage", GRANDEUR_DAMAGE, 1, 10000);
+        grandeurReach = builder.defineInRange("baseReachBlocks", GRANDEUR_REACH, 2.0, 12.0);
+        grandeurHalfWidth = builder.defineInRange("baseHalfWidthBlocks", GRANDEUR_HALF_WIDTH, 0.1, 4.0);
+        grandeurGrowth = builder.comment("每段相对基础伤害、长度和半宽的增幅，0.5 表示每段增加 50%。")
+                .defineInRange("growthPerStage", GRANDEUR_GROWTH, 0.05, 1.0);
+        builder.pop();
         CARIAN_GREATSWORD = CarianSlicerValues.create(
                 builder,
                 "carian_greatsword",
@@ -585,6 +600,9 @@ public final class EldenRingServerConfig {
         CANNON_OF_HAIMA.apply();
         CARIAN_SLICER.apply();
         CARIAN_GREATSWORD.apply();
+        CarianGrandeurSpell.stats = new CarianGrandeurSpell.Stats(
+                read(grandeurMana), read(grandeurStageTicks), read(grandeurDamage),
+                read(grandeurReach), read(grandeurHalfWidth), read(grandeurGrowth));
         CARIAN_PIERCER.apply();
         ADULAS_MOONBLADE.apply();
         MAGIC_GLINTBLADE.apply();

@@ -40,6 +40,8 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.STAR_CODEX.get());
                         output.accept(ModItems.ORIGIN_CODEX.get());
                         output.accept(ModItems.ASTROLOGER_STAFF.get());
+                        output.accept(ModItems.CARIAN_KNIGHTS_SWORD.get());
+                        output.accept(ModItems.DARK_MOON_GREATSWORD.get());
                         output.accept(ModItems.AZUR_GLINTSTONE_STAFF.get());
                         output.accept(ModItems.LUSAT_GLINTSTONE_STAFF.get());
                         // 观星者套装暂不可制作，不进创造栏；物品仍注册，供观星者 NPC 穿着

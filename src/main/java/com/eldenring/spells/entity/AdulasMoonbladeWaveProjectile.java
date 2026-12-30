@@ -155,19 +155,7 @@ public class AdulasMoonbladeWaveProjectile extends AbstractGlintstoneProjectile 
         Entity hitEntity = entityHitResult.getEntity();
         alreadyHitEntityUuids.add(hitEntity.getUUID());
         if (!level().isClientSide) {
-            if (hitEntity instanceof LivingEntity livingEntity) {
-                livingEntity.invulnerableTime = 0;
-                livingEntity.hurtTime = 0;
-            }
-            DamageSources.applyDamage(
-                    hitEntity,
-                    damage,
-                    damageSourceSpell().getDamageSource(this, getOwner())
-            );
-            if (hitEntity instanceof LivingEntity livingEntityAfterHit) {
-                livingEntityAfterHit.invulnerableTime = 0;
-                AdulasMoonbladeCombat.applyFrost(livingEntityAfterHit);
-            }
+            damageTarget(hitEntity);
             AdulasMoonbladeFx.waveHitSpark(
                     level(),
                     entityHitResult.getLocation().x,
@@ -176,6 +164,22 @@ public class AdulasMoonbladeWaveProjectile extends AbstractGlintstoneProjectile 
             );
         }
         consumeEntityImpact(entityHitResult, true);
+    }
+
+    protected void damageTarget(Entity hitEntity) {
+        if (hitEntity instanceof LivingEntity livingEntity) {
+            livingEntity.invulnerableTime = 0;
+            livingEntity.hurtTime = 0;
+        }
+        DamageSources.applyDamage(
+                hitEntity,
+                damage,
+                damageSourceSpell().getDamageSource(this, getOwner())
+        );
+        if (hitEntity instanceof LivingEntity livingEntityAfterHit) {
+            livingEntityAfterHit.invulnerableTime = 0;
+            AdulasMoonbladeCombat.applyFrost(livingEntityAfterHit);
+        }
     }
 
     @Override
@@ -211,8 +215,12 @@ public class AdulasMoonbladeWaveProjectile extends AbstractGlintstoneProjectile 
         return this.spawnWorldPosition.distanceTo(currentPosition);
     }
 
+    protected double maxRangeBlocks() {
+        return AdulasMoonbladeSpell.WAVE_MAX_RANGE_BLOCKS;
+    }
+
     private boolean hasExceededMaxRangeOrLifetime() {
-        double maxRangeBlocks = AdulasMoonbladeSpell.WAVE_MAX_RANGE_BLOCKS;
+        double maxRangeBlocks = maxRangeBlocks();
         if (this.spawnWorldPosition != null
                 && this.spawnWorldPosition.distanceToSqr(position()) > maxRangeBlocks * maxRangeBlocks) {
             return true;

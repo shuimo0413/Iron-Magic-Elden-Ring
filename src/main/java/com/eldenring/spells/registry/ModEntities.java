@@ -2,6 +2,7 @@ package com.eldenring.spells.registry;
 
 import com.eldenring.spells.EldenRingSpellsMod;
 import com.eldenring.spells.entity.AdulasMoonbladeEntity;
+import com.eldenring.spells.entity.MoonlightWaveProjectile;
 import com.eldenring.spells.entity.AdulasMoonbladeWaveProjectile;
 import com.eldenring.spells.entity.academy.AcademyClassroom;
 import com.eldenring.spells.entity.academy.AcademyScholarEntity;
@@ -329,6 +330,12 @@ public final class ModEntities {
                             .updateInterval(1)
                             .build(id("adulas_moonblade"))
             );
+
+    public static final DeferredHolder<EntityType<?>, EntityType<MoonlightWaveProjectile>> MOONLIGHT_WAVE =
+            ENTITIES.register("moonlight_wave", () ->
+                    EntityType.Builder.<MoonlightWaveProjectile>of(MoonlightWaveProjectile::new, MobCategory.MISC)
+                            .sized(0.40f, 0.40f).clientTrackingRange(16).updateInterval(1)
+                            .noSave().build(id("moonlight_wave")));
 
     /**
      * 月光剑剑气：碰撞箱仅作追踪占位；横向命中体积在 WaveCombat 里按当前半宽计算。

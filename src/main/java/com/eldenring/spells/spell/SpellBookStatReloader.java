@@ -193,6 +193,8 @@ public final class SpellBookStatReloader {
                 CarianSlicerSpell.SPELL_SPELL_POWER_PER_LEVEL,
                 CarianSlicerSpell.SPELL_CAST_TIME_TICKS
         );
+        apply(ModSpells.CARIAN_GRANDEUR.get(), CarianGrandeurSpell.stats.mana(), 0,
+                CarianGrandeurSpell.stats.damage(), 0, CarianGrandeurSpell.HIT_TICK);
         apply(
                 ModSpells.CARIAN_GREATSWORD.get(),
                 CarianGreatswordSpell.SPELL_BASE_MANA_COST,
